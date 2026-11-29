@@ -1,6 +1,14 @@
 /**
  * tools/verify-website.mjs
- * 07 Nov 2026 v3
+ * 29 Nov 2026 v4
+ *
+ * v4 - The Alongside family site (Graeme, 28-29 Nov 2026). The front page
+ *   is now the family page; Move's pages moved to /move/ and /move/how-it-
+ *   works/; Alongside: Home has its own pages under /home/. So: every page
+ *   at any depth is read; Move's coach line, tables, prices, Try the app
+ *   and install steps are checked on Move's pages (Home's prices and links
+ *   are Home's, checked by Home-OS); the menu is Alongside, How it works,
+ *   About; the old /how-it-works/ is retired and sends you to Move's.
  *
  * v3 - Test 11: the site links the app for friends to try (Graeme, 07 Nov).
  *   Every "Try the app" goes to APP_URL, which is this repo's CNAME; Home
@@ -62,9 +70,17 @@ if (!SITE) {
   process.exit(1);
 }
 
-const pages = ["index.html", ...fs.readdirSync(SITE, { withFileTypes: true })
-  .filter(d => d.isDirectory() && fs.existsSync(path.join(SITE, d.name, "index.html")))
-  .map(d => `${d.name}/index.html`)];
+// v4: every index.html at any depth (the family site nests Home's pages).
+const pages = [];
+(function walkSite(rel) {
+  const dir = path.join(SITE, rel);
+  if (fs.existsSync(path.join(dir, "index.html"))) pages.push(rel ? `${rel}/index.html` : "index.html");
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.isDirectory() && !e.name.startsWith(".") && !["assets", "css", "js", "tools", "node_modules"].includes(e.name)) walkSite(rel ? `${rel}/${e.name}` : e.name);
+  }
+})("");
+const MOVE = "move/index.html", MOVE_HIW = "move/how-it-works/index.html";
+const movePages = pages.filter(p => p.startsWith("move/"));
 const doc = {};
 for (const p of pages) doc[p] = new JSDOM(fs.readFileSync(path.join(SITE, p), "utf8")).window.document;
 const text = el => (el?.textContent || "").replace(/\s+/g, " ").trim();
@@ -116,7 +132,7 @@ const said = line => literals.some(l => {
   if (parts.join("").replace(/\s/g, "").length < 20) return false;
   return new RegExp("^" + parts.map(esc).join(".+?") + "$").test(line);
 });
-const coach = [...doc["index.html"].querySelectorAll(".coach-bubble__message")].map(el => text(el).replace(/^[\u201C"]|[\u201D"]$/g, ""));
+const coach = [...(doc[MOVE]?.querySelectorAll(".coach-bubble__message") || [])].map(el => text(el).replace(/^[\u201C"]|[\u201D"]$/g, ""));
 ok(coach.length >= 1, `3a. Home shows a coach line (${coach.length})`);
 for (const line of coach) ok(said(line), `3b. "${line.slice(0, 60)}…"`, "not found in js/: use a line the app really says");
 
@@ -136,9 +152,9 @@ function sameTable(where, tbl, want) {
       g ? `site: ${g.text} | ${g.cells.join(" | ")}` : "row missing");
   });
 }
-sameTable("Home", doc["index.html"].querySelector('table[data-claims="home"]'), HOME_ROWS);
-const hiw = doc["how-it-works/index.html"];
-ok(!!hiw, "4c. how-it-works/index.html exists");
+sameTable("Home", doc[MOVE]?.querySelector('table[data-claims="home"]'), HOME_ROWS);
+const hiw = doc[MOVE_HIW];
+ok(!!hiw, `4c. ${MOVE_HIW} exists`);
 for (const sc of SCENARIOS) {
   sameTable(`How it works, ${sc.id}`, hiw?.querySelector(`table[data-claims="${sc.id}"]`), sc.rows);
   ok(!!hiw && text(hiw.querySelector(`#b-${sc.id}`)) === sc.title, `4d. How it works, ${sc.id}: titled "${sc.title}"`);
@@ -149,11 +165,11 @@ const missing = proofs.filter(pr => { const f = path.join(REPO, pr.file); return
 ok(proofs.length >= 40 && missing.length === 0, `4f. every claim's proof is in the app (${proofs.length} proofs)`,
   missing.map(m => `"${m.row.slice(0, 40)}": ${m.file} has no "${m.words}"`).join("\n        "));
 const allowed = new Set(["£0", PRICE_MONTHLY, PRICE_ANNUAL, EARLY_BIRD.price]);
-for (const p of pages) {
+for (const p of movePages) {
   const bad = (visible(doc[p]).match(/£\d+(\.\d\d)?/g) || []).filter(x => !allowed.has(x));
   ok(!bad.length, `4g. ${p}: every price is the app's (or the early bird)`, bad.join(", "));
 }
-for (const p of ["index.html", "how-it-works/index.html"]) {
+for (const p of [MOVE, MOVE_HIW]) {
   const v = doc[p] ? visible(doc[p]) : "";
   ok(v.includes(PRICE_MONTHLY) && v.includes(PRICE_ANNUAL), `4h. ${p} shows ${PRICE_MONTHLY} and ${PRICE_ANNUAL}`);
 }
@@ -191,15 +207,15 @@ console.log("\nTEST 8 - no page says Move is live");
 for (const p of pages) ok(!/Live now/i.test(visible(doc[p])), `8. ${p}`);
 
 // 9 ─ the menu
-console.log("\nTEST 9 - the menu is Home, How it works, About");
+console.log("\nTEST 9 - Move's menu is Alongside, How it works, About");
 const navBlock = (siteJs.match(/var NAV_LINKS = \[([\s\S]*?)\];/) || [])[1] || "";
 const navLabels = [...navBlock.matchAll(/label: "([^"]+)"/g)].map(m => m[1]);
-ok(navLabels.join("|") === "Home|How it works|About", "9a. Home, How it works, About", `found ${navLabels.join(", ")}`);
+ok(navLabels.join("|") === "Alongside|How it works|About", "9a. Alongside, How it works, About", `found ${navLabels.join(", ")}`);
 ok(!/comingSoon: true/.test(siteJs), '9b. no "coming soon" links in the footer');
 
 // 10 ─ retired pages send you on
 console.log("\nTEST 10 - every retired page sends you on");
-const RETIRED = { "who-its-for": "how-it-works", upgrade: "how-it-works", philosophy: "about", products: "", community: "", impact: "" };
+const RETIRED = { "who-its-for": "move/how-it-works", upgrade: "move/how-it-works", "how-it-works": "move/how-it-works", philosophy: "about", products: "", community: "", impact: "" };
 for (const [from, to] of Object.entries(RETIRED)) {
   const d = doc[`${from}/index.html`];
   const meta = d?.querySelector('meta[http-equiv="refresh"]')?.getAttribute("content") || "";
@@ -212,9 +228,9 @@ for (const [from, to] of Object.entries(RETIRED)) {
 console.log("\nTEST 11 - every Try the app goes to the app, and Home says how to install it");
 const cname = fs.readFileSync(path.join(REPO, "CNAME"), "utf8").trim();
 ok(APP_URL === `https://${cname}/`, `11a. APP_URL is this app's address (${cname})`, APP_URL);
-const tries = pages.flatMap(p => [...doc[p].querySelectorAll("a")].filter(a => /Try the app/.test(text(a))).map(a => ({ p, href: a.getAttribute("href") })));
-ok(tries.length >= 3 && tries.every(t => t.href === APP_URL), `11b. ${tries.length} Try the app buttons, all to ${APP_URL}`, tries.filter(t => t.href !== APP_URL).map(t => `${t.p}: ${t.href}`).join(", "));
-const home = visible(doc["index.html"]);
+const tries = movePages.flatMap(p => [...doc[p].querySelectorAll("a")].filter(a => /Try the app/.test(text(a))).map(a => ({ p, href: a.getAttribute("href") })));
+ok(tries.length >= 2 && tries.every(t => t.href === APP_URL), `11b. ${tries.length} Try the app buttons, all to ${APP_URL}`, tries.filter(t => t.href !== APP_URL).map(t => `${t.p}: ${t.href}`).join(", "));
+const home = doc[MOVE] ? visible(doc[MOVE]) : "";
 ok(/Still being built/.test(home), "11c. Home says the app is still being built");
 ok(/Install app/.test(home) && /Add to Home Screen/.test(home), "11d. Home gives the Android and iPhone install steps");
 
