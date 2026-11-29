@@ -1,6 +1,7 @@
 /**
  * programmes.js
- * 29 Sep 2026 v6
+ * 29 Nov 2026 v7
+ *   MHRA-WORDING (29 Nov 2026): W11. A coach line that described an effect now describes what the person did.
  *
  * v6 - P0, SCOPE-MINOR. Back to Strength no longer promises to reduce pain or talks about recovery or flare-ups; it says what sessions do.
  *
@@ -357,7 +358,7 @@ export const PROGRAMMES = [
         label: 'Building the Habit',
         weeks: [5, 6, 7, 8],
         description: 'The habit is forming. Slightly more challenge, still plenty of variety.',
-        coachMessage: 'Something is shifting. It might not feel dramatic yet — but the consistency is doing its work.',
+        coachMessage: 'You keep turning up. That counts, whether or not it feels dramatic yet.',
         intensityBias: 'moderate',
         focusBias: ['strength', 'cardio', 'mobility'],
         milestones: [

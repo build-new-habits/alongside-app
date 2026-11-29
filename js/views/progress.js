@@ -1,6 +1,7 @@
 /**
  * progress.js
- * 24 Nov 2026 v39
+ * 29 Nov 2026 v40
+ *   MHRA-WORDING (29 Nov 2026): W4, W11. "You tend to feel better after" (was seems to help you most); the energy line describes, and claims nothing.
  *
  * v39 - P-44 S5. Share your plan's row carries the guide marker share-plan
  *   (the Plan's row only; Free unchanged).
@@ -856,7 +857,7 @@ export function ProgressView(router) {
             <svg class="path-lately__spark" viewBox="0 0 ${gw * shown.length - 10} ${H}" role="img" aria-label="${_esc(story.label)}">${bars}</svg>
             <p class="path-lately__line">Better after ${story.better} of the ${story.total} sessions you rated before and after, ${_esc(range.sentence)}.</p>
             <p class="path-lately__key"><span class="path-lately__swatch is-before" aria-hidden="true"></span>Before <span class="path-lately__swatch is-after" aria-hidden="true"></span>After</p></div>
-          ${story.helps ? `<div class="path-lately__tile"><p class="path-lately__lbl">What seems to help</p><p class="path-lately__line">${_esc(story.helps)} seems to help you most.</p></div>` : ''}
+          ${story.helps ? `<div class="path-lately__tile"><p class="path-lately__lbl">You tend to feel better after</p><p class="path-lately__line">You tend to feel better after ${_esc(story.helps)}.</p></div>` : ''}
         </div>
       </section>`;
   }
@@ -1576,7 +1577,7 @@ export function ProgressView(router) {
     const firstAvg = first.reduce((a, b) => a + b, 0) / first.length;
     const lastAvg  = last.reduce((a, b) => a + b, 0) / last.length;
 
-    if (lastAvg - firstAvg >= 1.5) return 'Energy has been rising through this window. The movement is doing something.';
+    if (lastAvg - firstAvg >= 1.5) return 'Your energy check-ins have been higher in the second half of this window.';
     if (firstAvg - lastAvg >= 1.5) return 'Energy has been lower towards the end of this window. Worth paying attention to.';
 
     return null;

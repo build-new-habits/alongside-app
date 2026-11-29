@@ -1,7 +1,8 @@
 import { createRequire as __cr } from "node:module";
 /**
  * tools/verify-p32-stretch-stiffness.mjs
- * 15 Nov 2026 v1
+ * 29 Nov 2026 v2
+ *   MHRA-WORDING (29 Nov 2026), re-pointed, not loosened: 5a holds the feedback question and answers (W3); answer ids, and what Not for me says, are unchanged.
  *
  * P-32 STRETCH-FOR-STIFFNESS (spec docs/specs/alongside_stretch-for-stiffness_15nov2026_v1.md).
  *
@@ -199,9 +200,9 @@ function finish(check, entry = { id: "e1", door: "stretch", name: "Back and hips
   fixture();
   const practice = SS.stiffPractice({ ...ROUTINES.find(r => r.id === "bh1") }, "back-hips", "very");
   finish({ name: "Back and hips", area: "Back and hips", practice });
-  ok("5a. How do your back and hips feel now?, Easier, About the same, Worse",
-    /How do your back and hips feel now\?/.test(txt(main.querySelector(".pf-stiff legend"))) &&
-    [...main.querySelectorAll('input[name="pf-stiff"]')].map(i => txt(i.closest("label"))).join("|") === "Easier|About the same|Worse");
+  ok("5a. How did that back and hips stretch feel?, Good, OK, Not for me",
+    /How did that back and hips stretch feel\?/.test(txt(main.querySelector(".pf-stiff legend"))) &&
+    [...main.querySelectorAll('input[name="pf-stiff"]')].map(i => txt(i.closest("label"))).join("|") === "Good|OK|Not for me");
   ok("5b. read once", fakeRouter.stretchCheck === null);
   pick(main.querySelector('input[name="pf-stiff"][value="worse"]'));
   ok("5c. Worse: leave it today, and the check-in", txt(main.querySelector("#pf-stiff-line")) === SS.AFTER.worse && !main.querySelector("#pf-onhome"));

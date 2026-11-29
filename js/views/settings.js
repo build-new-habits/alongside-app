@@ -1,6 +1,7 @@
 /**
  * settings.js
- * 28 Nov 2026 v83
+ * 29 Nov 2026 v84
+ *   MHRA-WORDING (29 Nov 2026): W7, W14. "Sore areas" (was Sore or injured areas); "I don't need this one now" / "Add it back" (was It's better now / It's back).
  *
  * v83 - Row 13a ACCOUNTS, S2. Settings › Your account (signed in only): the
  *   email address, Change my email (a code to the new address first), Sign
@@ -973,7 +974,7 @@ export function SettingsView(router) {
     messages:     { title: 'Messages',                render: () => renderMessagesScreen() },
     profile:      { title: 'Your profile',            render: () => renderProfilePanel() },
     movement:     { title: 'How you move',            render: () => `<div class="settings-section">${renderMovementSection()}</div>` },
-    conditions:   { title: 'Sore or injured areas', render: () => renderConditionsPanel() },
+    conditions:   { title: 'Sore areas', render: () => renderConditionsPanel() },
     equipment:    { title: 'Equipment',               render: () => renderEquipmentPanel() },
     capability:   { title: 'What your body can do',   render: () => `${askingAgain ? _askAgainNote() : ''}<div class="settings-section">${renderCapabilitySection()}</div>` },
     background:   { title: 'What you told me at the start', render: () => `<div class="settings-section">${renderBackgroundSection()}</div>` },
@@ -1147,7 +1148,7 @@ export function SettingsView(router) {
       case 'body': return [
         { rows: [
           // W6-8. "None" sat beside a listed Stress: say what else is there.
-          _row({ label: 'Sore or injured areas', value: c.conds.length ? `${c.conds.length} listed` : (c.everyday.length ? `None sore · ${c.everyday.join(', ')}` : 'None'), open: 'conditions' }),
+          _row({ label: 'Sore areas', value: c.conds.length ? `${c.conds.length} listed` : (c.everyday.length ? `None sore · ${c.everyday.join(', ')}` : 'None'), open: 'conditions' }),
           // LEGAL-TRUE. What your body can do is a health answer: without the
           // health consent the row asks for it first, like Sore or injured areas.
           healthAllowed()
@@ -2194,7 +2195,7 @@ export function SettingsView(router) {
         </p>
         ${scopeStatementHTML({ heading: 'h2', id: 'settings-scope' })}
         ${conditions.length ? `
-          <ul class="settings-conds" aria-label="Your sore or injured areas">
+          <ul class="settings-conds" aria-label="Your sore areas">
             ${conditions.map(id => `
               <li class="settings-cond">
                 <span class="settings-cond__text">
@@ -2202,7 +2203,7 @@ export function SettingsView(router) {
                   <span class="settings-cond__meta">${meta[id]?.addedAt ? `Since ${_esc(shortDate(`${meta[id].addedAt}T12:00:00`))} · ` : ''}${_esc(latest(id))}</span>
                 </span>
                 <button class="btn btn-secondary settings-cond__btn" data-resolve="${_esc(id)}"
-                        aria-label="${_esc(nameOf(id))}: it's better now">It's better now</button>
+                        aria-label="${_esc(nameOf(id))}: I don't need this one now">I don't need this one now</button>
               </li>`).join('')}
           </ul>
         ` : `<p class="settings-empty">Nothing listed.</p>`}
@@ -2233,12 +2234,12 @@ export function SettingsView(router) {
                   <span class="settings-cond__meta">Better since ${_esc(shortDate(r.resolvedAt))}</span>
                 </span>
                 <button class="btn btn-ghost settings-cond__btn" data-reopen="${_esc(r.id)}"
-                        aria-label="${_esc(nameOf(r.id))}: it's back">It's back</button>
+                        aria-label="${_esc(nameOf(r.id))}: add it back">Add it back</button>
               </li>`).join('')}
           </ul>` : ''}
         <button class="btn btn-primary"
                 data-action="edit-conditions"
-                aria-label="Add or change your sore or injured areas">
+                aria-label="Add or change your sore areas">
           Add or change areas
         </button>
       </div>

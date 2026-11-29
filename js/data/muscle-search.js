@@ -1,6 +1,7 @@
 /**
  * js/data/muscle-search.js
- * 12 Sep 2026 v1
+ * 29 Nov 2026 v2
+ *   MHRA-WORDING (29 Nov 2026): W12. A condition name no longer works as a search word.
  *
  * SEARCH-1a. The words people actually use for parts of the body, mapped
  * to the 31 values `affectsAreas` uses. Vocabulary and a resolver. No UI:
@@ -93,7 +94,7 @@ export const AREA_TERMS = {
   "cardiovascular": ["cardio", "heart", "aerobic", "fitness", "stamina", "endurance", "conditioning"],
   "nervous-system": ["nervous system", "calm", "relaxation", "wind down", "breathing"],
   "sciatic-nerve":  ["sciatic nerve", "nerve"],
-  "sciatica":       ["sciatica", "leg nerve pain"],
+  "sciatica":       ["lower back and back of the leg", "back of the leg"],
 };
 
 // BROADER, listed once so it is reviewable rather than buried:

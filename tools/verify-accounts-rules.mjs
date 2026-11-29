@@ -1,6 +1,7 @@
 /**
  * tools/verify-accounts-rules.mjs
- * 28 Nov 2026 v1
+ * 29 Nov 2026 v2
+ *   MHRA-WORDING (29 Nov 2026), re-pointed, not loosened: 1j reads the v1.145 entry, not the file's top heading, which moves on with every schema version.
  *
  * Row 13a ACCOUNTS, S1 (spec docs/specs/alongside_accounts_spec_28nov2026_v2.md;
  * mock-up v2 approved by Graeme 28 Nov). Driven against a stand-in account
@@ -150,7 +151,7 @@ await block("1", async () => {
   localStorage.setItem(store.STORAGE_KEY, JSON.stringify({ account: { email: "a@b.co", userId: "nope", tier: "personal" } })); store.init();
   ok("1h. the store cleans it on load", JSON.stringify(store.get("account")) === '{"email":"a@b.co"}', JSON.stringify(store.get("account")));
   ok("1i. the tokens' key is alongside-account-session, outside the store", M.SESSION_KEY === "alongside-account-session" && !("accountSession" in store.data));
-  ok("1j. Schema.md v1.145 describes account", /## 28 Nov 2026 v1\.145/.test(read("docs/Schema.md")) && /\*\*`account`\*\* `\{ email, userId, signedInAt, checkedAt, tier, trial, pending \}`/.test(read("docs/Schema.md")));
+  ok("1j. Schema.md v1.145 describes account", /v1\.145, 28 Nov 2026 — Row 13a/.test(read("docs/Schema.md")) && /\*\*`account`\*\* `\{ email, userId, signedInAt, checkedAt, tier, trial, pending \}`/.test(read("docs/Schema.md")));
 });
 
 // ── 2 ─────────────────────────────────────────────────────────────────────

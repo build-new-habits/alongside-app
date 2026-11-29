@@ -1,6 +1,7 @@
 /**
  * tools/verify-settings-inventory.mjs
- * 04 Oct 2026 v10
+ * 29 Nov 2026 v11
+ *   MHRA-WORDING (29 Nov 2026), re-pointed, not loosened: the row is "Sore areas" (W7).
  *
  * v10 - LOOK-1. Settings' index shows eight section buttons; a section
  *   opens as its own page, and a row's screen opens from there. Graeme
@@ -162,9 +163,9 @@ const val = label => {
   }
   return "";
 };
-ok("0d. rows show their current value (Equipment: Gym 2 · Home 1; Sore or injured areas: 2 listed; Name: T)",
-   val("Equipment") === "Gym 2 · Home 1" && val("Sore or injured areas") === "2 listed" && val("Name") === "T",
-   `${val("Equipment")} | ${val("Sore or injured areas")} | ${val("Name")}`);
+ok("0d. rows show their current value (Equipment: Gym 2 · Home 1; Sore areas: 2 listed; Name: T)",
+   val("Equipment") === "Gym 2 · Home 1" && val("Sore areas") === "2 listed" && val("Name") === "T",
+   `${val("Equipment")} | ${val("Sore areas")} | ${val("Name")}`);
 
 // ── 1. THE INVENTORY ────────────────────────────────────────────────────
 console.log("\nTEST 1 - every v553 control is one tap to a section, one to a row's screen; the Save buttons are gone");

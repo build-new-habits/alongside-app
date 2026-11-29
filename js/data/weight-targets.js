@@ -1,6 +1,7 @@
 /**
  * js/data/weight-targets.js
- * 22 Aug 2026 v2
+ * 29 Nov 2026 v3
+ *   MHRA-WORDING (29 Nov 2026): W5. The line is 2 lb a week (0.907 kg), was 3 lb. Waits for the clinical read, which may move it again.
  *
  * v2 - BANDS TIGHTENED, and the numbers now carry citations instead of
  *   a pending sign-off.
@@ -93,8 +94,10 @@
  *   weeks is raised. One line, both directions.
  * ──────────────────────────────────────────────────────────────────── */
 
-/** 2 lb/wk. Top of NHS guidance. Accept silently. */
-export const RATE_SILENT_MAX = 0.907;
+/** 1 lb/wk. Bottom of NHS guidance (1 to 2 lb). Accept silently. Between
+ * this and RATE_REFUSE: accepted, with one gentle note. MHRA-WORDING,
+ * 29 Nov 2026: was 2 lb, when the refusal was 3. */
+export const RATE_SILENT_MAX = 0.454;
 
 /**
  * 3 lb/wk. The line, in both directions.
@@ -103,7 +106,7 @@ export const RATE_SILENT_MAX = 0.907;
  * Below it, above RATE_SILENT_MAX, the target is accepted with one
  * gentle note and no obstruction.
  */
-export const RATE_REFUSE = 1.361;
+export const RATE_REFUSE = 0.907;   // 2 lb a week (MHRA-WORDING, 29 Nov 2026: was 3 lb, 1.361 kg). The NHS suggests 1 to 2 lb a week; the advertising code's benchmark is about 2 lb.
 
 /**
  * Consecutive weeks of observed loss at or above RATE_REFUSE before the

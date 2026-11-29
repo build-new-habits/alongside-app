@@ -1,6 +1,7 @@
 /**
  * goals.js
- * 29 Sep 2026 v5
+ * 29 Nov 2026 v6
+ *   MHRA-WORDING (29 Nov 2026): W13. The weight-tracking goal is named for what it does to sessions, not for weight loss. Id unchanged.
  *
  * v5 - P0, SCOPE-MINOR. "Reduce pain" retired (kept so saved goals
  *   resolve, relabelled); "Recover from an injury" is "Keep moving around
@@ -131,7 +132,7 @@ export const GOAL_CATEGORIES = [
       },
       {
         id: 'lose-weight',
-        label: 'Lose weight',
+        label: 'Steady cardio and strength',
         icon: '⚖️',
         engineGoalId: 'weight-loss',
         hasTarget: true,

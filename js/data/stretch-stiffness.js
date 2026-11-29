@@ -1,6 +1,7 @@
 /**
  * js/data/stretch-stiffness.js
- * 15 Nov 2026 v1
+ * 29 Nov 2026 v2
+ *   MHRA-WORDING (29 Nov 2026): W3. The question after the routine is feedback on the session (Good / OK / Not for me), not a measure of whether stiffness improved. Answer ids unchanged.
  *
  * P-32 STRETCH-FOR-STIFFNESS (Graeme, 15 Nov: mock-up v2, "The full range";
  * spec docs/specs/alongside_stretch-for-stiffness_15nov2026_v1.md).
@@ -154,15 +155,15 @@ export const HURTS = Object.freeze({
 
 /** At the end: the question and what each answer says. */
 export const AFTER = Object.freeze({
-  legend: "Compared with before you started",
-  options: [["Easier", "easier"], ["About the same", "same"], ["Worse", "worse"]],
-  easier: "Glad it helped. A short stretch a few times a day often does more than one long one.",
+  legend: "How was that?",
+  options: [["Good", "easier"], ["OK", "same"], ["Not for me", "worse"]],
+  easier: "Good. A short stretch a few times a day suits a lot of people better than one long one.",
   same: "That’s fine. A short one later in the day is another option.",
   worse: "Leave stretching that area for today. If it hurts, tell the check-in how sore it is, and the app will work around it.",
   home: "Put this on Home",
   homeSub: "Under Little and often, any time",
 });
-export const afterQuestion = areaLabel => `How do your ${String(areaLabel || "muscles").toLowerCase()} feel now?`;
+export const afterQuestion = areaLabel => `How did that ${areaLabel ? String(areaLabel).toLowerCase() + " " : ""}stretch feel?`;
 
 /** Words this feature never uses (spec section 1, line 3). */
 export const BOUNDARY_WORDS = ["treat", "relieve", "fix", "cure", "heal", "recover", "rehab", "injur", "therapy", "pain relief"];

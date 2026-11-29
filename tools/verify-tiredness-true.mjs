@@ -1,6 +1,7 @@
 /**
  * tools/verify-tiredness-true.mjs
- * 04 Oct 2026 v3
+ * 29 Nov 2026 v4
+ *   MHRA-WORDING (29 Nov 2026), re-pointed, not loosened: the list is named "Your sore areas" (W7).
  *
  * v3 - LOOK-1: TEST 3 opens the Your body section page (settingsFind) to
  *   read and tap the Sore or injured areas row, which is no longer on the
@@ -87,7 +88,7 @@ settingsFind(main, '[data-open="conditions"]');
 const row = [...main.querySelectorAll('[data-open="conditions"]')].map(txt).join(" ");
 ok("3a. the Sore or injured areas row counts areas only", /1 listed/.test(row), row);
 main.querySelector('[data-open="conditions"]')?.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true })); await wait(10);
-const sore = main.querySelector('[aria-label="Your sore or injured areas"]');
+const sore = main.querySelector('[aria-label="Your sore areas"]');
 ok("3b. not under the sore areas", !!sore && /knee/i.test(txt(sore)) && !/tired/i.test(txt(sore)), txt(sore));
 const elsewhere = txt(main);
 ok("3c. said separately, and true", /Ongoing tiredness/i.test(elsewhere) && /energy/i.test(elsewhere) && !/Ongoing tiredness[^.]*Not mentioned at a check-in yet/i.test(elsewhere), elsewhere.slice(0, 500));

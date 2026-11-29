@@ -1,6 +1,7 @@
 /**
  * tools/verify-settings-rescope.mjs
- * 04 Oct 2026 v2
+ * 29 Nov 2026 v3
+ *   MHRA-WORDING (29 Nov 2026), re-pointed, not loosened: the page heading is "Sore areas" (W7).
  *
  * v2 - LOOK-1 SETTINGS-PAGES (Graeme, 04 Oct: "the settings page should
  *   open a separate page instead of collapsing or expanding the content").
@@ -127,7 +128,7 @@ console.log("\nTEST 5 - a row's screen, and back, one level at a time");
 person(); el = await mount();
 settingsSection(el, "body"); await wait(2);
 click(el.querySelector('[data-open="conditions"]')); await wait(10);
-ok("5a. one h1, the row's", el.querySelectorAll("h1").length === 1 && /Sore or injured areas/.test(txt(el.querySelector("h1"))));
+ok("5a. one h1, the row's", el.querySelectorAll("h1").length === 1 && /^Sore areas$/.test(txt(el.querySelector("h1")).trim()));
 const back = el.querySelector("#settings-back-btn");
 ok("5b. Back names the section", /Your body/.test(txt(back)) || /Your body/.test(back?.getAttribute("aria-label") || ""), txt(back));
 click(back); await wait(10);
