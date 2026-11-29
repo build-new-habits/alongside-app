@@ -1,6 +1,7 @@
 /**
  * gym-programme.js
- * 31 Oct 2026 v21
+ * 29 Nov 2026 v22
+ *   MHRA-WORDING (29 Nov 2026): W9, W11. No soreness levels are kept with a programme session; the end line claims nothing.
  *
  * v21 - STAGE PATH Session 9 (CLOSE; P-12 F3, F4, F5; Graeme, 31 Oct: "Exit
  *   in a session", "‹ Back", "24 px, left"). On the Plan only: in a session
@@ -657,7 +658,7 @@ export function GymProgrammeView(router) {
       : null;
 
     if (avgEnergy && avgEnergy >= 6.5) {
-      lines.push('Your energy scores across the programme have been good. The movement has been doing its work.');
+      lines.push('Your energy check-ins across the programme have been good.');
     } else if (avgEnergy && avgEnergy <= 4.5) {
       lines.push('This was a hard twelve weeks. You showed up through it. That matters more than the numbers.');
     }
@@ -1296,7 +1297,6 @@ export function GymProgrammeView(router) {
       energy:          store.get('lastCheckin.energy'),
       durationMinutes: durationMins,
       exerciseCount:   doneCount,
-      conditionScores: store.get('conditionPainScores') || {},
     });
 
     // Shared activityLog write path, same pattern as workout.js

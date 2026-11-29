@@ -1,6 +1,7 @@
 /**
  * tools/verify-onboarding-first.mjs
- * 24 Nov 2026 v2
+ * 29 Nov 2026 v3
+ *   MHRA-WORDING (29 Nov 2026), re-pointed, not loosened: the sheet is named "Sore areas" (W7).
  *
  * v2 - P-46 S2. 1a re-pointed: with only the first tick the person goes on
  *   to the one-minute start (which skips its sore-area and body questions
@@ -150,7 +151,7 @@ window.router = { navigate() {} };
 let result = null;
 await SM.openSheet("onboarding/conditions", r => { result = r; }); await wait(20);
 const panel = document.querySelector(".sheet-panel, [role='dialog']");
-ok("4a. named for what it asks", /sore or injured areas/i.test(panel?.getAttribute("aria-label") || ""), panel?.getAttribute("aria-label"));
+ok("4a. named for what it asks", /^sore areas$/i.test(panel?.getAttribute("aria-label") || ""), panel?.getAttribute("aria-label"));
 ok("4b. no step count inside it", !/Step \d+ of \d+/.test(panel?.innerHTML || ""));
 click(document.querySelector('[data-condition="knee"]')); await wait(5);
 ok("4pc. tapping an area marks it", (store.get("conditions") || []).includes("knee"));

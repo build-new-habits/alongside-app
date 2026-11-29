@@ -1,6 +1,7 @@
 /**
  * js/views/onboarding/sheet-manager.js
- * 02 Oct 2026 v5
+ * 29 Nov 2026 v6
+ *   MHRA-WORDING (29 Nov 2026): W7. Sheet title "Sore areas".
  *
  * v5 - W4-19. Back inside a sheet closes it as cancelled (nothing answered),
  *   and a view's cancel() puts back what was tapped when it closes without
@@ -497,7 +498,7 @@ function _resolveFactory(module) {
 function _getLabelForView(viewKey) {
   const labels = {
     'onboarding/goals':       'Your goals',
-    'onboarding/conditions':  'Sore or injured areas',
+    'onboarding/conditions':  'Sore areas',
     'onboarding/equipment':   'Equipment and location',
     'onboarding/plan-select': 'Choose your programme',
   };

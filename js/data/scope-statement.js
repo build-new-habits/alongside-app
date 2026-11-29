@@ -1,6 +1,7 @@
 /**
  * data/scope-statement.js
- * 29 Sep 2026 v1
+ * 29 Nov 2026 v2
+ *   MHRA-WORDING (29 Nov 2026): W1, W6. The scope sentence says what the app does, not what it achieves for an ache, and no longer defines users by minor aches (intended purpose statement v2, BNH-Files).
  *
  * P0, SCOPE-MINOR. What Alongside is for, said once and shown everywhere
  * it matters. Graeme, 29 Sep 2026: "The app is just there as an adaptive
@@ -18,9 +19,8 @@
 export const SCOPE_TITLE = "Alongside is for everyday fitness.";
 
 export const SCOPE_BODY =
-  "It works around minor aches and injuries by leaving out movements " +
-  "that are likely to make them worse. It isn't designed around medical " +
-  "conditions.";
+  "It plans round areas you tell it are sore, by leaving out movements " +
+  "that load them. It isn't designed around medical conditions.";
 
 export const SCOPE_ADVICE =
   "If you have a medical condition, or anything is persisting, getting " +

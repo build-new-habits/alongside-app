@@ -1,6 +1,7 @@
 /**
  * js/data/red-flag.js
- * 17 Oct 2026 v7
+ * 29 Nov 2026 v8
+ *   MHRA-WORDING (29 Nov 2026): W7. "sore or injured" is now "sore". RED_FLAG_VERSION moved, as the rule says, so the questions are asked once more.
  *
  * v7 - W6-14 RED-FLAG-REPEAT. repeatReason(): why the questions are being
  *   asked again, for one line on the screen (they came back as the same
@@ -81,7 +82,7 @@ import { store } from "../store.js";
 import { CONDITIONS } from "./conditions.js";
 
 /** Bumped whenever any string below changes. Stored as redFlag.textVersion. */
-export const RED_FLAG_VERSION = "2026-10-17.1";   // W6-8: the introduction
+export const RED_FLAG_VERSION = "2026-11-29.1";   // W6-8: the introduction
 
 export const RED_FLAG_QUESTIONS = [
   { id: "q1", text: "Have you noticed any change in your bladder or bowel control, or numbness around your groin, buttocks or inner thighs?" },
@@ -96,7 +97,7 @@ export const RED_FLAG_ANSWERS = [
 ];
 
 export const RED_FLAG_INTRO =
-  "You've marked an area as sore or injured, so before you exercise there are three quick questions. " +
+  "You've marked an area as sore, so before you exercise there are three quick questions. " +
   "They're about rare signs that need a health professional before exercise. " +
   "This is a safety check, not an assessment.";
 

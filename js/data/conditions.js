@@ -1,7 +1,8 @@
 /**
  * conditions.js — Condition definitions for onboarding and check-in
  *
- * 26 Nov 2026 v1.13
+ * 29 Nov 2026 v1.14
+ *   MHRA-WORDING (29 Nov 2026): W2, W8. Area names are places on the body, not symptoms or tissues. Ids unchanged, so every leave-out still applies.
  *
  * v1.13 - P-41 S2 rule 3. In the 16-17 version, soreLine() for the knee,
  *   heel or back of the heel adds that pain which keeps coming back is
@@ -205,11 +206,11 @@ export const CONDITIONS = [
   { id: 'ankle-foot',       name: 'Ankle / Foot',           icon: '🦶', area: 'lower',    hasPhase: true, zone: 'lower-limb' },
   { id: 'glutes',           name: 'Glutes / Buttocks',      icon: '🍑', area: 'lower',    hasPhase: true, zone: 'lower-limb' },
   { id: 'calves',           name: 'Calves / Lower Leg',     icon: '🦵', area: 'lower',    hasPhase: false, zone: 'lower-limb' },
-  { id: 'achilles',         name: 'Achilles Tendon',        icon: '🦶', area: 'lower',    hasPhase: true, zone: 'lower-limb' },
-  { id: 'shin-splints',     name: 'Front of the Shin',      icon: '🦵', area: 'lower',    hasPhase: true, zone: 'lower-limb' },
+  { id: 'achilles',         name: 'Back of the Ankle',      icon: '🦶', area: 'lower',    hasPhase: true, zone: 'lower-limb' },
+  { id: 'shin-splints',     name: 'Front of the Lower Leg', icon: '🦵', area: 'lower',    hasPhase: true, zone: 'lower-limb' },
   { id: 'it-band',          name: 'Outside of the Thigh / Knee', icon: '🦵', area: 'lower',    hasPhase: false, zone: 'lower-limb' },
   { id: 'plantar-fasciitis',name: 'Heel / Arch of the Foot', icon: '🦶', area: 'lower',    hasPhase: false, zone: 'lower-limb' },
-  { id: 'sciatica',         name: 'Pain Running Down the Leg', icon: '⚡', area: 'lower',    hasPhase: true, zone: 'spine' },
+  { id: 'sciatica',         name: 'Lower Back and Back of the Leg', icon: '⚡', area: 'lower',    hasPhase: true, zone: 'spine' },
 
   // MUSCULOSKELETAL — BACK
   { id: 'lower-back',       name: 'Lower Back',             icon: '🔙', area: 'back',     hasPhase: true, zone: 'spine' },

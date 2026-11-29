@@ -1,6 +1,10 @@
 /**
  * tools/verify-weight1.mjs
- * 22 Aug 2026 v2
+ * 29 Nov 2026 v3
+ * MHRA-WORDING (29 Nov 2026): the refusal moves from 3 lb a week to 2
+ * (0.907 kg), the top of NHS guidance and the advertising code's
+ * benchmark; the silent ceiling moves to 1 lb (0.454 kg). Re-pointed,
+ * not loosened: the range below is narrower than before.
  * Bands tightened: the refusal moves from 4 lb/week to 3, and the
  * "capped" band and CAP_WEEKS are gone. Section 4 retired with them.
  * The numbers now carry citations rather than a pending sign-off.
@@ -77,8 +81,8 @@ section("0. Positive control — the constants are real and ordered");
   // which is 1.361 kg. Asserted as a RANGE rather than a literal so a
   // future recalibration is possible, but drifting toward the 4 lb line
   // the market tolerates goes red.
-  ok("the refusal sits at roughly 3 lb/week, not 4",
-     RATE_REFUSE > 1.3 && RATE_REFUSE < 1.45, `${RATE_REFUSE} kg/wk`);
+  ok("the refusal sits at roughly 2 lb/week, not 3",
+     RATE_REFUSE > 0.88 && RATE_REFUSE < 0.93, `${RATE_REFUSE} kg/wk`);
 }
 
 // ── 1. Units ────────────────────────────────────────────────────────

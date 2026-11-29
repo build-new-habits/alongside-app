@@ -1,7 +1,8 @@
 import { createRequire as __cr } from "node:module";
 /**
  * tools/verify-path-progress.mjs
- * 15 Nov 2026 v2
+ * 29 Nov 2026 v3
+ *   MHRA-WORDING (29 Nov 2026), re-pointed, not loosened: "You tend to feel better after" (W4).
  *
  * v2 - P-34 HOME-CALM (Graeme, 15 Nov: "lately in progress"). Home has no
  *   Lately now, so TEST 4 checks that, and that Progress shows Before and
@@ -87,7 +88,7 @@ ok("1a. the section is there, named Before and after", !!section() && txt(sectio
 const svg = section()?.querySelector("svg[role=img]");
 ok("1b. the bars are said in words", /^Mood before and after your last 4 sessions: better after 3, the same or lower after 1\.$/.test(svg?.getAttribute("aria-label") || ""), svg?.getAttribute("aria-label"));
 ok("1c. Better after 3 of the 4 sessions you rated, in this window", /Better after 3 of the 4 sessions you rated before and after, in the last 30 days\./.test(txt(section())), txt(section()));
-ok("1d. what seems to help: a better mood after it twice", /Calming yoga seems to help you most\./.test(txt(section())));
+ok("1d. what seems to help: a better mood after it twice", /You tend to feel better after Calming yoga\./.test(txt(section())));
 ok("1e. a key says which bar is which, in words", /Before\s*After/.test(txt(section().querySelector(".path-lately__key"))));
 
 // ── 2 ───────────────────────────────────────────────────────────────────
@@ -115,7 +116,7 @@ const kids = body ? [...body.children] : [];
 const at = sel => kids.findIndex(k => k.matches(sel) || k.querySelector?.(sel));
 ok("4b. Progress: Before and after comes straight after the window's numbers, before the coach's line and the chart",
   !!section() && at(".pr-mood") > -1 && at(".pr-mood") < kids.length && kids.slice(0, at(".pr-mood")).length <= 1, kids.map(k => k.className || k.tagName).join(" > "));
-ok("4c. and says what seems to help", /Calming yoga seems to help you most/.test(txt(section())));
+ok("4c. and says what seems to help", /You tend to feel better after Calming yoga/.test(txt(section())));
 
 // ── 5 ───────────────────────────────────────────────────────────────────
 console.log("\nTEST 5 - Free, as it was on v686");

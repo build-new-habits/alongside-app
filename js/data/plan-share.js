@@ -1,6 +1,7 @@
 /**
  * js/data/plan-share.js
- * 15 Nov 2026 v1
+ * 29 Nov 2026 v2
+ *   MHRA-WORDING (29 Nov 2026): W1. SCOPE matches the scope statement.
  *
  * P-33 PLAN-SHARE (Graeme, 15 Nov: mock-up v2, "That looks better"; a PDF
  * made on the phone, "Yes"; spec docs/specs/alongside_share-your-plan_15nov2026_v1.md).
@@ -59,7 +60,7 @@ export const PARTS = Object.freeze([
 export const DEFAULTS = Object.freeze(Object.fromEntries(PARTS.map(p => [p.id, !p.off])));
 
 export const NEVER = "Your journal, check-in answers and weight are never in it. Nothing leaves this phone until you choose where it goes.";
-export const SCOPE = "Alongside is for everyday fitness. It works around minor aches and injuries by leaving out movements that are likely to make them worse. It isn’t designed around medical conditions. Made on my phone; the app sent nothing.";
+export const SCOPE = "Alongside is for everyday fitness. It plans round areas you tell it are sore, by leaving out movements that load them. It isn’t designed around medical conditions. Made on my phone; the app sent nothing.";
 export const RULE_LINE = "From what each exercise works, in the app’s library. If one looks wrong, say so: it’s a simple rule, not a judgement.";
 
 const longDate = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });

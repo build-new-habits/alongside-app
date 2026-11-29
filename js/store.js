@@ -8,7 +8,10 @@ import { validateWeightTarget } from "./data/weight-targets.js";
 
 /**
  * store.js - Data persistence layer
- * 28 Nov 2026 v142
+ * 29 Nov 2026 v143
+ *
+ * v143 - MHRA-WORDING W9 (Schema v1.146). progressLog entries no longer
+ *   keep conditionScores; an old one is dropped on load. Nothing read it.
  *
  * v142 - Row 13a ACCOUNTS, S1 (Schema v1.145). account: the email account
  *   (email, userId, signedInAt, checkedAt, tier as paid, the server's trial,
@@ -1684,7 +1687,12 @@ export const store = {
 
       // ── PROGRESS / ACTIVITY LOGS ──────────────────────────────
       exerciseFeedback:    Array.isArray(saved.exerciseFeedback)    ? saved.exerciseFeedback    : [],
-      progressLog:         Array.isArray(saved.progressLog)         ? saved.progressLog         : [],
+      // MHRA-WORDING W9 (29 Nov 2026). A programme session keeps no
+      // soreness levels: a dated record of soreness is close to monitoring
+      // an injury. Dropped from old entries, as painChange was (W4-8).
+      progressLog:         Array.isArray(saved.progressLog)
+                             ? saved.progressLog.map(e => { if (!e || typeof e !== 'object' || !('conditionScores' in e)) return e; const { conditionScores, ...rest } = e; return rest; })
+                             : [],
       prescribedExercises: Array.isArray(saved.prescribedExercises) ? saved.prescribedExercises : [],
       // W4-8. No sore-area answer is kept with a session (it made a
       // session-by-session record of a sore area). Dropped from old entries.

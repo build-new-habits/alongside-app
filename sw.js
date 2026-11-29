@@ -1,7 +1,9 @@
 /**
  * sw.js - Alongside Service Worker
  *
- * 28 Nov 2026 v766
+ * 29 Nov 2026 v767
+ *
+ * v767 - MHRA-WORDING: the app's words that leaned towards a medical purpose (W1 to W14 in the intended purpose statement, BNH-Files 29 Nov 2026 v2): the scope sentence, area names as places, Sore areas, feedback after Stretch for stiffness, You tend to feel better after, no outcome lines, the weight line at 2 lb a week, no soreness kept with programme sessions (Schema v1.146), no condition names as search words. No new files.
  *
  * v766 - Row 13a email accounts S2: the email step and Settings › Your account (switched off until set up). New files: js/views/account-step.js, js/data/account-demo.js.
  *
@@ -4385,7 +4387,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v766";
+const CACHE_NAME = "alongside-v767";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4452,7 +4454,7 @@ const SHELL_HASHES = {
   "./css/components/finish.css": "c33e298d5fcb92ae",
   "./js/app.js": "94bac7a343ab802f",
   "./js/router.js": "c31cedf779fc08cd",
-  "./js/store.js": "5cf81868d8a376b0",
+  "./js/store.js": "86843fa6a63f959e",
   "./js/session-log.js": "6134de4315842e05",
   "./js/exercise-feedback.js": "adba8549f444da2a",
   "./js/exercise-card.js": "87af7a5668137593",
@@ -4476,8 +4478,8 @@ const SHELL_HASHES = {
   "./js/views/checkin-mini.js": "c647f4da71feddde",
   "./js/views/coach-proposal.js": "c8f548d3c2e5db8c",
   "./js/views/workout.js": "e0c6b605642e7790",
-  "./js/views/progress.js": "7708195f75512d62",
-  "./js/views/settings.js": "34e63e0887adc34d",
+  "./js/views/progress.js": "8de368b55e8513e3",
+  "./js/views/settings.js": "09aadd1dfaa990bd",
   "./js/views/restore-flow.js": "dc81c2e455fa472d",
   "./js/views/weekly-plan.js": "dcee06e297b402c0",
   "./js/views/reflect.js": "88231c3ae9ad6d63",
@@ -4487,7 +4489,7 @@ const SHELL_HASHES = {
   "./js/data/exercises/seated.js": "96d05952ab9fb6cb",
   "./js/data/exercises/sport_conditioning.js": "8362edef4c0336b2",
   "./js/data/exercises/swimming_cycling.js": "06c7dd87c9fe64e1",
-  "./js/data/morning-programme.js": "684cee9fdc54a03a",
+  "./js/data/morning-programme.js": "f861a22ed4209a5f",
   "./js/data/session-categories.js": "39f35cc7aab24fe6",
   "./js/data/ask-later.js": "13d61e5930dc4d3c",
   "./js/data/aims.js": "6bb56556296db3ef",
@@ -4526,7 +4528,7 @@ const SHELL_HASHES = {
   "./js/data/build-lately.js": "e06714cc9d1539a6",
   "./css/components/path.css": "21cb68ef97476f25",
   "./css/components/start.css": "0f7b613d180c41ee",
-  "./js/data/red-flag.js": "3cd9eecbc3985eb3",
+  "./js/data/red-flag.js": "50ae4f40c93471aa",
   "./js/data/health-consent.js": "a23d005af57f179c",
   "./js/data/age-check.js": "369495a6cf2da524",
   "./js/data/age-version.js": "6190cade8be5937c",
@@ -4552,18 +4554,18 @@ const SHELL_HASHES = {
   "./js/data/live-check.js": "8a492b3619d9c114",
   "./js/data/relay-config.js": "3b41decd73b14858",
   "./js/data/qr.js": "751dbedf04c0b444",
-  "./js/views/plan-link-send.js": "6fb5c0b3b8817526",
+  "./js/views/plan-link-send.js": "3ff250ad15bd0c01",
   "./js/views/plan-link-back.js": "d544b32f9fcd26f7",
   "./js/data/week-changes.js": "1bd0a7a6db2c338f",
   "./js/data/little-and-often.js": "9f838adc0a033bd4",
   "./js/data/day-sets.js": "de4e63ad7a6a23b5",
   "./js/data/sore-rule.js": "f6ea51d828be37f0",
-  "./js/data/stretch-stiffness.js": "80d3e230b5f0ecef",
-  "./js/data/plan-share.js": "0461891c97ca592b",
+  "./js/data/stretch-stiffness.js": "10641aac0b9f28be",
+  "./js/data/plan-share.js": "1ae5d91c8d494b80",
   "./js/data/pdf-lite.js": "b924b197ae7f46fe",
   "./js/views/plan-share.js": "c60361d6d4ed08e5",
   "./js/guide.js": "5a0fdd80790faafe",
-  "./js/data/guides.js": "12b492912d368d80",
+  "./js/data/guides.js": "d9fe2e021a2c4d20",
   "./js/views/help.js": "4d4218955ce16e02",
   "./css/components/help.css": "1ea3aee117dc9aee",
   "./css/components/your-week.css": "976588b9f88022e4",
@@ -4610,7 +4612,7 @@ const SHELL_HASHES = {
   "./js/data/classes/class-putting-down-008.js": "f22fa629c9e33dd0",
   "./js/data/classes/class-getting-going-009.js": "c92381f2c500c0a4",
   "./js/data/classes/class-from-the-feet-010.js": "cdbfa03ffea71774",
-  "./js/data/scope-statement.js": "02dac4d3fb7a62fb",
+  "./js/data/scope-statement.js": "b18c456985d884c8",
   "./js/data/activity-labels.js": "9753c0fbbf27d8cc",
   "./js/views/class-player.js": "46cdb86c21de1d66",
   "./js/views/class-list.js": "ec34d99274aaee67",
@@ -4637,7 +4639,7 @@ const SHELL_HASHES = {
   "./js/views/guide-me.js": "eed24714732918fc",
   "./js/data/guide-me.js": "ed77e97b8a8a35ea",
   "./js/views/journal-entry.js": "dd38e795ee54e7d7",
-  "./js/views/gym-programme.js": "98de0c5929699fb1",
+  "./js/views/gym-programme.js": "2765fe23c09f40b9",
   "./js/views/prescribed.js": "b0c859babc7e408c",
   "./js/views/prescribed-session.js": "ce2eb0c803f66cfe",
   "./js/views/quiet-session.js": "aedf9e5e3a2d25c3",
@@ -4650,7 +4652,7 @@ const SHELL_HASHES = {
   "./js/views/swim-session.js": "796864e209d35cb8",
   "./js/views/cycle-session.js": "5cf63e9171ece8d8",
   "./js/views/onboarding/thread.js": "5cdc5109e53cdd8b",
-  "./js/views/onboarding/sheet-manager.js": "20cb675f242157c8",
+  "./js/views/onboarding/sheet-manager.js": "6263ce7527be6a0b",
   "./js/views/onboarding/goals.js": "ec29181741c4bc1e",
   "./js/views/onboarding/conditions.js": "f719e4e253244b9e",
   "./js/views/onboarding/equipment.js": "435b0d93489e4dbd",
@@ -4664,19 +4666,19 @@ const SHELL_HASHES = {
   "./js/data/week-focus.js": "7ef62ccb4eab0729",
   "./js/data/assessment.js": "0832674e28e375ef",
   "./js/data/session-moments.js": "85608dcfb8a34055",
-  "./js/data/conditions.js": "fe2b2f35e034c458",
+  "./js/data/conditions.js": "bdad38740c382bf3",
   "./js/data/equipment.js": "b1d233c36eaf6270",
-  "./js/data/goals.js": "6cac79f51ca5b5a4",
+  "./js/data/goals.js": "20ccf38513adc24f",
   "./js/data/goal-review.js": "a0208fe146fed15d",
   "./js/data/goal-review-script.js": "8a0677e0607dbdca",
   "./js/views/thread-runner.js": "28b5566df9a2d9df",
   "./js/views/goal-review-thread.js": "73b03c3ebaecc0a9",
-  "./js/data/weight-targets.js": "290a14916aa4ed3e",
+  "./js/data/weight-targets.js": "c3e825d2ba8976b1",
   "./js/data/plan-options.js": "86087e77bded2cd0",
   "./js/data/pricing.js": "4cf3df40e49dd247",
   "./js/data/time-windows.js": "a25841c83a4ce91e",
-  "./js/data/programmeEngine.js": "917aa91a3fbd770a",
-  "./js/data/programmes.js": "e455b0b69bd02a52",
+  "./js/data/programmeEngine.js": "ff63c5fc34432b3b",
+  "./js/data/programmes.js": "e457e06dc0ea8c10",
   "./js/data/grounding-moments.js": "ef86ce4f9e84b4f3",
   "./js/data/coach-voice.js": "92ea4a0209978619",
   "./js/data/exercises/index.js": "d9df11d43f5df8ce",
@@ -4695,7 +4697,7 @@ const SHELL_HASHES = {
   "./js/data/exercises/recovery.js": "779e8bf25bfbb6fb",
   "./js/data/exercises/mindfulness.js": "b3e87308a6cf9578",
   "./js/data/practice-library.js": "21f37963f0b2d2c2",
-  "./js/data/muscle-search.js": "3f9ae092f24a6bcf",
+  "./js/data/muscle-search.js": "b5fa39182bf0d384",
   "./assets/images/logo-icon-small.png": "2c057e014ac09481",
   "./assets/images/logo-icon-square.png": "82917b9f832f06ce",
   "./assets/images/logo-icon-128.png": "2c057e014ac09481",

@@ -1,6 +1,7 @@
 /**
  * tools/verify-scope-minor.mjs
- * 17 Oct 2026 v5
+ * 29 Nov 2026 v6
+ *   MHRA-WORDING (29 Nov 2026), re-pointed, not loosened: the Settings row is "Sore areas" (W7).
  *   W6-15 SCOPE-WORDS (Graeme, 17 Oct: "these are fine"). Healing-style
  *   claims added to the ban ("repairs itself", "movement as medicine",
  *   "it's not a warning", "nothing went wrong"), and TEST 1c: the sore-area
@@ -151,7 +152,7 @@ const { settingsFind } = await import("./settings-open.mjs");
 const rtr = { navigate() {}, back() {}, history: [] }; globalThis.window.router = rtr;
 main.innerHTML = ""; SettingsView(rtr).mount(main);
 click(settingsFind(main, '[data-open="conditions"]'));
-ok("2b. Settings › Sore or injured areas carries it", !!main.querySelector("[data-scope-statement]") && /Sore or injured areas/.test(txt(main)), txt(main).slice(0, 120));
+ok("2b. Settings › Sore areas carries it", !!main.querySelector("[data-scope-statement]") && /Sore areas/.test(txt(main)), txt(main).slice(0, 120));
 
 // ── 3. STORED DATA ──────────────────────────────────────────────────────
 console.log("\nTEST 3 - a stored retired condition, or an app-built programme, does not survive a load");

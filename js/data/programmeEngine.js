@@ -1,6 +1,7 @@
 /**
  * programmeEngine.js
- * 05 Nov 2026 v13
+ * 29 Nov 2026 v14
+ *   MHRA-WORDING (29 Nov 2026): W9. progressLog keeps no conditionScores (Schema v1.146).
  *
  * v13 - P-27 TIDY (Graeme, 05 Nov: retire the twelve-week programme on the
  *   Plan). getPhaseBias() is neutral on both tiers: a programme started
@@ -172,7 +173,6 @@ export function recordSession(sessionData = {}) {
     phase:             ap.currentPhase || 'build',
     focus:             sessionData.focus             || null,
     energyAtCheckin:   sessionData.energy            || null,
-    conditionScores:   sessionData.conditionScores   || {},
     durationMinutes:   sessionData.durationMinutes   || 0,
     exerciseCount:     sessionData.exerciseCount      || 0,
     milestoneAchieved: null, // filled below if milestone fires

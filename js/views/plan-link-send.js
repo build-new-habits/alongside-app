@@ -1,6 +1,7 @@
 /**
  * views/plan-link-send.js
- * 24 Nov 2026 v4
+ * 29 Nov 2026 v5
+ *   MHRA-WORDING (29 Nov 2026): W10. The notes line and the QR line no longer frame the link as part of treatment.
  *
  * v4 - SHARE-NOW (Graeme, 24 Nov, on his phone: "The link does copy and I
  *   can't share"). The link was made after the tap (compressing it takes a
@@ -145,7 +146,7 @@ export function PlanLinkSendView(router, { client = relayClient(RELAY) } = {}) {
       </fieldset>
       <fieldset class="sh-group sh-parts"><legend class="sh-legend">Also</legend>
         <label class="sh-part"><input type="checkbox" id="pl-notes" data-also="notes"${notes && health ? " checked" : ""}${health ? "" : " disabled"}>
-          <span>Your notes<span class="sh-part__hint">${esc(health ? "They can be about an injury. Off unless you choose." : "Only if you’ve said the app can keep health answers (Settings › Your data).")}</span></span></label>
+          <span>Your notes<span class="sh-part__hint">${esc(health ? "They can be about anything in your lists. Off unless you choose." : "Only if you’ve said the app can keep health answers (Settings › Your data).")}</span></span></label>
         <label class="sh-part"><input type="checkbox" id="pl-name" data-also="name"${name ? " checked" : ""}>
           <span>Your first name<span class="sh-part__hint">So they know whose it is.</span></span></label>
         ${client.on ? `<label class="sh-part"><input type="checkbox" id="pl-live" data-also="live"${live ? " checked" : ""}>
@@ -162,7 +163,7 @@ export function PlanLinkSendView(router, { client = relayClient(RELAY) } = {}) {
       ${showLink && link ? `<div class="sh-group"><label class="sh-legend" for="pl-link">The link, to copy</label>
         <textarea class="yw-input" id="pl-link" rows="4" readonly>${esc(link)}</textarea></div>` : ""}
       <div id="pl-qr-box"${showQr ? "" : " hidden"}>${showQr ? (qr
-        ? `<p class="pl-qr-line">For them to scan in the clinic.</p><div class="pl-qr-wrap">${qr}</div>`
+        ? `<p class="pl-qr-line">For them to scan.</p><div class="pl-qr-wrap">${qr}</div>`
         : `<p class="sp-left">Too long for a QR code. Share the link instead.</p>`) : ""}</div>
       <p class="sh-private"><svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span>${live && client.on ? "Your exercises are in the link, so anyone you give it to can read them. Their changes come back through our relay, locked so only this phone can read them: we can\u2019t." : "Nothing is sent to us. Everything is in the link, so anyone you give it to can read it."}</span></p>
       ${liveList()}

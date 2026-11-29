@@ -177,7 +177,7 @@ export const MORNING_PROGRAMME = {
     {
       week: 2,
       phase: "Establish",
-      phaseNote: "Holiday checkpoint at the end of this week. Routine established. Water intake doing its work. Same structure as Week 1, slightly increased focus on cardio pace.",
+      phaseNote: "Holiday checkpoint at the end of this week. Routine established. Same structure as Week 1, slightly increased focus on cardio pace.",
       sessions: {
         mon: {
           id: "w2-mon", slot: "mon", title: "Monday — Home", duration: "45 mins", location: "home",
