@@ -1,5 +1,12 @@
 /**
  * privacy.js - Privacy and Terms (in-app summary)
+ * 03 Dec 2026 v13
+ *
+ * v13 - N1 WORDING FIXES (Graeme's "yes, before testers", 2 Dec). What the app
+ *   keeps no longer mentions sleep (the check-in stopped asking, checkin.js
+ *   v33). Correct it no longer says anything can be changed: it names what
+ *   Settings changes, and that a journal entry can only be deleted. The old words are kept in BNH-Files Archive/N1_wording-fixes-part-1_03dec2026.
+ *
  * 26 Nov 2026 v12
  *
  * v12 - P-41 S4. A 16-17 phone sees what the app keeps at their age first
@@ -183,7 +190,7 @@ ${isYoung() ? `      <div class="privacy-section card" id="privacy-young">
         <h2 class="privacy-heading">What the app keeps</h2>
         <ul class="privacy-list">
           <li>Your name and age group, if you give them, so the coach can talk to you properly</li>
-          <li>Your health answers, which you agree to separately: what&rsquo;s sore and how much, your check-ins (energy, mood, and sleep if you add it), so sessions leave out what is likely to make things worse</li>
+          <li>Your health answers, which you agree to separately: what&rsquo;s sore and how much, your check-ins (energy and mood), so sessions leave out what is likely to make things worse</li>
           <li>What you told me about balance and getting up and down, so sessions are safe for you</li>
           <li>Your weight, only if you turn it on (Settings &rsaquo; Weight tracking). Only you see it</li>
           <li>Your journal. Only you can read it; the coach never reads it</li>
@@ -204,7 +211,7 @@ ${isYoung() ? `      <div class="privacy-section card" id="privacy-young">
         <h2 class="privacy-heading">Your rights, and how to use them</h2>
         <ul class="privacy-list">
           <li><strong>See it all:</strong> Settings &rsaquo; <strong>Download your data</strong> makes a file of everything the app keeps, your journal included, on this phone</li>
-          <li><strong>Correct it:</strong> anything you told me can be changed in Settings</li>
+          <li><strong>Correct it:</strong> your details, sore areas and goals can be changed in Settings. A journal entry can&rsquo;t be changed, only deleted</li>
           <li><strong>Delete your health answers:</strong> Settings &rsaquo; <strong>Delete my health answers</strong>. I will ask before keeping any again</li>
           <li><strong>Delete a journal entry:</strong> Wellbeing &rsaquo; Your reflections &rsaquo; Delete</li>
           <li><strong>Delete everything:</strong> Settings &rsaquo; <strong>Reset all data</strong></li>

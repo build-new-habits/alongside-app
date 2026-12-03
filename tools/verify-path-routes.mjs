@@ -1,6 +1,12 @@
 import { createRequire as __cr } from "node:module";
 /**
  * tools/verify-path-routes.mjs
+ * 03 Dec 2026 v12
+ *
+ * v12 - N1 (noreferrer on outside links). 5g also holds that each Find a
+ *   video on YouTube link says rel="noopener noreferrer". Added, nothing
+ *   loosened.
+ *
  * 19 Nov 2026 v11
  *
  * v11 - P-9d (c) READY-MADE SESSIONS. 1d said "no ready-made routine yet
@@ -282,7 +288,7 @@ tapRow(want10.id); seen();
 const mvs = [...main.querySelectorAll(".path-mv")];
 ok("5g. the programme: its name, every movement in order with its minutes and a video search that says it opens YouTube", h1() === want10.name && mvs.length === want10.steps.length &&
    mvs.every((m, i) => txt(m.querySelector(".path-mv__nm")).startsWith(`${i + 1}. `)) &&
-   mvs.every(m => { const a = m.querySelector("a.path-mv__yt"); return a && a.target === "_blank" && /youtube\.com\/results/.test(a.href) && /opens YouTube/.test(txt(a)); }));
+   mvs.every(m => { const a = m.querySelector("a.path-mv__yt"); return a && a.target === "_blank" && /\bnoopener\b/.test(a.rel) && /\bnoreferrer\b/.test(a.rel) && /youtube\.com\/results/.test(a.href) && /opens YouTube/.test(txt(a)); }));
 const startFirst = main.querySelector("#path-start")?.compareDocumentPosition(main.querySelector(".path-mvs")) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING;
 ok("5g2. Start comes before the list of movements, so it is reached without scrolling past them", !!startFirst);
 navs = []; click(main.querySelector("#path-start"));

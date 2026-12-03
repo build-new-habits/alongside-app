@@ -1,5 +1,15 @@
 /**
  * tools/verify-true-words.mjs
+ * 03 Dec 2026 v7
+ *
+ * v7 - N1 RE-POINT (overnight queue N1, Graeme's "yes, before testers",
+ *   2 Dec: every five percent promise goes until charity agreements exist).
+ *   9a's control was that the page still said "percent" (the reworded line);
+ *   that line is now gone on purpose, so the control is that the Plan's
+ *   page drew its line for a beta member ("In the beta you pay nothing"). The check itself is unchanged and
+ *   verify-n1-wording now holds that no five percent is said at all.
+ *   Nothing loosened.
+ *
  * 17 Oct 2026 v6
  *
  * v6 - W6-8. 21a: the introduction says "marked", true for an area listed
@@ -173,7 +183,7 @@ console.log("\nTEST 9 - nobody paying is told what they pay");
 const U = await import(B + "views/upgrade.js");
 person();
 const up = document.createElement("div"); up.innerHTML = U.render();
-ok("9a. upgrade: no \"Five percent of what you pay goes\"", !/Five percent of what you pay goes/.test(txt(up)) && /percent/.test(txt(up)), txt(up).slice(0, 300));
+ok("9a. upgrade: no \"Five percent of what you pay goes\"", !/Five percent of what you pay goes/.test(txt(up)) && /In the beta you pay nothing/.test(txt(up)), txt(up).slice(0, 300));
 ok("9b. settings: the same", !/Five percent of what you pay goes/.test(code("js/views/settings.js")));
 
 // ── 10. THE PLAN STAYS AS IT IS ─────────────────────────────────────────

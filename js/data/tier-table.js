@@ -1,5 +1,12 @@
 /**
  * js/data/tier-table.js
+ * 03 Dec 2026 v10
+ *
+ * v10 - N1 WORDING FIXES (Graeme's "yes, before testers", 2 Dec). The impact
+ *   row is "Your impact" (was Where the five percent goes): no five percent
+ *   promise until charity agreements exist. What it compares is unchanged
+ *   (once on Free, twice on the Plan). The old words are kept in BNH-Files Archive/N1_wording-fixes-part-1_03dec2026.
+ *
  * 24 Nov 2026 v9
  *
  * v9 - P-46 S4 FREE HOME. Home on Free is the coach, today: check in for
@@ -138,10 +145,10 @@ export const TIER_TABLE = [
   },
   {
     id: "impact",
-    area: "Where the five percent goes",
+    area: "Your impact",
     free: "Each session you finish counts once",
     plan: "Each session you finish counts twice",
-    says: "Every session you finish counts double towards where the five percent goes.",
+    says: "Every session you finish counts twice towards Your impact.",
     proof: "verify-plan-claims 3.impact (community-impact.js perSession)",
   },
   {

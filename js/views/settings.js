@@ -1,5 +1,13 @@
 /**
  * settings.js
+ * 03 Dec 2026 v85
+ *
+ * v85 - N1 WORDING FIXES (Graeme's "yes, before testers", 2 Dec). No five percent
+ *   promise until charity agreements exist: the Your impact row says "Your
+ *   credits, and the causes they vote across" (was Where the 5% goes), and
+ *   Your plan on the Plan no longer says five percent of what you pay. Read
+ *   the full story says rel="noopener noreferrer". The old words are kept in BNH-Files Archive/N1_wording-fixes-part-1_03dec2026.
+ *
  * 29 Nov 2026 v84
  *   MHRA-WORDING (29 Nov 2026): W7, W14. "Sore areas" (was Sore or injured areas); "I don't need this one now" / "Add it back" (was It's better now / It's back).
  *
@@ -1240,7 +1248,7 @@ export function SettingsView(router) {
         { title: 'The Plan', rows: [
           ...(accountsOn() && signedIn() ? [_row({ label: 'Your account', value: accountNow().email || '', open: 'account' })] : []),   // Row 13a
           _row({ label: 'Your plan', value: c.premium ? 'The Plan' : 'Free', open: 'about-plan' }),
-          _row({ label: 'Your impact', sub: 'Where the 5% goes.', action: 'nav-impact' }),
+          _row({ label: 'Your impact', sub: 'Your credits, and the causes they vote across.', action: 'nav-impact' }),
         ] },
       ];
       case 'about': return [{ rows: [
@@ -2715,8 +2723,7 @@ export function SettingsView(router) {
           <p class="settings-plan-confirm" id="settings-trial-status" role="status" aria-live="polite"></p>
         ` : isPaid ? `
           <div class="settings-plan-block">
-            <p>When payment starts, five percent of what you pay will go to
-               causes this community chooses. In the beta you pay nothing.</p>
+            <p>In the beta you pay nothing.</p>
           </div>
 
           <div class="settings-plan-block">
@@ -2804,7 +2811,7 @@ export function SettingsView(router) {
           <p class="settings-about-signoff">Graeme</p>
           <a class="btn btn-ghost btn-full"
              href="https://buildnewhabits.co.uk/about/"
-             target="_blank" rel="noopener"
+             target="_blank" rel="noopener noreferrer"
              aria-label="Read the full story on our website, opens in a new tab">
             Read the full story
           </a>

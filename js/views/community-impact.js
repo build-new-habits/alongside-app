@@ -1,5 +1,13 @@
 /**
  * views/community-impact.js
+ * 03 Dec 2026 v9
+ *
+ * v9 - N1 WORDING FIXES (Graeme's "yes, before testers", 2 Dec). No five percent
+ *   promise until charity agreements exist: the line under What you are
+ *   voting on no longer names it, and The commitment (Five percent is where
+ *   we start ...) is gone. How this works says rel="noopener noreferrer".
+ *   The credits, the pillars and Using your credits are unchanged. The old words are kept in BNH-Files Archive/N1_wording-fixes-part-1_03dec2026.
+ *
  * 31 Oct 2026 v8
  *
  * v8 - STAGE PATH Session 9 (CLOSE; P-12 F5). On the Plan only, the way
@@ -198,8 +206,7 @@ function _render(container) {
       <section class="ci-pillars" aria-labelledby="ci-pillars-heading">
         <h2 class="ci-pillars__heading" id="ci-pillars-heading">What you are voting on</h2>
         <p class="ci-pillars__intro">
-          Five percent of everything Alongside earns goes to causes this
-          community chooses. Each quarter, three causes are selected &mdash;
+          Each quarter, three causes are selected &mdash;
           one for each of the things Alongside stands for.
         </p>
         ${PILLARS.map(p => `
@@ -227,23 +234,10 @@ function _render(container) {
         </p>
         <a class="btn btn-secondary btn-full"
            href="${WEBSITE_IMPACT_URL}"
-           target="_blank" rel="noopener"
+           target="_blank" rel="noopener noreferrer"
            aria-label="Read more about how impact works, opens our website in a new tab">
           How this works
         </a>
-      </section>
-
-      <!-- The commitment, stated as a fact about the business rather
-           than as a marketing line. -->
-      <section class="card ci-commitment" aria-labelledby="ci-commitment-heading">
-        <h2 class="ci-commitment__heading" id="ci-commitment-heading">The commitment</h2>
-        <p>
-          Five percent is where we start. Not where we stop. As Alongside
-          grows, so does the commitment.
-        </p>
-        <p class="ci-commitment__note">
-          Every quarter we publish where the credits went and what they funded.
-        </p>
       </section>
 
     </div>
