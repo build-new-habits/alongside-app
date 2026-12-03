@@ -1,6 +1,7 @@
 {
  "about": "The coach's recordings: which lines have a file, and each file's fingerprint. Written by tools/build-audio.mjs; read by js/coach-audio.js.",
  "files": {
+  "instep-p1-e1-listen": "ed0391b1f2d7bcd8",
   "guide-walk-00": "cb1b0efd39cd67bd",
   "guide-walk-01": "99c3676e133763db",
   "guide-walk-06": "601631e4cbaefd40",
