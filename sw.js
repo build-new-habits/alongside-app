@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 03 Dec 2026 v768
+ *
+ * v768 - N1 WORDING FIXES, part 1 (overnight queue; Graeme's "yes, before testers", 2 Dec): no "Free during the beta", thirty days or five percent promise (upgrade page, Settings, tier table, Your impact); the privacy summary without sleep or "anything can be changed"; rel="noopener noreferrer" on three outside links. No new files.
+ *
  * 29 Nov 2026 v767
  *
  * v767 - MHRA-WORDING: the app's words that leaned towards a medical purpose (W1 to W14 in the intended purpose statement, BNH-Files 29 Nov 2026 v2): the scope sentence, area names as places, Sore areas, feedback after Stretch for stiffness, You tend to feel better after, no outcome lines, the weight line at 2 lb a week, no soreness kept with programme sessions (Schema v1.146), no condition names as search words. No new files.
@@ -4387,7 +4391,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v767";
+const CACHE_NAME = "alongside-v768";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4479,7 +4483,7 @@ const SHELL_HASHES = {
   "./js/views/coach-proposal.js": "c8f548d3c2e5db8c",
   "./js/views/workout.js": "e0c6b605642e7790",
   "./js/views/progress.js": "8de368b55e8513e3",
-  "./js/views/settings.js": "09aadd1dfaa990bd",
+  "./js/views/settings.js": "3499821e2b06c544",
   "./js/views/restore-flow.js": "dc81c2e455fa472d",
   "./js/views/weekly-plan.js": "dcee06e297b402c0",
   "./js/views/reflect.js": "88231c3ae9ad6d63",
@@ -4499,12 +4503,12 @@ const SHELL_HASHES = {
   "./js/data/field-contract.js": "d7d662025990b1fd",
   "./js/views/activity-log.js": "07d0ba188ebba51b",
   "./js/views/annual-reflection.js": "c1b1221672a0eb4a",
-  "./js/views/community-impact.js": "b8537fe58e1f8f69",
+  "./js/views/community-impact.js": "354367cf3e466ac8",
   "./js/views/home-threshold.js": "17bc42808aa5bd5c",
   "./js/views/onboarding/frequency.js": "47e40b6e6e2f458f",
   "./js/views/programme-select.js": "115a22eeb9526be5",
-  "./js/views/upgrade.js": "636ce0a69360d5e5",
-  "./js/views/privacy.js": "a32845d9bb4b826a",
+  "./js/views/upgrade.js": "94e33329ba12a366",
+  "./js/views/privacy.js": "a5496c285de980de",
   "./js/views/library.js": "ae647a15a875452c",
   "./js/views/practices.js": "f76d5aae3596a565",
   "./js/views/red-flag.js": "d2f857d0f8ba905f",
@@ -4513,10 +4517,10 @@ const SHELL_HASHES = {
   "./js/views/under-18.js": "dd9882ca9847db82",
   "./js/views/consent-update.js": "51f918f8e2c9b25a",
   "./js/data/arc-readback.js": "9b06dcba96534da0",
-  "./js/data/tier-table.js": "ca492fb2752322a4",
+  "./js/data/tier-table.js": "5e60451445df7f90",
   "./js/views/know-what.js": "e84fee3e6d9d3af0",
   "./js/views/plan-home.js": "e7e0159f15429a4a",
-  "./js/views/path.js": "faccd7e07764d9d8",
+  "./js/views/path.js": "6426226acef8d21d",
   "./js/plan-look.js": "7674d8fbf5101aa9",
   "./js/views/plan-finish.js": "d3901b6355f55542",
   "./js/data/outside.js": "3af4ea46bd898084",
