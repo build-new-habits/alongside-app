@@ -1,5 +1,10 @@
 /**
  * views/path.js
+ * 03 Dec 2026 v21
+ *
+ * v21 - N1 WORDING FIXES (Graeme's "yes, before testers", 2 Dec). Find a video on
+ *   YouTube says rel="noopener noreferrer" (it said noopener only).
+ *
  * 26 Nov 2026 v20
  *
  * v20 - P-37 S2 (mock-up approved by Graeme 26 Nov). The coach's fresh
@@ -788,7 +793,7 @@ export function PathView(router) {
             <p class="path-small">${s.dose ? esc(s.dose) : stepLength(s.mins)}${s.note ? ` · ${esc(s.note)}` : ""}</p>
             ${(s.out || []).length ? `<p class="path-small path-mv__out">Left out today, for ${esc(areaList(s.out))}</p>` : ""}
             <span class="path-mv__acts">
-              <a class="path-mv__yt" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Find a video on YouTube<span class="sr-only"> for ${esc(s.label || nameOf(s.id))} (opens YouTube, a search)</span></a>
+              <a class="path-mv__yt" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener noreferrer">Find a video on YouTube<span class="sr-only"> for ${esc(s.label || nameOf(s.id))} (opens YouTube, a search)</span></a>
               ${!st.free && canSwap(p, s, ids) ? `<button type="button" class="btn btn-secondary path-mv__swap" id="path-swap-${i}" data-swap="${i}" aria-describedby="path-mv-${i}" aria-expanded="${st.swapOpen === i}"${st.swapOpen === i ? ` aria-controls="path-swp-${i}"` : ""}>Swap</button>` : ""}
             </span>
             ${st.swapOpen === i ? swapPanel(p, s, i, ids) : ""}

@@ -1,5 +1,14 @@
 /**
  * upgrade.js - Upgrade / Membership view
+ * 03 Dec 2026 v28
+ *
+ * v28 - N1 WORDING FIXES (Graeme's "yes, before testers", 2 Dec; step 13
+ *   items 4 and 5). "Free during the beta" and the thirty days before
+ *   paying are gone (the offer is Try the Plan for 14 days, no card). Every
+ *   five percent promise is gone, the Plan's page and the Free page's
+ *   "Where the money goes" block, until charity agreements exist. The old
+ *   words are kept in BNH-Files Archive/N1_wording-fixes-part-1_03dec2026.
+ *
  * 28 Nov 2026 v27
  *
  * v27 - Row 13a ACCOUNTS, S2. Try the Plan starts the trial through the
@@ -412,10 +421,7 @@ export function render() {
         <div class="upgrade-block">
           <h1 class="upgrade-heading">You have a Plan.</h1>
           <p class="upgrade-lede">Everything is open to you. Nothing here needs deciding.</p>
-          <p class="upgrade-body">
-            When payment starts, five percent of what you pay will go to causes this
-            community chooses. In the beta you pay nothing.
-          </p>
+          <p class="upgrade-body">In the beta you pay nothing.</p>
         </div>
 
         <div class="upgrade-actions">
@@ -486,9 +492,8 @@ export function render() {
             : "Try the Plan for 14 days. No card, and nothing is charged, then or after."}
         </p>
         <p class="upgrade-body">
-          When payment starts, there will be thirty days before you pay anything,
-          and you can cancel before then without being charged. I&rsquo;ll show you
-          the payment terms and ask you to agree to them first.
+          When payment starts, I&rsquo;ll show you the payment terms and ask you
+          to agree to them first.
         </p>
         <p class="upgrade-body">No minimum term. Cancel whenever you like.</p>
       </section>
@@ -512,15 +517,7 @@ export function render() {
            one highlighted. -->
       <section class="upgrade-price-block" aria-label="Price">
         <p class="upgrade-price">${PRICE_MONTHLY} a month. ${PRICE_ANNUAL} for the year.</p>
-        <p class="upgrade-price-note">When payment starts. Free during the beta.</p>
-      </section>
-
-      <section class="upgrade-block" aria-label="Where the money goes">
-        <p class="upgrade-body upgrade-body--impact">
-          And five percent of everything you pay goes to causes our
-          community chooses.
-        </p>
-        <p class="upgrade-body upgrade-body--impact">Your subscription does more than you might think.</p>
+        <p class="upgrade-price-note">When payment starts.</p>
       </section>
 
       <!-- THE BUTTON. "I'm ready" echoes the home page CTA -- the doc:
