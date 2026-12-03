@@ -1,6 +1,16 @@
 import { createRequire as __cr } from "node:module";
 /**
  * tools/verify-one-look.mjs
+ * 03 Dec 2026 v26
+ *
+ * v26 - N1 WORDING FIXES part 1 (overnight queue N1; Graeme's "yes, before
+ *   testers", 2 Dec). TEST 4 makes N1's approved word changes
+ *   (tools/n1-words.mjs: no thirty days, Free during the beta or five
+ *   percent; the privacy summary's two lines; noreferrer) to v688's drawing
+ *   of Free's upgrade, privacy and Your impact pages before comparing, after
+ *   checking each was there exactly once (4n1). Any other change is still
+ *   red. Nothing loosened.
+ *
  * 28 Nov 2026 v25
  *
  * v25 - Row 13a ACCOUNTS, S2. The email step (account-step) is new since
@@ -186,6 +196,7 @@ import { createRequire as __cr } from "node:module";
 const __require = __cr(import.meta.url);
 const { JSDOM } = __require("jsdom");
 import { withP46Words } from "./p46-words.mjs";
+import { N1_WORDS, n1Counts, withN1Words } from "./n1-words.mjs";
 import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync, unlinkSync } from "node:fs";
 
@@ -497,6 +508,12 @@ for (const file of touched) {
   // v12: P-25's markers only (an old file can draw a shared piece, such as Free Home, from today's code).
   a = a.replace(/ data-guide-target="[a-z:-]+"/g, ""); b = b.replace(/ data-guide-target="[a-z:-]+"/g, "");
   a = withP46Words(a);   // v19: P-46 S6's approved words (tools/p46-words.mjs), to the old drawing only
+  // v26: N1's approved words (tools/n1-words.mjs), to the old drawing only, each found exactly once first.
+  if (N1_WORDS[name]) {
+    const c = n1Counts(name, a);
+    ok(`4n1. N1: v688's Free ${name} had each approved change exactly once`, c.length > 0 && c.every(n => n === 1), JSON.stringify(c));
+    a = withN1Words(name, a);
+  }
   // v12: and Help, drawn in Today's plan's panel (the panel covers the shell's Help row), both tiers.
   if (name === "coach-proposal") {
     const hp = /\s*<button type="button" class="help-btn help-btn--panel" data-help-open="panel">[\s\S]*?<\/button>/g;

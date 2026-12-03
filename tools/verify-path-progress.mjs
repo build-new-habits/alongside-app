@@ -1,6 +1,9 @@
 import { createRequire as __cr } from "node:module";
+import { N1_WORDS, n1Counts, withN1Words } from "./n1-words.mjs";
 /**
  * tools/verify-path-progress.mjs
+ * 03 Dec 2026 v4
+ *   N1 WORDING FIXES part 1 (overnight queue N1; Graeme's "yes, before testers", 2 Dec), re-pointed, not loosened: TEST 5 makes N1's approved changes to v686's Free Your impact (tools/n1-words.mjs: no five percent; noreferrer) to the old drawing only, after checking each was there exactly once (5n1). Any other change is still red.
  * 29 Nov 2026 v3
  *   MHRA-WORDING (29 Nov 2026), re-pointed, not loosened: "You tend to feel better after" (W4).
  *
@@ -138,7 +141,13 @@ for (const [file, draw] of Object.entries(draws)) {
   const NOW = await import(B + file.slice(3));
   fixture({ tier: "free", pairs: FOUR });
   const snap = JSON.stringify(store.data);
-  const a = OLD ? (store.data = JSON.parse(snap), store.save(), draw(OLD)) : "";
+  let a = OLD ? (store.data = JSON.parse(snap), store.save(), draw(OLD)) : "";
+  const screen = file.split("/").pop().replace(/\.js$/, "");
+  if (N1_WORDS[screen]) {   // v4: N1's approved words, to the old drawing only
+    const c = n1Counts(screen, a);
+    ok(`5n1. N1: v686's Free ${screen} had each approved change exactly once`, c.length > 0 && c.every(n => n === 1), JSON.stringify(c));
+    a = withN1Words(screen, a);
+  }
   store.data = JSON.parse(snap); store.save();
   const b = draw(NOW);
   let at = 0; while (at < a.length && a[at] === b[at]) at++;

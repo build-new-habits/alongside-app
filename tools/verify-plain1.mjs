@@ -1,5 +1,14 @@
 /**
  * tools/verify-plain1.mjs
+ * 03 Dec 2026 v3
+ *
+ * v3 - N1 RE-POINT (overnight queue N1; Graeme's "yes, before testers",
+ *   2 Dec: the upgrade page loses "thirty days"; it's a 14-day trial, no
+ *   card). Section 4's upgrade check asked for the thirty days, which are
+ *   no longer the offer. It now asks, as the Settings check beside it does,
+ *   that the page states the 14-day trial and no longer the thirty days.
+ *   The habit it checks (the trial stated where the price is) is unchanged.
+ *
  * 28 Sep 2026 v2
  *
  * v2 - SMOOTH-P5. Section 6: the statements now come from the one table
@@ -122,9 +131,9 @@ for (const [name, src] of [["upgrade.js", upgradeCopy], ["settings.js", settings
 //
 // It appeared on NEITHER page until 20 Aug, and it is the strongest
 // thing in the offer.
-check("upgrade.js states the 30-day trial",
-  /thirty days|30 days/i.test(upgradeCopy),
-  "not a penny until day 30 is the strongest line available");
+check("upgrade.js states the 14-day trial (it replaced the thirty days)",
+  /Try the Plan for 14 days/.test(upgradeCopy) && /No card/.test(upgradeCopy) && !/thirty days|30 days/i.test(upgradeCopy),
+  "the trial is the strongest line available, and the thirty days are no longer the offer");
 // 28 Nov 2026 (row 13a/17, Graeme): the 14-day trial with no card replaced
 // the thirty days before paying; Your plan says the trial where it says the price.
 check("settings.js states the 14-day trial where it states the price (it replaced the thirty days)",
