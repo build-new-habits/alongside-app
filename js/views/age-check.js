@@ -1,5 +1,11 @@
 /**
  * js/views/age-check.js
+ * 04 Dec 2026 v6
+ *
+ * v6 - N0b ONBOARD-VOICE. The same screen as getting started's One question
+ *   first, so the same line, once on arrival, with the coach's voice on
+ *   (js/screen-voice.js). An answer, or leaving, stops it.
+ *
  * 25 Nov 2026 v5
  *
  * v5 - P-41 S1. The answer is recorded from the fields (recordAnswer), with
@@ -38,6 +44,8 @@
  * to the first empty field (3.3.1). The heading takes focus on arrival.
  */
 import { ageQuestionHTML, readAnswer, showAgeError, recordAnswer, takePendingRoute } from "../data/age-check.js";
+import { onboardClip } from "../data/onboard-voice.js";
+import { speakOnArrival, stopScreenVoice } from "../screen-voice.js";
 
 export function AgeCheckView(router) {
   let root = null;
@@ -52,6 +60,7 @@ export function AgeCheckView(router) {
     root.querySelector("#age-continue").addEventListener("click", () => {
       const a = readAnswer(root, "age");
       if (!["adult", "young", "under"].includes(a)) { showAgeError(root, "age", a); return; }
+      stopScreenVoice();   // v6
       // W6-16. Replaced, not stacked: one Back leaves the screen after the
       // answer (it took two, the first landing on the answered question).
       // P-41: recorded from the fields, with the version that suits the age.
@@ -64,6 +73,7 @@ export function AgeCheckView(router) {
       router.navigate("under-18", { replace: true });
     });
     root.querySelector("#age-title")?.focus();
+    speakOnArrival("age-check", "age-check:age", [onboardClip("age")], root.querySelector("#age-title"));
   }
 
   function mount(container) { root = container; ask(); }

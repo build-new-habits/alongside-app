@@ -1,5 +1,10 @@
 /**
  * tools/build-audio.mjs
+ * 04 Dec 2026 v4
+ *
+ * v4 - N0b ONBOARD-VOICE. The getting-started lines' data
+ *   (js/data/onboard-voice.js, 11 clips) is read for clip names too.
+ *
  * 18 Nov 2026 v3
  *
  * v3 - A recording saved with its ending twice (guide-ride-00.mp3.mp3, as
@@ -49,7 +54,7 @@ const PARTIAL_OK = process.argv.includes("--partial-ok");
 
 /** Every clip the app can play, from its own data. */
 export function clipIds(repo = REPO) {
-  const files = ["js/data/in-step-programme.js", "js/data/guide-me.js", "js/data/grounding-moments.js", "js/data/empathy-transfer.js"];
+  const files = ["js/data/in-step-programme.js", "js/data/guide-me.js", "js/data/grounding-moments.js", "js/data/empathy-transfer.js", "js/data/onboard-voice.js"];
   const ids = new Set();
   for (const f of files) for (const m of readFileSync(path.join(repo, f), "utf8").matchAll(/audio:\s*"([a-z0-9-]+)"/g)) ids.add(m[1]);
   return [...ids];

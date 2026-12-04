@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 04 Dec 2026 v770
+ *
+ * v770 - N0b ONBOARD-VOICE (overnight queue; Graeme, 3 Dec): getting started speaks, with the coach's voice on: each screen its own line, once on arrival. New files: js/screen-voice.js, js/data/onboard-voice.js.
+ *
  * 04 Dec 2026 v769
  *
  * v769 - N0 TIMER-CLOCK (overnight queue; Graeme, 3 Dec): every session timer keeps true time, in the background too, and pause keeps the seconds left. New file: js/session-clock.js.
@@ -4395,7 +4399,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v769";
+const CACHE_NAME = "alongside-v770";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4435,7 +4439,7 @@ const SHELL_HASHES = {
   "./css/components/display-preferences.css": "7d1e4e0b34f5223f",
   "./css/components/session-log.css": "92f8082dc0ee69a7",
   "./css/components/grounding-moments.css": "a2641284734e48de",
-  "./css/components/in-step.css": "b3d9a966d4565c34",
+  "./css/components/in-step.css": "7b681c264923f61b",
   "./css/components/single-activity-session.css": "fef626d39b2d281c",
   "./css/components/session-shared.css": "a71069801a65054c",
   "./css/components/upgrade-door.css": "1a2deeaceb45f4f1",
@@ -4477,6 +4481,8 @@ const SHELL_HASHES = {
   "./js/tts.js": "acb754b56a41d53e",
   "./js/session-guard.js": "00177a846537868c",
   "./js/session-clock.js": "3c6c55eed025ad75",
+  "./js/screen-voice.js": "56c93f187e2109e8",
+  "./js/data/onboard-voice.js": "50c0940d9ce14bfb",
   "./js/session-resume.js": "6916b88c0757374f",
   "./js/auth.js": "9b9c7a632dccada6",
   "./js/views/today.js": "049cbbc4fd03a67c",
@@ -4500,7 +4506,7 @@ const SHELL_HASHES = {
   "./js/data/exercises/swimming_cycling.js": "06c7dd87c9fe64e1",
   "./js/data/morning-programme.js": "f861a22ed4209a5f",
   "./js/data/session-categories.js": "39f35cc7aab24fe6",
-  "./js/data/ask-later.js": "13d61e5930dc4d3c",
+  "./js/data/ask-later.js": "fa5434221cfac58c",
   "./js/data/aims.js": "6bb56556296db3ef",
   "./js/data/stretch-goal-zones.js": "a05bc2d626cade4f",
   "./js/data/session-rationale.js": "f14d0d565eb7f9dc",
@@ -4518,7 +4524,7 @@ const SHELL_HASHES = {
   "./js/views/practices.js": "f76d5aae3596a565",
   "./js/views/red-flag.js": "d2f857d0f8ba905f",
   "./js/views/health-consent.js": "2634f15590bb0ac1",
-  "./js/views/age-check.js": "2485fc6e163c47ae",
+  "./js/views/age-check.js": "167befcfd1d7e7b0",
   "./js/views/under-18.js": "dd9882ca9847db82",
   "./js/views/consent-update.js": "51f918f8e2c9b25a",
   "./js/data/arc-readback.js": "9b06dcba96534da0",
@@ -4556,7 +4562,7 @@ const SHELL_HASHES = {
   "./js/views/my-move.js": "f5cc6ef9349a3647",
   "./js/views/free-home.js": "a8f7c93427d9b110",
   "./js/views/on-the-plan.js": "2d25cce8dfb0fc9e",
-  "./js/views/onboarding/start.js": "b6fe85c63c26b37d",
+  "./js/views/onboarding/start.js": "6d2b8d1bcec21079",
   "./js/data/my-move.js": "c6ec80cda14e499b",
   "./js/data/plan-link.js": "ebeb09703328fab6",
   "./js/data/live-link.js": "e8d57b2c0a7cec36",
@@ -4660,7 +4666,7 @@ const SHELL_HASHES = {
   "./js/views/running-session.js": "3fcc750fa8c6214d",
   "./js/views/swim-session.js": "4d8d2bf685be9a6a",
   "./js/views/cycle-session.js": "b122a84cd9ccd294",
-  "./js/views/onboarding/thread.js": "5cdc5109e53cdd8b",
+  "./js/views/onboarding/thread.js": "72772a5c843c20cc",
   "./js/views/onboarding/sheet-manager.js": "6263ce7527be6a0b",
   "./js/views/onboarding/goals.js": "ec29181741c4bc1e",
   "./js/views/onboarding/conditions.js": "f719e4e253244b9e",
@@ -4817,6 +4823,8 @@ const SHELL_URLS = [
   "./js/tts.js",
   "./js/session-guard.js",
   "./js/session-clock.js",
+  "./js/screen-voice.js",
+  "./js/data/onboard-voice.js",
   "./js/session-resume.js",
   "./js/auth.js",
 
