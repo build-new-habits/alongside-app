@@ -1,6 +1,12 @@
 /**
  * core-session.js - Guided Core Session
  *
+ * 04 Dec 2026 v23
+ *
+ * v23 - N0 TIMER-CLOCK. The hold and rest countdowns keep true time, in
+ *   the background too (session-clock.js): each keeps the moment it ends,
+ *   and each tick (or coming back to the app) only redraws from it.
+ *
  * 31 Oct 2026 v22
  *
  * v22 - P-13 rooms (Graeme, 31 Oct: Core and Yoga now). On the Plan only,
@@ -289,6 +295,7 @@ import { EXERCISES, filterByConditions } from "../data/exercises/index.js";
 import { personFilter } from "../session-builder.js";
 import { getActiveConditionIds, getConditionName, isSore, isAcute, soreLine } from "../data/conditions.js";
 import { badDayIds, renderBadDayDoor, wireBadDayDoor } from "./bad-day-door.js";
+import { runClock, stopClock } from "../session-clock.js";   // N0 TIMER-CLOCK
 
 export const centered = false;
 
@@ -998,15 +1005,15 @@ function formatTime(seconds) {
 }
 
 function startExerciseTimer(holdSecs) {
-  if (timerInterval) clearInterval(timerInterval);
+  if (timerInterval) stopClock(timerInterval);
   timeRemaining = timeRemaining || holdSecs;
   timerRunning  = true;
-  timerInterval = setInterval(() => {
-    timeRemaining--;
+  timerInterval = runClock(timeRemaining, -1, left => {
+    timeRemaining = left;
     const el = document.getElementById("cs-timer-display");
     if (el) el.textContent = formatTime(timeRemaining);
     if (timeRemaining <= 0) {
-      clearInterval(timerInterval);
+      stopClock(timerInterval);
       timerInterval = null;
       timerRunning  = false;
       if ("vibrate" in navigator) navigator.vibrate([200, 100, 200]);
@@ -1015,12 +1022,12 @@ function startExerciseTimer(holdSecs) {
       currentCardPage = "note";
       rerender();
     }
-  }, 1000);
+  });
 }
 
 function pauseExerciseTimer() {
   if (timerInterval) {
-    clearInterval(timerInterval);
+    stopClock(timerInterval);
     timerInterval = null;
   }
   timerRunning = false;
@@ -1028,18 +1035,18 @@ function pauseExerciseTimer() {
 
 function startRestTimer(seconds, onComplete) {
   restRemaining = seconds;
-  if (restInterval) clearInterval(restInterval);
-  restInterval = setInterval(() => {
-    restRemaining--;
+  if (restInterval) stopClock(restInterval);
+  restInterval = runClock(restRemaining, -1, left => {
+    restRemaining = left;
     const el = document.getElementById("cs-rest-display");
     if (el) el.textContent = formatTime(restRemaining);
     if (restRemaining <= 0) {
-      clearInterval(restInterval);
+      stopClock(restInterval);
       restInterval = null;
       if ("vibrate" in navigator) navigator.vibrate([100, 50, 100]);
       onComplete();
     }
-  }, 1000);
+  });
 }
 
 function awardCredits() {
@@ -1053,7 +1060,7 @@ function completeExercise() {
   timeRemaining = 0;
   timerRunning  = false;
   currentCardPage = "decide";   // CARD-3. A new exercise starts on DECIDE.
-  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  if (timerInterval) { stopClock(timerInterval); timerInterval = null; }
 
   if (currentIndex >= sessionQueue.length) {
     // Session complete
@@ -1139,8 +1146,8 @@ function resetSession() {
   timerRunning  = false;
   currentCardPage = "decide";   // CARD-3. Index resets here, so the page must too.
   restRemaining = 0;
-  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-  if (restInterval)  { clearInterval(restInterval);  restInterval  = null; }
+  if (timerInterval) { stopClock(timerInterval); timerInterval = null; }
+  if (restInterval)  { stopClock(restInterval);  restInterval  = null; }
 }
 
 // ── Exit confirmation overlay ──────────────────────────────────────────────
@@ -1417,7 +1424,7 @@ export function onMount() {
 
   // Next / complete
   document.getElementById("cs-next-btn")?.addEventListener("click", () => {
-    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    if (timerInterval) { stopClock(timerInterval); timerInterval = null; }
     timerRunning = false;
     completeExercise();
   });
@@ -1441,7 +1448,7 @@ export function onMount() {
   // Binary, per spec section 6: "not a rating system... no stars, no
   // thumbs, no scores." Two buttons, both reversible in Settings.
   document.getElementById("cs-skip-btn")?.addEventListener("click", () => {
-    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    if (timerInterval) { stopClock(timerInterval); timerInterval = null; }
     timerRunning  = false;
     timeRemaining = 0;
     currentCardPage = "decide";   // CARD-3. A new exercise starts on DECIDE.
@@ -1475,7 +1482,7 @@ export function onMount() {
 
   // Skip rest
   document.getElementById("cs-rest-skip-btn")?.addEventListener("click", () => {
-    if (restInterval) { clearInterval(restInterval); restInterval = null; }
+    if (restInterval) { stopClock(restInterval); restInterval = null; }
     phase = "session";
     rerender();
   });

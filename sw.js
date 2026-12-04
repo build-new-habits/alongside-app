@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 04 Dec 2026 v769
+ *
+ * v769 - N0 TIMER-CLOCK (overnight queue; Graeme, 3 Dec): every session timer keeps true time, in the background too, and pause keeps the seconds left. New file: js/session-clock.js.
+ *
  * 03 Dec 2026 v768
  *
  * v768 - N1 WORDING FIXES, part 1 (overnight queue; Graeme's "yes, before testers", 2 Dec): no "Free during the beta", thirty days or five percent promise (upgrade page, Settings, tier table, Your impact); the privacy summary without sleep or "anything can be changed"; rel="noopener noreferrer" on three outside links. No new files.
@@ -4391,7 +4395,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v768";
+const CACHE_NAME = "alongside-v769";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4472,6 +4476,7 @@ const SHELL_HASHES = {
   "./js/display-prefs.js": "f5ee472bd9f24106",
   "./js/tts.js": "acb754b56a41d53e",
   "./js/session-guard.js": "00177a846537868c",
+  "./js/session-clock.js": "3c6c55eed025ad75",
   "./js/session-resume.js": "6916b88c0757374f",
   "./js/auth.js": "9b9c7a632dccada6",
   "./js/views/today.js": "049cbbc4fd03a67c",
@@ -4481,7 +4486,7 @@ const SHELL_HASHES = {
   "./js/views/checkin.js": "f59e6d3b27f36b50",
   "./js/views/checkin-mini.js": "c647f4da71feddde",
   "./js/views/coach-proposal.js": "c8f548d3c2e5db8c",
-  "./js/views/workout.js": "e0c6b605642e7790",
+  "./js/views/workout.js": "bdb175d02caf0523",
   "./js/views/progress.js": "8de368b55e8513e3",
   "./js/views/settings.js": "3499821e2b06c544",
   "./js/views/restore-flow.js": "dc81c2e455fa472d",
@@ -4625,7 +4630,7 @@ const SHELL_HASHES = {
   "./js/views/saved-sessions.js": "400202f2e10e8e74",
   "./js/views/session-builder-ui.js": "fa76c5ea1b7462aa",
   "./js/views/noticing.js": "9b9be8501630015e",
-  "./js/views/in-step.js": "79266c5eb9a6a0e5",
+  "./js/views/in-step.js": "7d5cc6d285d826b2",
   "./js/data/in-step-programme.js": "02eb3e713cbf4495",
   "./js/data/in-step-offer.js": "caf27805f2f0198e",
   "./js/data/in-step-young.js": "82f347ee08b4a41c",
@@ -4643,18 +4648,18 @@ const SHELL_HASHES = {
   "./js/views/guide-me.js": "eed24714732918fc",
   "./js/data/guide-me.js": "ed77e97b8a8a35ea",
   "./js/views/journal-entry.js": "dd38e795ee54e7d7",
-  "./js/views/gym-programme.js": "2765fe23c09f40b9",
+  "./js/views/gym-programme.js": "a341ff09f79ce649",
   "./js/views/prescribed.js": "b0c859babc7e408c",
-  "./js/views/prescribed-session.js": "ce2eb0c803f66cfe",
-  "./js/views/quiet-session.js": "aedf9e5e3a2d25c3",
-  "./js/views/breathing-session.js": "2a1ab65c919190a6",
-  "./js/views/morning-session.js": "ffc63242dcf349f5",
-  "./js/views/core-session.js": "dd82e73cd721e233",
-  "./js/views/yoga-session.js": "d89c7f18da771813",
-  "./js/views/walk-session.js": "67b2bcd2f265307f",
+  "./js/views/prescribed-session.js": "a292ac55664a28ca",
+  "./js/views/quiet-session.js": "84f0ca057c595f65",
+  "./js/views/breathing-session.js": "905d0ef754d5629e",
+  "./js/views/morning-session.js": "3524eea608bf2a87",
+  "./js/views/core-session.js": "d75994073d6f9cb5",
+  "./js/views/yoga-session.js": "6500c913d94a5ce5",
+  "./js/views/walk-session.js": "2f5e710bf949eba4",
   "./js/views/running-session.js": "3fcc750fa8c6214d",
-  "./js/views/swim-session.js": "796864e209d35cb8",
-  "./js/views/cycle-session.js": "5cf63e9171ece8d8",
+  "./js/views/swim-session.js": "4d8d2bf685be9a6a",
+  "./js/views/cycle-session.js": "b122a84cd9ccd294",
   "./js/views/onboarding/thread.js": "5cdc5109e53cdd8b",
   "./js/views/onboarding/sheet-manager.js": "6263ce7527be6a0b",
   "./js/views/onboarding/goals.js": "ec29181741c4bc1e",
@@ -4811,6 +4816,7 @@ const SHELL_URLS = [
   "./js/display-prefs.js",
   "./js/tts.js",
   "./js/session-guard.js",
+  "./js/session-clock.js",
   "./js/session-resume.js",
   "./js/auth.js",
 

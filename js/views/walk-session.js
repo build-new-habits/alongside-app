@@ -1,6 +1,12 @@
 /**
  * walk-session.js - Coached Walk Session
  *
+ * 04 Dec 2026 v13
+ *
+ * v13 - N0 TIMER-CLOCK. The session's time keeps true time, in the
+ *   background too (session-clock.js): it counts up from the start, less any
+ *   time paused, and each tick (or coming back to the app) only redraws.
+ *
  * 31 Oct 2026 v12
  *
  * v12 - STAGE PATH Session 9 (CLOSE; P-12 F4, F5; Graeme, 31 Oct: "‹ Back,
@@ -120,6 +126,7 @@ import { isSore } from "../data/conditions.js";
 import { isGateDue, renderSafetyGate, attachSafetyGate } from "../safety-gate.js";
 import { renderLogBlock, attachLogEvents } from "../session-log.js";
 import { mountSessionGuard, dismountSessionGuard } from "../session-guard.js";
+import { runClock, stopClock, holdClock, resumeClock } from "../session-clock.js";   // N0 TIMER-CLOCK
 import { badDayIds, renderBadDayDoor, wireBadDayDoor } from "./bad-day-door.js";
 
 export const centered = false;
@@ -545,6 +552,13 @@ function renderDone() {
 
 // ── Timer and prompt engine ───────────────────────────────────────────────────
 
+// N0 TIMER-CLOCK. Pausing holds the clock where it is; carrying on starts
+// it again from there, so time paused is never counted.
+function setPaused(v) {
+  paused = !!v;
+  if (paused) holdClock(sessionTimer); else resumeClock(sessionTimer);
+}
+
 function startSession() {
   sessionStarted = true;
   paused         = false;
@@ -555,10 +569,11 @@ function startSession() {
   nextPromptAt          = freqMins * 60;
   promptIndex           = 0;
 
-  sessionTimer = setInterval(() => {
+  sessionTimer = runClock(elapsed, 1, now => {
     if (paused) return;
 
-    elapsed++;
+    const was = elapsed;
+    elapsed = now;
 
     // Update timer display without full rerender
     const el = document.getElementById("ws-timer-display");
@@ -577,7 +592,8 @@ function startSession() {
     }
 
     // Cooldown at 2 minutes remaining
-    if (elapsed === totalSecs - 120 && !activePrompt) {
+    // N0: crossing the mark, so time away can't step over it.
+    if (was < totalSecs - 120 && elapsed >= totalSecs - 120 && !activePrompt) {
       firePrompt(COOLDOWN_PROMPT);
     }
 
@@ -594,7 +610,7 @@ function startSession() {
     if (elapsed >= totalSecs) {
       endSession();
     }
-  }, 1000);
+  });
 }
 
 function firePrompt(prompt) {
@@ -622,17 +638,17 @@ function rerenderPromptArea() {
 }
 
 function pauseSession() {
-  paused = true;
+  setPaused(true);
   rerenderPromptArea();
 }
 
 function resumeSession() {
-  paused = false;
+  setPaused(false);
   rerenderPromptArea();
 }
 
 function endSession() {
-  if (sessionTimer) { clearInterval(sessionTimer); sessionTimer = null; }
+  if (sessionTimer) { stopClock(sessionTimer); sessionTimer = null; }
 
   // 23 Jul 2026 v3 (BUILD-3): migrated to store.logActivity(), matching
   // yoga-session.js v4's confirmed-working pattern. Also fixed: this
@@ -664,7 +680,7 @@ function endSession() {
 
 function resetSession() {
   dismountSessionGuard();
-  if (sessionTimer) { clearInterval(sessionTimer); sessionTimer = null; }
+  if (sessionTimer) { stopClock(sessionTimer); sessionTimer = null; }
   phase          = "type";
   selectedType   = null;
   selectedMins   = null;
@@ -781,7 +797,7 @@ function showExitConfirm() {
   // (It cleared the timer, and Stay only removed the card, so the session
   // froze: no prompts, no end, and a part saved for the whole.)
   const wasPaused = paused;
-  paused = true;
+  setPaused(true);
 
   const overlay = document.createElement("div");
   overlay.className = "session-exit-overlay";
@@ -835,6 +851,7 @@ function showExitConfirm() {
   document.getElementById("exit-confirm-stay").addEventListener("click", () => {
     overlay.remove();
     paused = wasPaused;   // W6-5
+    setPaused(paused);    // N0 TIMER-CLOCK: the clock carries on too
   });
 
   // Leave — save partial entry and navigate to reflect

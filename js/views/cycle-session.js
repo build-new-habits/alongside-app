@@ -1,6 +1,12 @@
 /**
  * cycle-session.js - Guided Cycle Session
  *
+ * 04 Dec 2026 v11
+ *
+ * v11 - N0 TIMER-CLOCK. The session's time keeps true time, in the
+ *   background too (session-clock.js): it counts up from the start, less any
+ *   time paused, and each tick (or coming back to the app) only redraws.
+ *
  * 31 Oct 2026 v10
  *
  * v10 - STAGE PATH Session 9 (CLOSE; P-12 F4, F5; Graeme, 31 Oct: "‹ Back,
@@ -90,6 +96,7 @@ const _icon = t => (_plan() ? lineIcon("cycle", 22) : t.icon);
 import { isGateDue, renderSafetyGate, attachSafetyGate } from "../safety-gate.js";
 import { renderLogBlock, attachLogEvents } from "../session-log.js";
 import { mountSessionGuard, dismountSessionGuard } from "../session-guard.js";
+import { runClock, stopClock, holdClock, resumeClock } from "../session-clock.js";   // N0 TIMER-CLOCK
 import { badDayIds, renderBadDayDoor, wireBadDayDoor } from "./bad-day-door.js";
 
 export const centered = false;
@@ -376,6 +383,13 @@ function renderDone() {
     </div>`;
 }
 
+// N0 TIMER-CLOCK. Pausing holds the clock where it is; carrying on starts
+// it again from there, so time paused is never counted.
+function setPaused(v) {
+  paused = !!v;
+  if (paused) holdClock(sessionTimer); else resumeClock(sessionTimer);
+}
+
 function startSession() {
   sessionStarted = true;
   paused         = false;
@@ -383,9 +397,9 @@ function startSession() {
   const freqSecs  = selectedType === "intervals" ? 5 * 60 : selectedType === "ftp-builder" ? 6 * 60 : 8 * 60;
   let nextPromptAt = freqSecs;
 
-  sessionTimer = setInterval(() => {
+  sessionTimer = runClock(elapsed, 1, now => {
     if (paused) return;
-    elapsed++;
+    elapsed = now;
     const remaining = Math.max(0, totalSecs - elapsed);
     const timerEl = document.getElementById("cy-timer-display");
     if (timerEl) timerEl.textContent = formatMMSS(remaining);
@@ -401,12 +415,12 @@ function startSession() {
       rerender();
     }
     if (elapsed >= totalSecs) endSession();
-  }, 1000);
+  });
   rerender();
 }
 
 function endSession() {
-  if (sessionTimer) { clearInterval(sessionTimer); sessionTimer = null; }
+  if (sessionTimer) { stopClock(sessionTimer); sessionTimer = null; }
 
   // 23 Jul 2026 v3 (BUILD-3): migrated to store.logActivity(), matching
   // yoga-session.js v4's confirmed-working pattern.
@@ -434,7 +448,7 @@ function endSession() {
 
 function resetSession() {
   dismountSessionGuard();
-  if (sessionTimer) { clearInterval(sessionTimer); sessionTimer = null; }
+  if (sessionTimer) { stopClock(sessionTimer); sessionTimer = null; }
   phase = "ride-type"; selectedRide = null; selectedType = null;
   selectedMins = null; elapsed = 0; paused = false;
   sessionStarted = false; promptIndex = 0; activePrompt = null;
@@ -449,7 +463,7 @@ function showExitConfirm() {
   // (It cleared the timer, and Stay only removed the card, so the session
   // froze: no prompts, no end, and a part saved for the whole.)
   const wasPaused = paused;
-  paused = true;
+  setPaused(true);
 
   const overlay = document.createElement("div");
   overlay.className = "session-exit-overlay";
@@ -503,6 +517,7 @@ function showExitConfirm() {
   document.getElementById("exit-confirm-stay").addEventListener("click", () => {
     overlay.remove();
     paused = wasPaused;   // W6-5
+    setPaused(paused);    // N0 TIMER-CLOCK: the clock carries on too
   });
 
   // Leave — save partial entry and navigate to reflect
@@ -596,7 +611,7 @@ export function onMount() {
   });
   document.getElementById("cs-start-btn")?.addEventListener("click", startSession);
   document.getElementById("cs-start-ride-btn")?.addEventListener("click", () => { phase = "cycling"; rerender(); });
-  document.getElementById("cs-pause-btn")?.addEventListener("click", () => { paused = !paused; rerender(); });
+  document.getElementById("cs-pause-btn")?.addEventListener("click", () => { setPaused(!paused); rerender(); });
   document.getElementById("cs-prompt-dismiss")?.addEventListener("click", () => { activePrompt = null; rerender();
   });
   document.getElementById("cs-reflect-btn")?.addEventListener("click", () => { resetSession(); router.navigate("reflect"); });
