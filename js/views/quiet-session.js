@@ -1,6 +1,13 @@
 /**
  * quiet-session.js - Something Quieter View
  *
+ * 04 Dec 2026 v14
+ *
+ * v14 - N0 TIMER-CLOCK. Breathing and the mindful practice keep true
+ *   time, in the background too (session-clock.js). The breaths stay one
+ *   second at a time and catch up from the clock; the mindful count-up
+ *   reads the clock, and after time away lands on the part it says.
+ *
  * 24 Nov 2026 v13
  *
  * v13 - P-46 S6 WORDS. Fewer words before the first button (spec §7: about
@@ -184,6 +191,7 @@ import { isGateDue, renderSafetyGate, attachSafetyGate } from "../safety-gate.js
 import { renderSessionMoments } from "../data/session-moments.js";
 import { router } from "../router.js";
 import { mountSessionGuard, dismountSessionGuard, showExitCard } from "../session-guard.js";
+import { runClock, stopClock } from "../session-clock.js";   // N0 TIMER-CLOCK
 
 export const centered = false;
 
@@ -734,7 +742,15 @@ function startBreathing(exerciseId) {
 
   rerender();
 
-  breathingInterval = setInterval(() => {
+  // N0 TIMER-CLOCK. The breaths stay one second at a time, but the clock
+  // says how many seconds have truly passed: after time away (or late
+  // ticks) they catch up, and the practice ends when its time is up.
+  let counted = 0;
+  breathingInterval = runClock(0, 1, now => {
+    while (counted < now && breathingInterval) { counted++; breathOneSecond(); }
+  });
+
+  function breathOneSecond() {
     phaseSecondsLeft--;
 
     const secondsEl = document.getElementById("quiet-timer-seconds");
@@ -752,7 +768,7 @@ function startBreathing(exerciseId) {
       }
 
       if (breathingRound >= ex.rounds) {
-        clearInterval(breathingInterval);
+        stopClock(breathingInterval);
         breathingInterval = null;
         breathingComplete = true;
         logSession("breathing", ex.name, ex.credits, ex.id,
@@ -776,11 +792,11 @@ function startBreathing(exerciseId) {
       const roundEl = document.querySelector(".quiet-round-progress .text-sm");
       if (roundEl) roundEl.textContent = "Round " + (breathingRound + 1) + " of " + ex.rounds;
     }
-  }, 1000);
+  }
 }
 
 function stopBreathing() {
-  if (breathingInterval) clearInterval(breathingInterval);
+  if (breathingInterval) stopClock(breathingInterval);
   breathingInterval = null;
   selectedBreathing = null;
   breathingComplete = false;
@@ -823,12 +839,14 @@ function _cue(text, pattern) {
 }
 
 function runMindfulTimer(session) {
-  if (mindfulTimer) clearInterval(mindfulTimer);
+  if (mindfulTimer) stopClock(mindfulTimer);
   mindfulSession = session;
 
-  mindfulTimer = setInterval(() => {
-    mindfulElapsed++;
-    mindfulStepElapsed++;
+  // N0 TIMER-CLOCK. Counts up from where it was: the clock says how much
+  // time has truly passed, in the background too.
+  mindfulTimer = runClock(mindfulElapsed, 1, now => {
+    mindfulStepElapsed += now - mindfulElapsed;
+    mindfulElapsed = now;
 
     // Update the countdown display only — no full rerender
     const timeEl = document.getElementById("quiet-mindful-time");
@@ -847,12 +865,14 @@ function runMindfulTimer(session) {
     // Check if current step is done
     const currentStepDuration = session[mindfulStep].duration;
     if (mindfulStepElapsed >= currentStepDuration) {
-      mindfulStep++;
-      mindfulStepElapsed = 0;
+      // N0. After time away more than one part may have passed: land on
+      // the part the clock says (one tick moves exactly one, as before).
+      do { mindfulStepElapsed -= session[mindfulStep].duration; mindfulStep++; }
+      while (mindfulStep < session.length && mindfulStepElapsed >= session[mindfulStep].duration);
 
       if (mindfulStep >= session.length) {
         // Session complete
-        clearInterval(mindfulTimer);
+        stopClock(mindfulTimer);
         mindfulTimer    = null;
         mindfulComplete = true;
         _cue("That\u2019s the end of the practice.", [200, 100, 200]);
@@ -874,7 +894,7 @@ function runMindfulTimer(session) {
       const mins = Math.round(session[mindfulStep].duration / 60);
       _cue(`Now: ${session[mindfulStep].name}, about ${mins} minute${mins === 1 ? "" : "s"}.`, 200);
     }
-  }, 1000);
+  });
 }
 
 /**
@@ -889,7 +909,7 @@ function runMindfulTimer(session) {
  * not something introduced or fixed in this change.
  */
 function stopMindful() {
-  if (mindfulTimer) clearInterval(mindfulTimer);
+  if (mindfulTimer) stopClock(mindfulTimer);
   mindfulTimer = null;
 
   showExitCard({
@@ -1061,7 +1081,7 @@ export function onMount() {
     isActive: () => mode === "mindful" && mindfulStarted && !mindfulComplete,
     label:    "mindful session",
     onExit:   () => {
-      if (mindfulTimer) { clearInterval(mindfulTimer); mindfulTimer = null; }
+      if (mindfulTimer) { stopClock(mindfulTimer); mindfulTimer = null; }
       if (mindfulElapsed >= 10) logPartialMindfulSession();
       resetMindfulState();
       rerender();
@@ -1162,8 +1182,8 @@ export function onMount() {
 // ── Cleanup / onUnmount ───────────────────────────────────────────────────────
 
 function cleanup() {
-  if (breathingInterval) clearInterval(breathingInterval);
-  if (mindfulTimer)      clearInterval(mindfulTimer);
+  if (breathingInterval) stopClock(breathingInterval);
+  if (mindfulTimer)      stopClock(mindfulTimer);
   breathingInterval  = null;
   mindfulTimer       = null;
   selectedBreathing  = null;

@@ -1,6 +1,12 @@
 /**
  * prescribed-session.js - My exercises, played
  *
+ * 04 Dec 2026 v21
+ *
+ * v21 - N0 TIMER-CLOCK. The countdown keeps true time, in the background
+ *   too (session-clock.js): it keeps the moment it ends, and each tick (or
+ *   coming back to the app) only redraws from it.
+ *
  * 23 Nov 2026 v20
  *
  * v20 - OWN-DONE-TODAY (Graeme, 23 Nov: "It says I did these today but I
@@ -230,6 +236,7 @@ import { playTimerChime, primeTimerSound } from "../display-prefs.js";
 import { EXERCISES } from "../data/exercises/index.js";
 import { renderFigure } from "../figures.js";
 import { soreConditionFor } from "../data/sore-rule.js";
+import { runClock, stopClock } from "../session-clock.js";   // N0 TIMER-CLOCK
 
 /** BUNDLE-TRUE. Text the person typed (or a file brought) is text, never markup. */
 function _esc(s) {
@@ -648,13 +655,13 @@ if (typeof document !== "undefined") {
 // -- Timer -----------------------------------------------------------------------
 
 function startTimer() {
-  if (timerInterval) clearInterval(timerInterval);
-  timerInterval = setInterval(() => {
+  stopClock(timerInterval);
+  timerInterval = runClock(timeRemaining, -1, left => {
     if (timeRemaining > 0) {
-      timeRemaining--;
+      timeRemaining = left;
       updateTimerDisplay();
     } else {
-      clearInterval(timerInterval);
+      stopClock(timerInterval);
       timerInterval = null;
       // P-36. Time's up: a chime (Timer sound), a longer buzz (Vibration),
       // a tick and the words. It never moves on by itself.
@@ -663,12 +670,12 @@ function startTimer() {
       if ("vibrate" in navigator) navigator.vibrate([300, 120, 300, 120, 500]);
       router.navigate("prescribed-session");
     }
-  }, 1000);
+  });
 }
 
 function pauseTimer() {
   if (timerInterval) {
-    clearInterval(timerInterval);
+    stopClock(timerInterval);
     timerInterval = null;
   }
 }

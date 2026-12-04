@@ -1,6 +1,12 @@
 /**
  * js/views/breathing-session.js - Guided Breathing Session
  *
+ * 04 Dec 2026 v16
+ *
+ * v16 - N0 TIMER-CLOCK. The session's time keeps true time, in the
+ *   background too (session-clock.js); the breath phases stay as ticks
+ *   inside it.
+ *
  * 24 Nov 2026 v15
  *
  * v15 - P-46 S6 WORDS. Fewer words before the first button (spec §7: about
@@ -135,6 +141,7 @@ import { isGateDue, renderSafetyGate, attachSafetyGate } from "../safety-gate.js
 import { renderSessionMoments } from "../data/session-moments.js";
 import { router } from "../router.js";
 import { mountSessionGuard, dismountSessionGuard } from "../session-guard.js";
+import { runClock, stopClock } from "../session-clock.js";   // N0 TIMER-CLOCK
 
 export const centered = false;
 
@@ -252,9 +259,11 @@ function startSession() {
   phaseRemaining = type.cycle[0].seconds;
   currentPhase   = type.cycle[0];
 
-  // Master clock — ticks every second
-  sessionInterval = setInterval(() => {
-    elapsed++;
+  // Master clock — ticks every second. N0 TIMER-CLOCK: it reads the true
+  // time since the start (session-clock.js), in the background too. The
+  // breath phases below stay as ticks inside it.
+  sessionInterval = runClock(0, 1, now => {
+    elapsed = now;
 
     // Update overall progress bar
     const pct = Math.min(100, Math.round((elapsed / totalSeconds) * 100));
@@ -268,7 +277,7 @@ function startSession() {
 
 
     if (elapsed >= totalSeconds) {
-      clearInterval(sessionInterval);
+      stopClock(sessionInterval);
       clearInterval(phaseInterval);
       sessionInterval = null;
       phaseInterval   = null;
@@ -277,7 +286,7 @@ function startSession() {
       rerender();
       vibrate([200, 100, 200, 100, 200]);
     }
-  }, 1000);
+  });
 
   // Phase clock — advances breath cycle
   startPhase(type);
@@ -378,7 +387,7 @@ function logSession(partialSeconds = null) {
 
 function resetSession() {
   dismountSessionGuard();
-  if (sessionInterval) { clearInterval(sessionInterval); sessionInterval = null; }
+  if (sessionInterval) { stopClock(sessionInterval); sessionInterval = null; }
   if (phaseInterval)   { clearInterval(phaseInterval);   phaseInterval   = null; }
   phase        = "picker";
   selectedType = null;
@@ -672,7 +681,7 @@ export function onMount() {
 
   // Exit during session
   document.getElementById("bs-exit-btn")?.addEventListener("click", () => {
-    if (sessionInterval) clearInterval(sessionInterval);
+    if (sessionInterval) stopClock(sessionInterval);
     if (phaseInterval)   clearInterval(phaseInterval);
     sessionInterval = null;
     phaseInterval   = null;
@@ -696,6 +705,6 @@ export function onMount() {
 
 // Called by router.navigate() before leaving this view — stops active timers
 export function onUnmount() {
-  if (sessionInterval) { clearInterval(sessionInterval); sessionInterval = null; }
+  if (sessionInterval) { stopClock(sessionInterval); sessionInterval = null; }
   if (phaseInterval)   { clearInterval(phaseInterval);   phaseInterval   = null; }
 }

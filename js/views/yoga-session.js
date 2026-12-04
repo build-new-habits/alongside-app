@@ -1,5 +1,11 @@
 /**
  * yoga-session.js
+ * 04 Dec 2026 v25
+ *
+ * v25 - N0 TIMER-CLOCK. The hold and rest countdowns keep true time, in
+ *   the background too (session-clock.js): each keeps the moment it ends,
+ *   and each tick (or coming back to the app) only redraws from it.
+ *
  * 06 Nov 2026 v24
  *
  * v24 - P-28 S4 (both tiers). While you hold: with the coach's voice on, a
@@ -313,6 +319,7 @@ import { mountSessionGuard, dismountSessionGuard } from "../session-guard.js";
 import { renderLogBlock, attachLogEvents, scrollToTop } from "../session-log.js";
 import { selectMoment, recordMomentShown, dismissMoment } from "../data/grounding-moments.js";
 import { startHoldVoice, stopHoldVoice, resetHoldVoice, renderHoldVoice, wireHoldVoice } from "../hold-voice.js";
+import { runClock, stopClock } from "../session-clock.js";   // N0 TIMER-CLOCK
 
 export const centered = false;
 
@@ -1240,43 +1247,43 @@ function formatTime(seconds) {
 }
 
 function startHoldTimer(holdSecs) {
-  if (timerInterval) clearInterval(timerInterval);
+  if (timerInterval) stopClock(timerInterval);
   if (!timeRemaining) timeRemaining = holdSecs;
   timerRunning = true;
-  timerInterval = setInterval(() => {
-    timeRemaining--;
+  timerInterval = runClock(timeRemaining, -1, left => {
+    timeRemaining = left;
     const el = document.getElementById("ys-timer-display");
     if (el) el.textContent = formatTime(timeRemaining);
     if (timeRemaining <= 0) {
-      clearInterval(timerInterval);
+      stopClock(timerInterval);
       timerInterval = null;
       timerRunning  = false;
       if ("vibrate" in navigator) navigator.vibrate([200, 100, 200]);
       const btn = document.getElementById("ys-timer-btn");
       if (btn) { btn.textContent = "Hold complete"; btn.disabled = true; }
     }
-  }, 1000);
+  });
 }
 
 function pauseHoldTimer() {
-  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  if (timerInterval) { stopClock(timerInterval); timerInterval = null; }
   timerRunning = false;
 }
 
 function startRestTimer(seconds, onComplete) {
   restRemaining = seconds;
-  if (restInterval) clearInterval(restInterval);
-  restInterval = setInterval(() => {
-    restRemaining--;
+  if (restInterval) stopClock(restInterval);
+  restInterval = runClock(restRemaining, -1, left => {
+    restRemaining = left;
     const el = document.getElementById("ys-rest-display");
     if (el) el.textContent = formatTime(restRemaining);
     if (restRemaining <= 0) {
-      clearInterval(restInterval);
+      stopClock(restInterval);
       restInterval = null;
       if ("vibrate" in navigator) navigator.vibrate([100, 50, 100]);
       onComplete();
     }
-  }, 1000);
+  });
 }
 
 // ── Session flow ──────────────────────────────────────────────────────────────
@@ -1288,7 +1295,7 @@ function advancePose() {
   scrollToTop();   // SCROLL-1: a new card starts at the top
   timeRemaining = 0;
   timerRunning  = false;
-  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  if (timerInterval) { stopClock(timerInterval); timerInterval = null; }
 
   if (currentIndex >= sessionQueue.length) {
     finaliseSession();
@@ -1387,8 +1394,8 @@ function finaliseSession() {
 function resetSession() {
   dismountSessionGuard();
   sessionStartTime = null;
-  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-  if (restInterval)  { clearInterval(restInterval);  restInterval  = null; }
+  if (timerInterval) { stopClock(timerInterval); timerInterval = null; }
+  if (restInterval)  { stopClock(restInterval);  restInterval  = null; }
   phase         = "focus";
   selectedFocus = null;
   selectedMins  = null;
@@ -1662,14 +1669,14 @@ export function onMount() {
   });
 
   document.getElementById("ys-next-btn")?.addEventListener("click", () => {
-    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    if (timerInterval) { stopClock(timerInterval); timerInterval = null; }
     timerRunning = false;
     advancePose();
   });
 
   document.getElementById("ys-skip-btn")?.addEventListener("click", () => {
     stopHoldVoice();   // P-28
-    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    if (timerInterval) { stopClock(timerInterval); timerInterval = null; }
     timerRunning  = false;
     timeRemaining = 0;
     currentIndex++;
@@ -1679,7 +1686,7 @@ export function onMount() {
   });
 
   document.getElementById("ys-rest-skip-btn")?.addEventListener("click", () => {
-    if (restInterval) { clearInterval(restInterval); restInterval = null; }
+    if (restInterval) { stopClock(restInterval); restInterval = null; }
     phase = "session";
     rerender();
   });

@@ -1,5 +1,11 @@
 /**
  * gym-programme.js
+ * 04 Dec 2026 v23
+ *
+ * v23 - N0 TIMER-CLOCK. The countdown keeps true time, in the background
+ *   too (session-clock.js): it keeps the moment it ends, and each tick (or
+ *   coming back to the app) only redraws from it.
+ *
  * 29 Nov 2026 v22
  *   MHRA-WORDING (29 Nov 2026): W9, W11. No soreness levels are kept with a programme session; the end line claims nothing.
  *
@@ -400,6 +406,7 @@ import {
 }                                   from '../data/programmeEngine.js';
 import { getActiveVoice }           from '../data/coach-voice.js';
 import { mountSessionGuard, dismountSessionGuard } from '../session-guard.js';
+import { runClock, stopClock } from '../session-clock.js';   // N0 TIMER-CLOCK
 // SWAP-0. isCardioMachine decides whether the control renders at all.
 import { isCardioMachine, getSwapCandidates } from '../data/exercises/index.js';
 
@@ -1192,13 +1199,13 @@ export function GymProgrammeView(router) {
   //    pattern rather than reinvented) ────────────────────────────────────
 
   function startTimer() {
-    if (timerInterval) clearInterval(timerInterval);
-    timerInterval = setInterval(() => {
+    stopClock(timerInterval);
+    timerInterval = runClock(timeRemaining, -1, left => {
       if (timeRemaining > 0) {
-        timeRemaining--;
+        timeRemaining = left;
         updateTimerDisplay();
       } else {
-        clearInterval(timerInterval);
+        stopClock(timerInterval);
         timerInterval = null;
         if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
         // CARD-3. The clock running out IS the end of the exercise. The
@@ -1206,12 +1213,12 @@ export function GymProgrammeView(router) {
         currentCardPage = "note";
         if (_ctx) renderCurrentExercise(_ctx.container, _ctx.session, _ctx.stats, _ctx.sessionType);
       }
-    }, 1000);
+    });
   }
 
   function pauseTimer() {
     if (timerInterval) {
-      clearInterval(timerInterval);
+      stopClock(timerInterval);
       timerInterval = null;
     }
   }

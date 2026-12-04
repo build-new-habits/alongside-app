@@ -1,5 +1,10 @@
 /**
  * js/views/in-step.js
+ * 04 Dec 2026 v13
+ *
+ * v13 - N0 TIMER-CLOCK. Hold still's ring keeps true time, in the
+ *   background too (session-clock.js).
+ *
  * 26 Nov 2026 v12
  *
  * v12 - P-42 S2. The programme in use (parts(), episodes(): the adults',
@@ -82,6 +87,7 @@ import { parts, ACK, ANSWERS, HELD_THIRD, getEpisode, getPart, episodesInPart, n
 import { programme, currentEpisodeId, isOpen, lastTime, lastTimeLine, answerLastTime, completeEpisode,
          takePendingEpisode, LOW_DAY_LINE } from "../data/in-step-offer.js";
 import { playLine, stopLine, voiceOn, prefetchLines } from "../coach-audio.js";
+import { runClock, stopClock } from "../session-clock.js";   // N0 TIMER-CLOCK
 
 export const centered = false;
 
@@ -98,7 +104,7 @@ let left   = 0;
 let _internal = false;    // true while this file redraws itself (go)
 
 function _stop() {
-  if (timer) { clearInterval(timer); timer = null; }
+  if (timer) { stopClock(timer); timer = null; }
   stopLine();
 }
 
@@ -345,12 +351,14 @@ export function onMount() {
     // The voice starts by itself when the timer starts (Graeme, 05 Nov).
     voice(e.hold.audio);
     const C = 2 * Math.PI * 76, total = e.hold.secs;
-    timer = setInterval(() => {
-      left = Math.max(0, left - 0.25);
+    // N0 TIMER-CLOCK. The ring reads the true time left (session-clock.js),
+    // in the background too; each quarter-second only redraws from it.
+    timer = runClock(left, -1, v => {
+      left = v;
       const n = document.getElementById("is-left"); if (n) n.textContent = String(Math.ceil(left));
       const a = document.getElementById("is-arc"); if (a) a.setAttribute("stroke-dashoffset", String(C * (1 - left / total)));
       if (left <= 0) {
-        clearInterval(timer); timer = null;
+        stopClock(timer); timer = null;
         const end = document.getElementById("is-hold-end");
         if (end && !end.firstChild) {
           end.innerHTML = `<button type="button" class="btn btn-primary btn-large btn-full" id="is-next">Next</button>`;

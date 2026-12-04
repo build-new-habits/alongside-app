@@ -1,5 +1,12 @@
 /**
  * workout.js - Workout Execution View
+ * 04 Dec 2026 v45
+ *
+ * v45 - N0 TIMER-CLOCK. The countdown keeps true time, in the background too
+ *   (session-clock.js): it keeps the moment it ends, and each tick only
+ *   redraws from it. Pause keeps the seconds left (a redraw while paused
+ *   used to set it back to full).
+ *
  * 26 Nov 2026 v44
  *
  * v44 - P-37 S2. The coach's evening set (session.noClock) plays with no
@@ -553,6 +560,7 @@ import { swapAllowed, swapPlace, renderSwapSearch, wireSwapSearch, kitWords } fr
 import { withDefaultDose } from "../session-builder.js";
 import { startHoldVoice, stopHoldVoice, resetHoldVoice, renderHoldVoice, wireHoldVoice } from "../hold-voice.js";
 import { soreLevel, areaWords } from "../data/conditions.js";
+import { runClock, stopClock } from "../session-clock.js";   // N0 TIMER-CLOCK
 
 // STAGE PATH P-6. The Plan's player.
 const _plan = () => isPremium();
@@ -1412,7 +1420,10 @@ export function onMount() {
   const exercise = workout.exercises[currentExerciseIndex];
 
   const _t = resolveTiming(exercise).seconds;
-  if (_t) {
+  // N0 TIMER-CLOCK. Only a timer not yet started (or run out) is set to
+  // full. A redraw while paused used to put it back to full, so Resume
+  // started again: pause keeps the seconds left.
+  if (_t && !(timerStarted && timeRemaining > 0)) {
     timeRemaining = _t;
     updateTimerDisplay();
   }
@@ -1672,13 +1683,15 @@ function showExitConfirm() {
 }
 
 function startTimer() {
-  if (timerInterval) clearInterval(timerInterval);
-  timerInterval = setInterval(() => {
+  // N0 TIMER-CLOCK. The clock keeps the moment this countdown ends; each
+  // tick (and coming back to the app) only redraws from it.
+  stopClock(timerInterval);
+  timerInterval = runClock(timeRemaining, -1, left => {
     if (timeRemaining > 0) {
-      timeRemaining--;
+      timeRemaining = left;
       updateTimerDisplay();
     } else {
-      clearInterval(timerInterval);
+      stopClock(timerInterval);
       timerInterval = null;
       if ("vibrate" in navigator) navigator.vibrate([200, 100, 200]);
       // CARD-3. The clock running out IS the end of the exercise, so
@@ -1689,12 +1702,12 @@ function startTimer() {
       exerciseDone = true;
       router.navigate("workout");
     }
-  }, 1000);
+  });
 }
 
 function pauseTimer() {
   if (timerInterval) {
-    clearInterval(timerInterval);
+    stopClock(timerInterval);
     timerInterval = null;
   }
 }

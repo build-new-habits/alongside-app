@@ -1,6 +1,12 @@
 /**
  * morning-session.js - Morning Session View
  *
+ * 04 Dec 2026 v9
+ *
+ * v9 - N0 TIMER-CLOCK. The exercise timer keeps true time, in the
+ *   background too (session-clock.js): it keeps the moment it ends, and each
+ *   tick (or coming back to the app) only redraws from it.
+ *
  * 24 Nov 2026 v8
  *
  * v8 - P-46 S6 WORDS. Fewer words before the first button (spec §7: about
@@ -106,6 +112,7 @@ import { libraryExerciseFor } from "../data/morning-library-map.js";
 import { EXERCISES } from "../data/exercises/index.js";
 import { bodyCaution } from "../data/session-rationale.js";
 import { mountSessionGuard, dismountSessionGuard } from "../session-guard.js";
+import { runClock, stopClock } from "../session-clock.js";   // N0 TIMER-CLOCK
 import { getZoneStatus } from "../data/conditions.js";
 import {
   MORNING_PROGRAMME,
@@ -1035,7 +1042,7 @@ function handleClick(e) {
 
   // -- Back to today (literal previous page) -------------------------------
   if (e.target.closest("#ms-back-btn")) {
-    if (timerInterval) clearInterval(timerInterval);
+    if (timerInterval) stopClock(timerInterval);
     router.back();
     return;
   }
@@ -1052,7 +1059,7 @@ function handleClick(e) {
   // unconditionally on confirm. Now saves a partial entry first, and the
   // confirm text reflects that.
   if (e.target.closest("#ms-exit-btn")) {
-    if (timerInterval) clearInterval(timerInterval);
+    if (timerInterval) stopClock(timerInterval);
     if (confirm("Exit the session? Your progress so far will be saved.")) {
       savePartialSession(session);
       dismountSessionGuard();
@@ -1099,7 +1106,7 @@ function handleClick(e) {
 
   // -- Next / skip ------------------------------------------------------------
   if (e.target.closest("#ms-next-btn") || e.target.closest("#ms-skip-btn")) {
-    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    if (timerInterval) { stopClock(timerInterval); timerInterval = null; }
     timerRemaining = 0;
     timerRunning   = false;
 
@@ -1152,7 +1159,7 @@ function handleClick(e) {
 
     if (timerRunning) {
       // Pause
-      clearInterval(timerInterval);
+      stopClock(timerInterval);
       timerInterval = null;
       timerRunning  = false;
       timerBtn.textContent = "\u25B6 Resume";
@@ -1162,15 +1169,15 @@ function handleClick(e) {
       timerRunning = true;
       timerBtn.textContent = "\u23F8 Pause";
 
-      timerInterval = setInterval(() => {
-        timerRemaining--;
+      timerInterval = runClock(timerRemaining, -1, left => {
+        timerRemaining = left;
         const display = document.getElementById("ms-timer-display");
         if (display) {
           display.textContent = formatTime(timerRemaining);
           display.setAttribute("aria-label", "Timer: " + formatTime(timerRemaining));
         }
         if (timerRemaining <= 0) {
-          clearInterval(timerInterval);
+          stopClock(timerInterval);
           timerInterval = null;
           timerRunning  = false;
           if (display) {
@@ -1180,7 +1187,7 @@ function handleClick(e) {
           const btn = document.getElementById("ms-timer-btn");
           if (btn) btn.textContent = "\u2713 Complete";
         }
-      }, 1000);
+      });
     }
     return;
   }
@@ -1232,7 +1239,7 @@ export function onMount() {
   postFeel       = null;
   sessionStart   = null;
 
-  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  if (timerInterval) { stopClock(timerInterval); timerInterval = null; }
 
   // Pre-fill week from store
   selectedWeek = store.get("morningProgrammeWeek") || 1;
@@ -1251,7 +1258,7 @@ export function onMount() {
     onExit:   () => {
       const session = getMorningSession(selectedWeek, selectedSlot);
       savePartialSession(session);
-      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      if (timerInterval) { stopClock(timerInterval); timerInterval = null; }
       viewState       = "select";
       currentBlock    = "warmup";
       currentIndex    = 0;
