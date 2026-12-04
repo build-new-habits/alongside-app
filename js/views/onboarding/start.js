@@ -1,5 +1,16 @@
 /**
  * js/views/onboarding/start.js
+ * 04 Dec 2026 v3
+ *
+ * v3 - N0b ONBOARD-VOICE (Graeme, 3 Dec: approved the getting-started voice
+ *   script). With the coach's voice on, each screen says its line once on
+ *   arrival (data/onboard-voice.js, through js/screen-voice.js): Hi. What
+ *   should I call you?, Anything sore at the moment?, Where will you move?
+ *   (then So I keep it safe, only when the safety questions show, with the
+ *   health tick), Your first session. The words stay on screen; Pause the
+ *   voice shows only while it plays; nothing plays twice, or with the voice
+ *   off; leaving stops it. The name is never spoken.
+ *
  * 24 Nov 2026 v2
  *
  * v2 - P-46 WAVE 8 FIX. Found in the Wave 8 trace: the card said about 15
@@ -44,6 +55,8 @@ import { CONDITIONS } from "../../data/conditions.js";
 import { scopeStatementHTML } from "../../data/scope-statement.js";
 import { healthAnswersAllowed } from "../../data/onboarding-thread-data.js";
 import { setTodaysLength } from "../../data/session-length.js";
+import { onboardClip } from "../../data/onboard-voice.js";
+import { speakOnArrival, stopScreenVoice } from "../../screen-voice.js";
 
 /** The body areas offered: the pain areas (lower body, back, upper body), as the conditions sheet groups them. */
 export const START_AREAS = CONDITIONS.filter(c => ["lower", "back", "upper"].includes(c.area)).map(c => ({ id: c.id, name: c.name }));
@@ -177,6 +190,7 @@ export function StartView(router) {
   }
 
   function finish() {
+    stopScreenVoice();
     store.set("onboarding.flow", "short");
     store.set("onboarding.threadCompletedAt", new Date().toISOString());
     store.completeOnboarding();
@@ -225,6 +239,10 @@ export function StartView(router) {
       router.navigate("coach-proposal");
     });
     root.querySelector("[data-st-home]")?.addEventListener("click", () => { finish(); router.navigate("today"); });
+
+    // v3 (N0b). This screen's line, once, with the voice on.
+    const ids = screen === "where" ? [onboardClip("where"), ...(health() ? [onboardClip("safe")] : [])] : [onboardClip(screen)];
+    speakOnArrival("onboarding/start", `start:${screen}`, ids, root.querySelector("#st-h"));
   }
 
   return { mount };

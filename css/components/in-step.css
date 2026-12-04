@@ -1,4 +1,11 @@
 /* components/in-step.css - In Step's own look
+   04 Dec 2026 v6
+
+   v6 - N0b ONBOARD-VOICE. .sv-slot / .sv-pause: Pause the voice on
+        getting started's screens and Home's ask-later card
+        (js/screen-voice.js), In Step's button, put in only while the
+        coach's line plays.
+
    26 Nov 2026 v5
 
    v5 - P-42 S2. .instep-help: a young episode's help line, under Carry it.
@@ -118,6 +125,8 @@
 @keyframes instep-pulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .instep-dots i { animation: none; opacity: 1; } }
 .instep-pause[hidden] { display: none; }
+.sv-slot { margin: 12px 0; }
+.sv-pause { min-height: 48px; }
 .btn-large.instep-pause { min-height: 64px; }
 
 /* Hold still */

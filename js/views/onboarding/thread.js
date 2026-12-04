@@ -1,5 +1,15 @@
 /**
  * js/views/onboarding/thread.js
+ * 04 Dec 2026 v34
+ *
+ * v34 - N0b ONBOARD-VOICE (Graeme, 3 Dec: approved the getting-started voice
+ *   script). With the coach's voice on, One question first and Before we
+ *   start each say their line once on arrival (data/onboard-voice.js,
+ *   through js/screen-voice.js). Before we start's line only points to the
+ *   agreement: it never reads it and never ticks anything. The words stay
+ *   on screen; Pause the voice shows only while it plays; an answer, or
+ *   leaving, stops it.
+ *
  * 26 Nov 2026 v33
  *
  * v33 - P-42 S2. The health line for 16 and 17 ("At 16 you can agree to
@@ -357,6 +367,8 @@ import { HEALTH_TICK, HEALTH_NOTE, HEALTH_WHAT, giveHealthConsent, declineHealth
 import { ageQuestionHTML, readAnswer, showAgeError, recordAnswer } from '../../data/age-check.js';
 import { POLICY_VERSION as CURRENT_POLICY_VERSION } from '../../data/consent-version.js';
 import { restoreFromFile } from '../restore-flow.js';
+import { onboardClip } from '../../data/onboard-voice.js';                                    // v34 (N0b)
+import { speakOnArrival, stopScreenVoice } from '../../screen-voice.js';
 import { restoredMessage } from '../../data/restore.js';
 import { researchPrivacyLine, noServerCopy } from '../../data/evidence.js';
 import { CONDITIONS, bodyAreasOf } from '../../data/conditions.js';   // W6-9
@@ -514,11 +526,13 @@ export function ThreadView(router) {
       if (!['adult', 'young', 'under'].includes(answer)) { showAgeError(_thread, 'ob-age', answer); return; }
       // P-41: recorded from the fields, with the version that suits the age.
       recordAnswer(_thread, 'ob-age');
+      stopScreenVoice();   // v34
       if (answer === 'under') { router.navigate('under-18'); return; }
       if (_needsConsent()) _renderConsentGate();
       else { _thread.innerHTML = ''; _beginThread(); }
     });
     _thread.querySelector('#ob-age-heading')?.focus();
+    speakOnArrival('onboarding/thread', 'thread:age', [onboardClip('age')], _thread.querySelector('#ob-age-heading'));   // v34 (N0b)
   }
 
   function _needsConsent() {
@@ -648,6 +662,7 @@ export function ThreadView(router) {
       if (continueBtn.dataset.agreed) return;
       continueBtn.dataset.agreed = '1';
       const healthYes = !!health?.checked;
+      stopScreenVoice();   // v34
       _agree(healthYes);
       // W6-6 (v27). The form becomes one line, so it cannot be sent twice.
       const done = document.createElement('p');
@@ -697,6 +712,8 @@ export function ThreadView(router) {
 
     // W5-17. Focus on the heading, so the summary is read before the tick.
     _thread.querySelector('#ob-consent-heading')?.focus();
+    // v34 (N0b). Points to the agreement; never reads it, never ticks.
+    speakOnArrival('onboarding/thread', 'thread:agree', [onboardClip('agree')], _thread.querySelector('#ob-consent-heading'));
   }
 
   // The consents, recorded with the current versions. W4-19: the health

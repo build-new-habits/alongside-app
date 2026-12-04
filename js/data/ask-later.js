@@ -1,5 +1,14 @@
 /**
  * js/data/ask-later.js
+ * 04 Dec 2026 v2
+ *
+ * v2 - N0b ONBOARD-VOICE. With the coach's voice on, the card says its
+ *   question once when it appears (data/onboard-voice.js, through
+ *   js/screen-voice.js): How active have you been lately?, then Coming
+ *   back from what?, What do you most want from this?, How many times a
+ *   week feels realistic? The words stay on the card; Pause the voice
+ *   shows only while it plays; an answer, Not now, or leaving Home stops it.
+ *
  * 24 Nov 2026 v1
  *
  * P-46 FREE-AND-FIRST, S3 ASK LATER (spec
@@ -29,6 +38,8 @@
 import { store } from "../store.js";
 import { ACTIVITY_CHIPS, RETURNING_AFTER_CHIPS, FREQUENCY_CHIPS, healthAnswersAllowed } from "./onboarding-thread-data.js";
 import { hardFromCheckin } from "./my-move.js";
+import { onboardClip } from "./onboard-voice.js";
+import { speakOnArrival, stopScreenVoice } from "../screen-voice.js";
 
 export const GOAL_CHOICES = [
   ["feel-better", "Feel better day to day"], ["more-energy", "Have more energy"], ["reduce-stress", "Reduce stress"],
@@ -101,8 +112,10 @@ export function bindAskLater(root, onChange) {
   const card = root.querySelector("[data-al]");
   if (!card) return;
   const id = card.dataset.al, stage = card.dataset.alStage || null;
-  const answered = () => { store.setAskLater(id, { answeredAt: new Date().toISOString() }); onChange(); };
-  card.querySelector("[data-al-not]")?.addEventListener("click", () => { store.setAskLater(id, { notNowAt: new Date().toISOString() }); onChange(); });
+  const answered = () => { stopScreenVoice(); store.setAskLater(id, { answeredAt: new Date().toISOString() }); onChange(); };
+  card.querySelector("[data-al-not]")?.addEventListener("click", () => { stopScreenVoice(); store.setAskLater(id, { notNowAt: new Date().toISOString() }); onChange(); });
+  // v2 (N0b). The question, once, with the voice on.
+  speakOnArrival("today", `asklater:${stage || id}`, [onboardClip(stage || id)], card.querySelector(".al-btns"));
   card.querySelectorAll("[data-al-pick]").forEach(b => b.addEventListener("click", () => {
     const v = b.dataset.alPick;
     if (id === "goals") {
