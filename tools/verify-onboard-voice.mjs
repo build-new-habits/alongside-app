@@ -1,6 +1,15 @@
 /**
  * tools/verify-onboard-voice.mjs
- * 04 Dec 2026 v1
+ * 05 Dec 2026 v2
+ *
+ * v2 - N0c VOICE-CHOICE re-points 9b, and only 9b. Graeme (4 Dec) asked
+ *   for a Turn on the coach's voice button on the first screen of getting
+ *   started; its own words say whether the voice is on (Turn on the
+ *   coach's voice / Coach's voice on), so on that one screen the words
+ *   differ with the voice on, by design. 9b now compares every screen's
+ *   words without that one button, exactly as before for everything else;
+ *   new 9d checks the button's words are those two and nothing more. The
+ *   button itself is checked in tools/verify-voice-choice.mjs.
  *
  * N0b ONBOARD-VOICE (overnight queue; Graeme, 3 Dec, 17:10). Getting
  * started speaks: each screen plays its own clip once on arrival, with the
@@ -303,11 +312,14 @@ ok("8i. leaving Home stops it", playing().length === 0);
 await block("TEST 9", async () => {
 console.log("\nTEST 9 - the voice off");
 const words = {};
+// v2 (N0c): the voice button's words say on or off; everything else must match.
+const said = el => { const c = el.cloneNode(true); c.querySelectorAll("[data-st-voice]").forEach(b => b.remove()); return txt(c); };
+const btnWords = [];
 async function walk(voice) {
   const seen = [];
   fresh({ voice, agreedAll: false }); let el = await openThread(); seen.push(txt(el));
   fresh({ voice, agreedAll: false }); store.set("consent.ageConfirmed", true); el = await openThread(); seen.push(txt(el));
-  fresh({ voice }); el = await openStart(); seen.push(txt(el));
+  fresh({ voice }); el = await openStart(); seen.push(said(el)); btnWords.push(txt(el.querySelector("[data-st-voice]")));
   el.querySelector("#st-name").value = "Sam"; await next(el); seen.push(txt(el));
   await next(el); click(el.querySelector('[data-place="home"]')); await wait(20); seen.push(txt(el));
   await next(el); seen.push(txt(el));
@@ -322,7 +334,7 @@ const on = [], spoke = []; {
   const endAll = async () => { audios.forEach(a => { if (!spoke.includes(a)) spoke.push(a); }); audios.forEach(a => { if (!a.paused) a.end(); }); await wait(30); audios.forEach(a => { if (!a.paused) a.end(); }); await wait(30); };
   fresh({ agreedAll: false }); let el = await openThread(); await endAll(); on.push(txt(el));
   fresh({ agreedAll: false }); store.set("consent.ageConfirmed", true); el = await openThread(); await endAll(); on.push(txt(el));
-  fresh(); el = await openStart(); await endAll(); on.push(txt(el));
+  fresh(); el = await openStart(); await endAll(); on.push(said(el)); btnWords.push(txt(el.querySelector("[data-st-voice]")));
   el.querySelector("#st-name").value = "Sam"; await next(el); await endAll(); on.push(txt(el));
   await next(el); click(el.querySelector('[data-place="home"]')); await wait(20); await endAll(); on.push(txt(el));
   await next(el); await endAll(); on.push(txt(el));
@@ -331,6 +343,7 @@ const on = [], spoke = []; {
 }
 const diff = off.map((t, i) => t === on[i] ? null : i).filter(i => i !== null);
 ok("9b. every screen's words are the same with the voice on (once it has spoken) as off", off.length === 8 && diff.length === 0, diff.map(i => `${i}: ${off[i].slice(0, 60)} | ${on[i].slice(0, 60)}`).join(" || "));
+ok("9d. the one difference: the voice button reads Turn on the coach's voice (off), Coach's voice on (on)", btnWords.join("|") === "Turn on the coach\u2019s voice|Coach\u2019s voice on", btnWords.join("|"));
 ok("9c. with the voice on, every screen walked spoke (8 screens, 9 lines: where then safe)", spoke.length === 9 && new Set(spoke.map(a => a.id)).size === 8, spoke.map(a => a.id).join(","));
 });
 

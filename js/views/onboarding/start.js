@@ -1,6 +1,20 @@
 /**
  * js/views/onboarding/start.js
- * 04 Dec 2026 v3
+ * 05 Dec 2026 v4
+ *
+ * v4 - N0c VOICE-CHOICE (Graeme, 4 Dec: "Turn on the coach's voice - please
+ *   add that option"). The voice is off by default and getting started
+ *   comes before Settings, so a new phone never heard v3's lines. Hi. What
+ *   should I call you? now has one quiet button, Turn on the coach's voice,
+ *   with "You can turn it off in Settings." under it. Tapping it sets
+ *   coachVoice to "on" (the field and values Settings › Display › Coach's
+ *   voice writes; no new field) and plays this screen's line at once, so the
+ *   tap is the gesture the phone needs before it plays sound. Once on, it
+ *   reads Coach's voice on (aria-pressed true); tapping again turns it off
+ *   and stops the line. Nothing plays before the tap. Only on this screen:
+ *   nothing is kept before the age answer, so never on the age or agreement
+ *   screens. The typed name is left as it is (the button never redraws the
+ *   screen).
  *
  * v3 - N0b ONBOARD-VOICE (Graeme, 3 Dec: approved the getting-started voice
  *   script). With the coach's voice on, each screen says its line once on
@@ -57,6 +71,12 @@ import { healthAnswersAllowed } from "../../data/onboarding-thread-data.js";
 import { setTodaysLength } from "../../data/session-length.js";
 import { onboardClip } from "../../data/onboard-voice.js";
 import { speakOnArrival, stopScreenVoice } from "../../screen-voice.js";
+
+/** v4 (N0c). The voice choice on the first screen: its words, from the store. */
+export function voiceChoiceHTML(on) {
+  return `<button type="button" class="btn btn-secondary btn-full st-voice${on ? " is-on" : ""}" aria-pressed="${on}" aria-describedby="st-voice-note" data-st-voice>${on ? "Coach\u2019s voice on" : "Turn on the coach\u2019s voice"}</button>
+      <p class="st-voice-note" id="st-voice-note">You can turn it off in Settings.</p>`;
+}
 
 /** The body areas offered: the pain areas (lower body, back, upper body), as the conditions sheet groups them. */
 export const START_AREAS = CONDITIONS.filter(c => ["lower", "back", "upper"].includes(c.area)).map(c => ({ id: c.id, name: c.name }));
@@ -144,7 +164,8 @@ export function StartView(router) {
       <h1 id="st-h" tabindex="-1">Hi. What should I call you?</h1>
       <p class="st-line">About a minute, then your first session.</p>
       <label for="st-name" class="st-label">First name</label>
-      <input id="st-name" class="st-input" type="text" autocomplete="given-name" maxlength="40" value="${esc(v)}">`,
+      <input id="st-name" class="st-input" type="text" autocomplete="given-name" maxlength="40" value="${esc(v)}">
+      ${voiceChoiceHTML(store.get("coachVoice") === "on")}`,
       `<button type="button" class="btn btn-primary btn-large btn-full" data-st-next>Next</button>`);
   }
 
@@ -202,6 +223,17 @@ export function StartView(router) {
     root.querySelector("#st-h")?.focus({ preventScroll: true });
     root.querySelector("[data-st-back]")?.addEventListener("click", back);
 
+    // v4 (N0c). The voice, on or off, from here. Settings writes the same field.
+    root.querySelector("[data-st-voice]")?.addEventListener("click", e => {
+      const b = e.currentTarget;
+      const on = store.get("coachVoice") !== "on";
+      store.set("coachVoice", on ? "on" : "off");
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", String(on));
+      b.textContent = on ? "Coach\u2019s voice on" : "Turn on the coach\u2019s voice";
+      stopScreenVoice();
+      if (on) speakOnArrival("onboarding/start", "start:name", [onboardClip("name")], root.querySelector("#st-h"));
+    });
     root.querySelector("#st-name")?.addEventListener("keydown", e => { if (e.key === "Enter") root.querySelector("[data-st-next]")?.click(); });
     root.querySelectorAll("[data-area]").forEach(b => b.addEventListener("click", () => {
       const id = b.dataset.area, cur = new Set(store.get("conditions") || []);
