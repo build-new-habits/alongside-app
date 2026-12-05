@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 05 Dec 2026 v771
+ *
+ * v771 - N0c VOICE-CHOICE (overnight queue; Graeme, 4 Dec): Turn on the coach's voice, on getting started's first screen. No new files.
+ *
  * 04 Dec 2026 v770
  *
  * v770 - N0b ONBOARD-VOICE (overnight queue; Graeme, 3 Dec): getting started speaks, with the coach's voice on: each screen its own line, once on arrival. New files: js/screen-voice.js, js/data/onboard-voice.js.
@@ -4399,7 +4403,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v770";
+const CACHE_NAME = "alongside-v771";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4542,7 +4546,7 @@ const SHELL_HASHES = {
   "./js/views/build-session.js": "763317cec8c62e83",
   "./js/data/build-lately.js": "e06714cc9d1539a6",
   "./css/components/path.css": "21cb68ef97476f25",
-  "./css/components/start.css": "0f7b613d180c41ee",
+  "./css/components/start.css": "26f19409eabbe134",
   "./js/data/red-flag.js": "50ae4f40c93471aa",
   "./js/data/health-consent.js": "a23d005af57f179c",
   "./js/data/age-check.js": "369495a6cf2da524",
@@ -4562,7 +4566,7 @@ const SHELL_HASHES = {
   "./js/views/my-move.js": "f5cc6ef9349a3647",
   "./js/views/free-home.js": "a8f7c93427d9b110",
   "./js/views/on-the-plan.js": "2d25cce8dfb0fc9e",
-  "./js/views/onboarding/start.js": "6d2b8d1bcec21079",
+  "./js/views/onboarding/start.js": "784e0d41cad7bba6",
   "./js/data/my-move.js": "c6ec80cda14e499b",
   "./js/data/plan-link.js": "ebeb09703328fab6",
   "./js/data/live-link.js": "e8d57b2c0a7cec36",
