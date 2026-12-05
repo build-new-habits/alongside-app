@@ -1,5 +1,14 @@
 /**
  * js/data/support-lines.js
+ * 05 Dec 2026 v3
+ *
+ * v3 - N2 WORDING FIXES part 2 (go-to-market v2 step 13, item 10; Graeme
+ *   chose it on 2 Dec without waiting for the safeguarding reader). NHS 111
+ *   now reads: urgent help that isn’t an emergency: call 111 and choose the
+ *   mental health option (the NHS's own words for England; it works for
+ *   Scotland; never "option 2", which is not true for every nation). A line
+ *   may carry `after`, words after its link. verify-n2-wording.
+ *
  * 26 Nov 2026 v2
  *
  * v2 - P-41 S2 rule 2. The 16-17 version sees Childline and Shout first,
@@ -27,7 +36,7 @@ import { isYoung, YOUNG_SUPPORT_LINES, YOUNG_SUPPORT_LEDE } from "./age-version.
 export const SUPPORT_LINES = Object.freeze([
   { name: "Samaritans", what: "free, any time, about anything", label: "call 116 123", href: "tel:116123" },
   { name: "Shout", what: "free, any time, by text", label: "text SHOUT to 85258", href: "sms:85258?&body=SHOUT" },
-  { name: "NHS 111", what: "urgent help that isn’t an emergency, including for your mental health", label: "call 111", href: "tel:111" },
+  { name: "NHS 111", what: "urgent help that isn’t an emergency", label: "call 111", href: "tel:111", after: "and choose the mental health option" },
   { name: "In an emergency", what: "", label: "call 999", href: "tel:999" },
 ]);
 
@@ -43,7 +52,7 @@ export function supportLinesHTML(id = "support-lines") {
       <ul class="support-lines__list">
         ${lines.map(s => `
           <li><strong>${s.name}</strong>${s.what ? `, ${s.what}` : ""}:
-            <a class="support-lines__link" href="${s.href}">${s.label}</a></li>`).join("")}
+            <a class="support-lines__link" href="${s.href}">${s.label}</a>${s.after ? ` ${s.after}` : ""}</li>`).join("")}
       </ul>
     </section>`;
 }

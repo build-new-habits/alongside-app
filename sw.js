@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 05 Dec 2026 v772
+ *
+ * v772 - N2 WORDING FIXES part 2 (overnight queue; go-to-market v2 step 13, items 7 and 10): error reports carry no link or typed words; NHS 111, call 111 and choose the mental health option. No new files.
+ *
  * 05 Dec 2026 v771
  *
  * v771 - N0c VOICE-CHOICE (overnight queue; Graeme, 4 Dec): Turn on the coach's voice, on getting started's first screen. No new files.
@@ -4403,7 +4407,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v771";
+const CACHE_NAME = "alongside-v772";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4411,8 +4415,8 @@ const CACHE_NAME = "alongside-v771";
 // downloads only the rest: it fetched all of them (about 6 MB) every time.
 // SHELL_HASHES:BEGIN
 const SHELL_HASHES = {
-  "./": "bfe9e923879dd010",
-  "./index.html": "bfe9e923879dd010",
+  "./": "77f7196c68b4476f",
+  "./index.html": "77f7196c68b4476f",
   "./css/main.css": "c0d7e4b65c2e0303",
   "./css/base/fonts.css": "04893bbdfa4cf013",
   "./css/layouts/onboarding-additions.css": "43a85bf31e18712f",
@@ -4550,7 +4554,7 @@ const SHELL_HASHES = {
   "./js/data/red-flag.js": "50ae4f40c93471aa",
   "./js/data/health-consent.js": "a23d005af57f179c",
   "./js/data/age-check.js": "369495a6cf2da524",
-  "./js/data/age-version.js": "6190cade8be5937c",
+  "./js/data/age-version.js": "6610d6da289a9a23",
   "./js/data/restore.js": "9a49641f4a456031",
   "./js/data/export-file.js": "bbee762322d0e4e2",
   "./js/data/health-consent-covers.js": "6698a3e50672cbbe",
@@ -4613,7 +4617,7 @@ const SHELL_HASHES = {
   "./js/data/file-lock.js": "6428c4d49a58959b",
   "./js/data/messages.js": "410c3a5651363d4d",
   "./js/data/evidence.js": "f06ab5ec6eb1804c",
-  "./js/data/support-lines.js": "21494b8f97ecf787",
+  "./js/data/support-lines.js": "54bbe1c8c552c997",
   "./js/data/consent-version.js": "c1a39ed44cc24157",
   "./js/views/my-programme.js": "6d4ee7ee5f3927b8",
   "./js/session-builder.js": "df8b660e695bb146",

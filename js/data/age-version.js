@@ -1,5 +1,11 @@
 /**
  * js/data/age-version.js
+ * 05 Dec 2026 v5
+ *
+ * v5 - N2 WORDING FIXES part 2: the young list's NHS 111 line, as the
+ *   adults' (support-lines.js v3): call 111 and choose the mental health
+ *   option.
+ *
  * 26 Nov 2026 v4
  *
  * v4 - P-42 S2. In Step is written for 14-17 (four parts, approved by
@@ -71,7 +77,7 @@ export const YOUNG_SUPPORT_LINES = Object.freeze([
   { name: "Childline", what: "free, any time, for anyone under 19", label: "call 0800 1111", href: "tel:08001111" },
   { name: "Shout", what: "free, any time, by text", label: "text SHOUT to 85258", href: "sms:85258?&body=SHOUT" },
   { name: "Samaritans", what: "free, any time, about anything", label: "call 116 123", href: "tel:116123" },
-  { name: "NHS 111", what: "urgent help that isn’t an emergency, including for your mental health", label: "call 111", href: "tel:111" },
+  { name: "NHS 111", what: "urgent help that isn’t an emergency", label: "call 111", href: "tel:111", after: "and choose the mental health option" },
   { name: "In an emergency", what: "", label: "call 999", href: "tel:999" },
 ]);
 export const YOUNG_SUPPORT_LEDE = "These are free and confidential. You don’t need a reason. A trusted adult, like a parent, carer or teacher, can help too.";
