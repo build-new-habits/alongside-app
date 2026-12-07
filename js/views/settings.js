@@ -1,6 +1,15 @@
 /**
  * settings.js
- * 03 Dec 2026 v85
+ * 07 Dec 2026 v86
+ *
+ * v86 - N4a HOW-TO GUIDES, Settings. Guide markers only (data-guide-target),
+ *   nothing on screen changes: each section's row on the index
+ *   (settings-you, -body, -sessions, -display, -data, -about; Your plan
+ *   keeps settings-plan on the Plan only, as before), Text size (text-size),
+ *   Coach's voice (coach-voice), Equipment (equipment), How much sessions
+ *   change (variety), Download your data (download), Restore from a file
+ *   (restore), How your data is kept (about-data), Delete my health answers
+ *   (delete-health), Reset all data (reset). Walked by tools/verify-guides.mjs.
  *
  * v85 - N1 WORDING FIXES (Graeme's "yes, before testers", 2 Dec). No five percent
  *   promise until charity agreements exist: the Your impact row says "Your
@@ -1039,7 +1048,7 @@ export function SettingsView(router) {
         </label>
         <button class="settings-toggle ${on ? 'settings-toggle--on' : ''}" id="disp-coach-voice" role="switch"
                 aria-checked="${on ? 'true' : 'false'}" aria-describedby="disp-coach-voice-desc"
-                data-voice-toggle aria-label="Coach\u2019s voice">
+                data-voice-toggle data-guide-target="coach-voice" aria-label="Coach\u2019s voice">
           <span class="settings-toggle__track" aria-hidden="true"></span>
         </button>
       </li>`;
@@ -1176,12 +1185,12 @@ export function SettingsView(router) {
       ];
       case 'sessions': return [
         { title: 'What you have', rows: [
-          _row({ label: 'Equipment', value: `Gym ${c.gym} \u00b7 Home ${c.home}`, open: 'equipment' }),
+          _row({ label: 'Equipment', value: `Gym ${c.gym} \u00b7 Home ${c.home}`, open: 'equipment', guide: 'equipment' }),
           _row({ label: 'How long you usually have', value: `${c.mins} minutes`, open: 'preferences', focus: '#settings-usual-length' }),
         ] },
         { title: 'How they are built', rows: [
           _row({ label: 'What you\u2019re aiming at', value: (INTENT_CHIPS.find(x => x.id === (store.get('trainingIntent') || 'improve')) || INTENT_CHIPS[0]).label, open: 'preferences', focus: '#settings-intent' }),
-          _row({ label: 'How much sessions change', value: _label(VARIETY, store.get('sessionVariety') || 'balanced', 'A bit of both'), open: 'preferences', focus: '#settings-pref-variety' }),
+          _row({ label: 'How much sessions change', value: _label(VARIETY, store.get('sessionVariety') || 'balanced', 'A bit of both'), open: 'preferences', focus: '#settings-pref-variety', guide: 'variety' }),
           _row({ label: 'Exercises you asked to change', value: c.prefs ? String(c.prefs) : 'None', open: 'preferences' }),
         ] },
         { title: 'Notes', rows: [
@@ -1194,7 +1203,7 @@ export function SettingsView(router) {
       case 'display': return [
         { title: 'Colours and text', rows: [
           _row({ label: 'Colour scheme', value: _schemeLabel(c.scheme), open: 'display' }),
-          _row({ label: 'Text size', value: formatDisplayValue('textScale', getDisplayPref('textScale')), open: 'display', focus: '#disp-text-scale' }),
+          _row({ label: 'Text size', value: formatDisplayValue('textScale', getDisplayPref('textScale')), open: 'display', focus: '#disp-text-scale', guide: 'text-size' }),
           _row({ label: 'Line and letter spacing', open: 'display', focus: '#disp-leading-scale' }),
         ] },
         { title: 'Reading', rows: [
@@ -1217,16 +1226,16 @@ export function SettingsView(router) {
       case 'data': return [
         { title: 'Your copy', rows: [
           _row({ label: 'Log what I did', sub: 'Add something you have already done.', action: 'nav-activity-log' }),
-          _row({ label: 'Download your data', sub: 'A file of everything the app keeps about you, your journal included. Saved on this device. Anyone who has the file can read it, unless you add a password.', action: 'download-data' }),
-          _row({ label: 'Restore from a file', sub: 'Bring your history across from a file saved with Download your data. It replaces what is on this device.', action: 'restore-data' }),
+          _row({ label: 'Download your data', sub: 'A file of everything the app keeps about you, your journal included. Saved on this device. Anyone who has the file can read it, unless you add a password.', action: 'download-data', guide: 'download' }),
+          _row({ label: 'Restore from a file', sub: 'Bring your history across from a file saved with Download your data. It replaces what is on this device.', action: 'restore-data', guide: 'restore' }),
         ] },
         { title: 'Privacy', rows: [
-          _row({ label: 'How your data is kept', open: 'about-data' }),
+          _row({ label: 'How your data is kept', open: 'about-data', guide: 'about-data' }),
           _row({ label: 'Privacy policy', action: 'nav-privacy' }),
         ] },
         { title: 'Delete', rows: [
-          _row({ label: 'Delete my health answers', sub: 'Check-ins, sore areas, what you told me about your body, weight, journal and notes. Your sessions and lifts stay.', action: 'delete-health' }),
-          _row({ label: 'Reset all data', action: 'reset-data' }),
+          _row({ label: 'Delete my health answers', sub: 'Check-ins, sore areas, what you told me about your body, weight, journal and notes. Your sessions and lifts stay.', action: 'delete-health', guide: 'delete-health' }),
+          _row({ label: 'Reset all data', action: 'reset-data', guide: 'reset' }),
         ] },
       ];
       case 'plan': return [
@@ -1268,7 +1277,7 @@ export function SettingsView(router) {
           <li class="settings-index__item">
             <h2 class="settings-index__h">
               <button class="settings-idx settings-idx--${SECTION_KIND[id]}" data-section="${id}"
-                      ${id === 'messages' ? 'data-open="messages"' : `data-section-open="${id}"`}${id === 'plan' && c.premium ? ' data-guide-target="settings-plan"' : ''}>
+                      ${id === 'messages' ? 'data-open="messages"' : `data-section-open="${id}"`}${id === 'plan' ? (c.premium ? ' data-guide-target="settings-plan"' : '') : ` data-guide-target="settings-${id}"`}>
                 ${_tile(id)}
                 <span class="settings-idx__text">
                   <span class="settings-sec__title">${_esc(SECTION_TITLES[id])}</span>

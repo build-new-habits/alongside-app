@@ -1,6 +1,17 @@
 /**
  * js/data/guides.js
- * 29 Nov 2026 v6
+ * 07 Dec 2026 v7
+ *
+ * v7 - N4a HOW-TO GUIDES, Settings (Graeme's "yes, before testers" list, item
+ *   N4; titles approved 19 Nov, Product/alongside_howto_goals_and_onboarding_
+ *   15nov2026_v2.md, group H). Six guides walked in Settings, both tiers:
+ *   H1 text bigger or the app calmer (Display › Text size), H2 the coach's
+ *   voice, H3 your kit (Sessions › Equipment), H4 how much sessions change,
+ *   H5 a new phone (Download your data, Restore from a file), H6 delete my
+ *   health answers or everything. H7 what happens to my information (How
+ *   your data is kept). Nothing destructive is tapped by a guide: Download,
+ *   Restore, Delete and Reset are pointed at and the person taps them.
+ *   Every word is the screen's own label or says what the screen says.
  *   MHRA-WORDING (29 Nov 2026): W12. "rehab" and "clinic" are no longer search words.
  *
  * v5 - P-46 S7 CLOSE. A4 (both tiers, read only): I want to change a move
@@ -365,6 +376,141 @@ export const GUIDES = Object.freeze([
     end: "Home shows your arc under the greeting.",
     notQuite: [
       { q: "None of the aims are mine", answer: "Tap **None of these — show me everything**." },
+    ],
+  },
+  // N4a. Making the app work for you: Settings, both tiers.
+  {
+    id: "H1", cat: "account", tiers: ["free", "plan"],
+    title: "Make the text bigger, or the app calmer",
+    outcome: "Text size, spacing, motion and vibration are all in Settings › Display. Each change shows straight away, and you can change it back whenever you like.",
+    on: ["settings"],
+    keywords: ["text", "bigger", "larger", "smaller", "size", "font", "read", "spacing", "calm", "calmer", "motion", "vibration", "buzz", "colour", "dark", "light", "display"],
+    ways: [
+      { when: "always", parts: [{ steps: [
+        { screen: "any", target: "nav:settings", label: "Settings", say: "Tap **Settings** at the bottom." },
+        { screen: "settings", target: "settings-display", label: "Display", say: "Tap **Display**." },
+        { screen: "settings", target: "text-size", label: "Text size", say: "Tap **Text size**." },
+      ] }] },
+    ],
+    end: "Slide **Text size** until the words feel comfortable. **Line spacing** and **Letter spacing** are just below, with a preview.",
+    notQuite: [
+      { q: "I want less moving on the screen", answer: "Settings › **Display** › **Reduce motion**." },
+      { q: "I want fewer buzzes", answer: "Settings › **Display** › **Vibration**. Off stops them all." },
+      { q: "I want it lighter or darker", answer: "Settings › **Display** › **Colour scheme**." },
+    ],
+  },
+  {
+    id: "H2", cat: "account", tiers: ["free", "plan"],
+    title: "I’d like the coach to speak",
+    outcome: "The coach’s voice plays recorded lines in In Step and while you hold. It’s off unless you turn it on. Off, everything is words on the screen.",
+    on: ["settings"],
+    keywords: ["voice", "speak", "talk", "audio", "sound", "hear", "listen", "coach", "read aloud", "out loud"],
+    ways: [
+      { when: "always", parts: [{ steps: [
+        { screen: "any", target: "nav:settings", label: "Settings", say: "Tap **Settings** at the bottom." },
+        { screen: "settings", target: "settings-display", label: "Display", say: "Tap **Display**." },
+        { screen: "settings", target: "coach-voice", label: "Coach’s voice", tap: false, say: "Under **Sound**, turn on **Coach’s voice**. Turn it off the same way." },
+      ] }] },
+    ],
+    end: "",
+    notQuite: [
+      { q: "I can’t hear anything", answer: "Check your phone’s volume. A walk, run or ride with Guide me asks about the voice each time, whatever this says." },
+      { q: "I want a sound when a timer ends", answer: "Settings › **Display** › **Timer sound**: a soft chime when a timer ends in My exercises." },
+    ],
+  },
+  {
+    id: "H3", cat: "account", tiers: ["free", "plan"],
+    title: "Tell the app what kit I’ve got",
+    outcome: "The coach only suggests exercises that match what you have. Tell it what’s at home and at the gym, and whether you lift in kg or lb.",
+    on: ["settings"],
+    keywords: ["kit", "equipment", "gym", "home", "weights", "dumbbell", "kettlebell", "band", "bands", "mat", "kg", "lb", "pounds"],
+    ways: [
+      { when: "always", parts: [{ steps: [
+        { screen: "any", target: "nav:settings", label: "Settings", say: "Tap **Settings** at the bottom." },
+        { screen: "settings", target: "settings-sessions", label: "Sessions", say: "Tap **Sessions**." },
+        { screen: "settings", target: "equipment", label: "Equipment", say: "Tap **Equipment**." },
+      ] }] },
+    ],
+    end: "Tap **Edit equipment** and tick what you have. **Weights you lift, in** is just below: kg or lb.",
+    notQuite: [
+      { q: "I want different exercises", guide: "H4" },
+    ],
+  },
+  {
+    id: "H4", cat: "account", tiers: ["free", "plan"],
+    title: "I want different exercises each time, or the same",
+    outcome: "You choose how much your sessions change, from mostly the same each time to something different each time. The coach builds your next sessions from it.",
+    on: ["settings"],
+    keywords: ["different", "same", "variety", "change", "repeat", "familiar", "new", "bored", "mix"],
+    ways: [
+      { when: "always", parts: [{ steps: [
+        { screen: "any", target: "nav:settings", label: "Settings", say: "Tap **Settings** at the bottom." },
+        { screen: "settings", target: "settings-sessions", label: "Sessions", say: "Tap **Sessions**." },
+        { screen: "settings", target: "variety", label: "How much sessions change", say: "Tap **How much sessions change**." },
+      ] }] },
+    ],
+    end: "Choose **Mostly the same each time**, **A bit of both** or **Something different each time**. Change it whenever you like.",
+    notQuite: [
+      { q: "I don’t like one exercise", answer: "During a session, tap **Swap** under the move’s name." },
+      { q: "The moves don’t suit my kit", answer: "Settings › **Sessions** › **Equipment**: tick what you have." },
+    ],
+  },
+  {
+    id: "H5", cat: "account", tiers: ["free", "plan"],
+    title: "I’m using a new phone",
+    outcome: "Everything you tell Alongside is kept on this phone. To move it, save a file on the old phone, then open it on the new one.",
+    on: ["settings"],
+    keywords: ["new phone", "phone", "move", "transfer", "copy", "backup", "back up", "download", "restore", "file", "password", "data"],
+    ways: [
+      { when: "always", parts: [{ steps: [
+        { screen: "any", target: "nav:settings", label: "Settings", say: "Tap **Settings** at the bottom." },
+        { screen: "settings", target: "settings-data", label: "Your data", say: "Tap **Your data**." },
+        { screen: "settings", target: "download", label: "Download your data", tap: false, say: "On the old phone, tap **Download your data**. You can add a password. Save the file somewhere you can reach from the new phone." },
+        { screen: "settings", target: "restore", label: "Restore from a file", tap: false, say: "On the new phone, come here and tap **Restore from a file**. It replaces what is on that phone." },
+      ] }] },
+    ],
+    end: "",
+    notQuite: [
+      { q: "It asks for a password", answer: "It’s the one you chose when you saved the file. Without it, nobody can open the file." },
+      { q: "I don’t have a saved file", answer: "Then there’s nothing to bring across: what you told Alongside is only on the old phone. Start again on the new one." },
+    ],
+  },
+  {
+    id: "H6", cat: "account", tiers: ["free", "plan"],
+    title: "Delete my health answers, or everything",
+    outcome: "You can delete your health answers and keep your sessions, or delete everything on this phone. Each asks first, and neither can be undone.",
+    on: ["settings"],
+    keywords: ["delete", "remove", "erase", "health", "answers", "reset", "everything", "start again", "wipe", "privacy", "journal"],
+    ways: [
+      { when: "always", parts: [{ steps: [
+        { screen: "any", target: "nav:settings", label: "Settings", say: "Tap **Settings** at the bottom." },
+        { screen: "settings", target: "settings-data", label: "Your data", say: "Tap **Your data**." },
+        { screen: "settings", target: "delete-health", label: "Delete my health answers", tap: false, say: "**Delete my health answers** deletes check-ins, sore areas, what you told me about your body, weight, journal and notes. Your sessions and lifts stay." },
+        { screen: "settings", target: "reset", label: "Reset all data", tap: false, say: "**Reset all data** deletes everything Alongside keeps on this phone. If you might want any of it back, use **Download your data** first." },
+      ] }] },
+    ],
+    end: "Tap the one you want when you’re ready. It says what goes and asks before anything is deleted.",
+    notQuite: [
+      { q: "I want to keep a copy first", guide: "H5" },
+      { q: "What does the app keep?", guide: "H7" },
+    ],
+  },
+  {
+    id: "H7", cat: "account", tiers: ["free", "plan"],
+    title: "What happens to my information?",
+    outcome: "What the app keeps, where, and what you can do about it, in plain words, in Settings › Your data.",
+    on: ["settings"],
+    keywords: ["information", "data", "privacy", "private", "kept", "stored", "sent", "share", "who sees", "policy", "safe"],
+    ways: [
+      { when: "always", parts: [{ steps: [
+        { screen: "any", target: "nav:settings", label: "Settings", say: "Tap **Settings** at the bottom." },
+        { screen: "settings", target: "settings-data", label: "Your data", say: "Tap **Your data**." },
+        { screen: "settings", target: "about-data", label: "How your data is kept", say: "Tap **How your data is kept**." },
+      ] }] },
+    ],
+    end: "The full policy is under **Privacy policy**, on the same page.",
+    notQuite: [
+      { q: "I want to delete it", answer: "Settings › **Your data** › **Delete my health answers**, or **Reset all data**. Each asks first." },
     ],
   },
 ]);
