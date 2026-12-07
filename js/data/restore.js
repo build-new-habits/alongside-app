@@ -1,5 +1,13 @@
 /**
  * js/data/restore.js
+ * 07 Dec 2026 v9
+ *
+ * v9 - N3d TRIAL-RESTORE. The Plan trial is this phone's, like the Plan:
+ *   the file's `planTrial` is ignored and this phone's kept. planTrial is
+ *   not in getDefaults(), so it was dropped while the tier was kept: a
+ *   running trial never ended, and an ended one could start again.
+ *   Reset all data still clears it (Terms v13). Gate: verify-trial-restore.
+ *
  * 28 Nov 2026 v8
  *
  * v8 - Row 13a ACCOUNTS, S1. The account is this phone's, like its agreements:
@@ -84,8 +92,8 @@
  *      the screens, and a person's own words never refuse their file.
  *   4. THIS DEVICE'S AGREEMENTS AND SETTINGS STAY. The age answer, the
  *      policy and terms agreement and the health consent are this device's,
- *      given here; so are the Plan, Messages and the News switch, and the
- *      display settings (v3). The file's are ignored, so a file can never
+ *      given here; so are the Plan (and its trial, v9), Messages and the
+ *      News switch, and the display settings (v3). The file's are ignored, so a file can never
  *      carry a "yes" across, and never turn a Free phone into a Plan one.
  *   6. HEALTH ANSWERS NEED THIS PHONE'S CONSENT (v3). Without it, the
  *      file's health answers are deleted as Delete my health answers would.
@@ -210,6 +218,9 @@ export function applyRestore(data) {
   picked.messages = JSON.parse(JSON.stringify(here.messages || store.getDefaults().messages || {}));
   // v8, row 13a: this phone's account, never the file's.
   picked.account = JSON.parse(JSON.stringify(here.account || {}));
+  // v9, N3d: and this phone's Plan trial, never the file's, so a running
+  // trial still ends on its day and an ended one cannot start again.
+  picked.planTrial = JSON.parse(JSON.stringify(here.planTrial || {}));
   const healthHere = consentCovers(picked.consent?.health);   // W4-26: the same test as everywhere
 
   // Rule 5: replace. Every other 'alongside' key goes first.
