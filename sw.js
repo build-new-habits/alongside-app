@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 07 Dec 2026 v774
+ *
+ * v774 - N4a HOW-TO GUIDES, Settings (overnight queue, item N4): seven How do I…? guides walked in Settings on both tiers (text and calm, the coach's voice, your kit, how much sessions change, a new phone, delete, your information). No new files.
+ *
  * 07 Dec 2026 v773
  *
  * v773 - N3d TRIAL-RESTORE (overnight queue; found 6 Dec by N3a's check): Restore from a file keeps this phone's Plan trial, so a running trial still ends on its day and an ended one can't start again. No new files.
@@ -4411,7 +4415,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v773";
+const CACHE_NAME = "alongside-v774";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4506,7 +4510,7 @@ const SHELL_HASHES = {
   "./js/views/coach-proposal.js": "c8f548d3c2e5db8c",
   "./js/views/workout.js": "bdb175d02caf0523",
   "./js/views/progress.js": "8de368b55e8513e3",
-  "./js/views/settings.js": "3499821e2b06c544",
+  "./js/views/settings.js": "689b5b784bc083a0",
   "./js/views/restore-flow.js": "dc81c2e455fa472d",
   "./js/views/weekly-plan.js": "dcee06e297b402c0",
   "./js/views/reflect.js": "88231c3ae9ad6d63",
@@ -4592,7 +4596,7 @@ const SHELL_HASHES = {
   "./js/data/pdf-lite.js": "b924b197ae7f46fe",
   "./js/views/plan-share.js": "c60361d6d4ed08e5",
   "./js/guide.js": "5a0fdd80790faafe",
-  "./js/data/guides.js": "d9fe2e021a2c4d20",
+  "./js/data/guides.js": "6b7420cf54feef75",
   "./js/views/help.js": "4d4218955ce16e02",
   "./css/components/help.css": "1ea3aee117dc9aee",
   "./css/components/your-week.css": "976588b9f88022e4",

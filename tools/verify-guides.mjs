@@ -1,6 +1,14 @@
 /**
  * tools/verify-guides.mjs
- * 24 Nov 2026 v6
+ * 07 Dec 2026 v7
+ *
+ * v7 - N4a HOW-TO GUIDES, Settings: H1 to H7 (text and calm, the coach's
+ *   voice, your kit, how much sessions change, a new phone, delete, what
+ *   happens to my information). Added, nothing loosened: each walked on the
+ *   Plan in TEST 4 (fixtures below) and on Free in TEST 9; On this screen in
+ *   Settings offers them on both tiers; Download, Restore, Delete and Reset
+ *   are pointed at, never tapped by the guide, and walking H2 and H6 changes
+ *   nothing in the store. Red on alongside-v773 (no H guides, no markers).
  *
  * v6 - P-44 S5: B2 I want my physio or trainer to change my exercises
  *   (the Plan), walked from Progress to Share the link.
@@ -283,6 +291,8 @@ const FIX = {
   "C2:always": { tier: "personal", own: true },
   "E3:noArc": { tier: "personal" },
   "E3:hasArc": { tier: "personal", arc: true },
+  // N4a. Settings, both tiers (Free walked again in TEST 9).
+  ...Object.fromEntries(["H1", "H2", "H3", "H4", "H5", "H6", "H7"].map(id => [id + ":always", { tier: "personal" }])),
 };
 const PLAN = "Morning routine\nCat-cow | 2 x 10\nGlute bridge | 3 x 12\n\nGym A\nGoblet squat | 3 x 10\nLat pulldown | 3 x 10";
 const pick = (el, label) => {
@@ -472,6 +482,42 @@ console.log("\nTEST 8 - On this screen offers only what can be done there");
   await until(() => document.querySelector('#guide-overlay [data-gd="mini"]'));
   ok("8c. ordinary text: Make this smaller says so", txt(document.querySelector('#guide-overlay [data-gd="mini"]')) === "Make this smaller");
   GE.stopGuide({ quiet: true });
+}
+
+console.log("\nTEST 9 - N4a: the Settings guides, on both tiers");
+{
+  const H = ["H1", "H2", "H3", "H4", "H5", "H6", "H7"];
+  ok("9a. H1 to H7 are there, both tiers, walked (not read only), under Account, privacy and the Plan", H.every(id => { const g = GD.guideById(id); return g && !g.readOnly && g.cat === "account" && g.tiers.includes("free") && g.tiers.includes("plan") && g.on.includes("settings"); }), H.filter(id => !GD.guideById(id)).join(","));
+  for (const id of H) {
+    person({ tier: "free" }); await go("today");
+    const g = GD.guideById(id);
+    if (g) await walk(g, g.ways[0], "Free"); else ok(`4. ${id} (Free): walked`, false, "missing");
+  }
+  // Nothing that deletes, downloads or restores is ever tapped by a guide.
+  const risky = ["download", "restore", "delete-health", "reset"];
+  const tapped = GD.GUIDES.flatMap(g => (g.ways || []).flatMap(w => GD.stepsOf(w))).filter(s => risky.includes(s.target) && s.tap !== false);
+  const pointed = GD.GUIDES.flatMap(g => (g.ways || []).flatMap(w => GD.stepsOf(w))).filter(s => risky.includes(s.target));
+  ok("9b. Download, Restore, Delete my health answers and Reset all data: pointed at, never tapped by a guide", pointed.length === 4 && !tapped.length, tapped.map(s => s.target).join(","));
+  // Walking H2 and H6 leaves the store as it was: the person changes things, not the guide.
+  person({ tier: "personal", checkedIn: true }); await go("today");
+  const before = JSON.stringify([store.get("coachVoice"), store.get("lastCheckin"), store.get("name")]);
+  for (const id of ["H2", "H6"]) { const g = GD.guideById(id); if (g) await walk(g, g.ways[0], "store untouched"); }
+  ok("9c. walking H2 and H6 changes nothing: the voice as it was, the check-in and the name kept", JSON.stringify([store.get("coachVoice"), store.get("lastCheckin"), store.get("name")]) === before);
+  // On this screen, in Settings: the Settings guides, on both tiers, each with its first button on the screen.
+  const onSettings = [];
+  for (const tier of ["personal", "free"]) {
+    person({ tier }); await go("settings"); await sleep(60);
+    const list = GD.guidesFor("settings");
+    onSettings.push(`${tier}:${list.map(g => g.id).join("/")}`);
+    if (!list.some(g => H.includes(g.id))) onSettings.push("BAD");
+    const firstOk = list.filter(g => H.includes(g.id)).every(g => { const s = GD.stepsOf(GD.wayFor(g))[0]; return GE.findTarget(s.target); });
+    if (!firstOk) onSettings.push("no first button");
+  }
+  ok("9d. Settings › Help › On this screen: the Settings guides are offered, on the Plan and on Free, each with its first button there", !onSettings.some(x => x === "BAD" || x === "no first button"), onSettings.join(" | "));
+  // The index markers are on every section a guide uses, on both tiers.
+  const marks = [];
+  for (const tier of ["personal", "free"]) { person({ tier }); await go("settings"); await sleep(40); for (const m of ["settings-display", "settings-sessions", "settings-data"]) if (!GE.findTarget(m)) marks.push(tier + ":" + m); }
+  ok("9e. Display, Sessions and Your data carry their markers on both tiers", !marks.length, marks.join(","));
 }
 
 console.log("\nTEST 6 - reversal: a renamed label is red, and names the guide");
