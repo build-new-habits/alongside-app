@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 07 Dec 2026 v773
+ *
+ * v773 - N3d TRIAL-RESTORE (overnight queue; found 6 Dec by N3a's check): Restore from a file keeps this phone's Plan trial, so a running trial still ends on its day and an ended one can't start again. No new files.
+ *
  * 05 Dec 2026 v772
  *
  * v772 - N2 WORDING FIXES part 2 (overnight queue; go-to-market v2 step 13, items 7 and 10): error reports carry no link or typed words; NHS 111, call 111 and choose the mental health option. No new files.
@@ -4407,7 +4411,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v772";
+const CACHE_NAME = "alongside-v773";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4555,7 +4559,7 @@ const SHELL_HASHES = {
   "./js/data/health-consent.js": "a23d005af57f179c",
   "./js/data/age-check.js": "369495a6cf2da524",
   "./js/data/age-version.js": "6610d6da289a9a23",
-  "./js/data/restore.js": "9a49641f4a456031",
+  "./js/data/restore.js": "bcfd7985623566c8",
   "./js/data/export-file.js": "bbee762322d0e4e2",
   "./js/data/health-consent-covers.js": "6698a3e50672cbbe",
   "./js/data/kind-colours.js": "f247edabfec2fd3d",
