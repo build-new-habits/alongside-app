@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 08 Dec 2026 v777
+ *
+ * v777 - N4c HOW-TO GUIDES, Your own exercises (overnight queue, item N4): two How do I…? guides (I want to save a session I liked, the Plan; I just want to log what I did, both tiers). No new files.
+ *
  * 08 Dec 2026 v776
  *
  * v776 - PHYSIO-JOURNEY (Graeme, 8 Dec, ahead of the queue): a physio's plan added without being told how. Six new How do I…? guides, B1's words, Morning and Evening lists read as two, and a Free Plan guide says how to try the Plan. No new files.
@@ -4423,7 +4427,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v776";
+const CACHE_NAME = "alongside-v777";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4536,7 +4540,7 @@ const SHELL_HASHES = {
   "./js/data/session-rationale.js": "f14d0d565eb7f9dc",
   "./js/data/personal-reads.js": "52141f31fa9d4fd0",
   "./js/data/field-contract.js": "d7d662025990b1fd",
-  "./js/views/activity-log.js": "07d0ba188ebba51b",
+  "./js/views/activity-log.js": "e1a28fa4c08e78b3",
   "./js/views/annual-reflection.js": "c1b1221672a0eb4a",
   "./js/views/community-impact.js": "354367cf3e466ac8",
   "./js/views/home-threshold.js": "17bc42808aa5bd5c",
@@ -4544,7 +4548,7 @@ const SHELL_HASHES = {
   "./js/views/programme-select.js": "115a22eeb9526be5",
   "./js/views/upgrade.js": "94e33329ba12a366",
   "./js/views/privacy.js": "a5496c285de980de",
-  "./js/views/library.js": "ae647a15a875452c",
+  "./js/views/library.js": "b1cfcb258d90e951",
   "./js/views/practices.js": "f76d5aae3596a565",
   "./js/views/red-flag.js": "d2f857d0f8ba905f",
   "./js/views/health-consent.js": "2634f15590bb0ac1",
@@ -4584,7 +4588,7 @@ const SHELL_HASHES = {
   "./js/views/plan-import.js": "027c3f9fc203c613",
   "./js/views/change-today.js": "b70f2fb6db2e3d6b",
   "./js/views/my-move.js": "f5cc6ef9349a3647",
-  "./js/views/free-home.js": "a8f7c93427d9b110",
+  "./js/views/free-home.js": "185bfea7d43b3339",
   "./js/views/on-the-plan.js": "2d25cce8dfb0fc9e",
   "./js/views/onboarding/start.js": "784e0d41cad7bba6",
   "./js/data/my-move.js": "c6ec80cda14e499b",
@@ -4604,8 +4608,8 @@ const SHELL_HASHES = {
   "./js/data/pdf-lite.js": "b924b197ae7f46fe",
   "./js/views/plan-share.js": "901020147b5edeee",
   "./js/guide.js": "5a0fdd80790faafe",
-  "./js/data/guides.js": "87f7624deed7340d",
-  "./js/views/help.js": "f79f1348839300b7",
+  "./js/data/guides.js": "c18607feddc83354",
+  "./js/views/help.js": "408c1cc840ab2af3",
   "./css/components/help.css": "1ea3aee117dc9aee",
   "./css/components/your-week.css": "976588b9f88022e4",
   "./js/figures.js": "621b376c8778dbb4",
@@ -4657,7 +4661,7 @@ const SHELL_HASHES = {
   "./js/views/class-list.js": "ec34d99274aaee67",
   "./css/components/class-list.css": "e33b073b352399f3",
   "./css/components/class-player.css": "401cc57d7d39dbb1",
-  "./js/views/saved-sessions.js": "400202f2e10e8e74",
+  "./js/views/saved-sessions.js": "0e65d1b746937619",
   "./js/views/session-builder-ui.js": "fa76c5ea1b7462aa",
   "./js/views/noticing.js": "9b9be8501630015e",
   "./js/views/in-step.js": "7d5cc6d285d826b2",
