@@ -1,6 +1,16 @@
 /**
  * js/data/guides.js
- * 07 Dec 2026 v7
+ * 08 Dec 2026 v8
+ *
+ * v8 - N4b HOW-TO GUIDES, Getting going (goals A4 to A6, approved 19 Nov;
+ *   ids take the next free A: A5, A6, A7, so nothing built is renamed).
+ *   A5 I don't like this exercise: Swap and Skip this one (Less often, Not
+ *   again, Leave it) said in the overview, walked to Settings › Sessions ›
+ *   Exercises you asked to change, where each can be undone. A6 Free and the
+ *   Plan: walked to the table in Settings › Your plan, the one table every
+ *   page renders from (tier-table.js); its own words, nothing restated. A7
+ *   Where do I find…?: rings the bottom bar, one line each (and the Library,
+ *   on the Plan's Home); nothing is tapped. All three on both tiers.
  *
  * v7 - N4a HOW-TO GUIDES, Settings (Graeme's "yes, before testers" list, item
  *   N4; titles approved 19 Nov, Product/alongside_howto_goals_and_onboarding_
@@ -511,6 +521,76 @@ export const GUIDES = Object.freeze([
     end: "The full policy is under **Privacy policy**, on the same page.",
     notQuite: [
       { q: "I want to delete it", answer: "Settings › **Your data** › **Delete my health answers**, or **Reset all data**. Each asks first." },
+    ],
+  },
+  // N4b. Getting going, both tiers.
+  {
+    id: "A5", cat: "start", tiers: ["free", "plan"],
+    title: "I don’t like this exercise. Can I change it?",
+    outcome: "Yes. In a session, tap **Swap** under the move’s name and choose another; the coach then offers the old one less often. Or tap **Skip this one**: the next screen asks **Less often**, **Not again** or **Leave it**. You can undo either in Settings.",
+    on: ["settings", "workout"],
+    keywords: ["don't like", "dislike", "hate", "exercise", "move", "change", "swap", "skip", "less often", "not again", "never", "undo", "again"],
+    ways: [
+      { when: "always", parts: [{ steps: [
+        { screen: "any", target: "nav:settings", label: "Settings", say: "To see or undo what you’ve said, tap **Settings** at the bottom." },
+        { screen: "settings", target: "settings-sessions", label: "Sessions", say: "Tap **Sessions**." },
+        { screen: "settings", target: "asked-change", label: "Exercises you asked to change", tap: false, say: "**Exercises you asked to change** lists each move you said **Less often** or **Not again** to. Open it and tap **Undo** to have one offered as usual." },
+      ] }] },
+    ],
+    end: "",
+    notQuite: [
+      { q: "I can’t see Swap", answer: "It’s under the move’s name, beside **Do this one later** and **What’s left**." },
+      { q: "I’ve already finished the session", tiers: ["plan"], answer: "At the end, under **Any you loved, or want less of?**, tap **Less often** beside it. Then choose **Less often** or **Not again**." },
+      { q: "I want different exercises each time", guide: "H4" },
+      { q: "It hurts, not just that I don’t like it", answer: "If something hurts — sharp, or building as you go — stop that one. Aching afterwards is normal. **If it hurts**, on the same screen, says more." },
+    ],
+  },
+  {
+    id: "A6", cat: "start", tiers: ["free", "plan"],
+    title: "What’s the difference between Free and the Plan?",
+    outcome: "Settings › Your plan has the two side by side, row by row, in the words every page uses. Wellbeing and everything that keeps you safe are the same on both.",
+    on: ["settings", "upgrade"],
+    keywords: ["free", "plan", "difference", "paid", "pay", "upgrade", "premium", "trial", "what do i get", "compare", "tier"],
+    ways: [
+      { when: "always", parts: [{ steps: [
+        { screen: "any", target: "nav:settings", label: "Settings", say: "Tap **Settings** at the bottom." },
+        { screen: "settings", target: "settings-plan", label: "Your plan", say: "Tap **Your plan**." },
+        { screen: "settings", target: "about-plan", label: "Your plan", say: "Under **The Plan**, tap **Your plan** again." },
+        { screen: "settings", target: "tier-table", label: "Free and the Plan, side by side", tap: false, say: "**Free and the Plan, side by side**: each row says what Free has, then what the Plan has." },
+      ] }] },
+    ],
+    end: "",
+    notQuite: [
+      { q: "Which one am I on?", answer: "Settings › **Your plan** says **You are on**, then which." },
+      { q: "Is Wellbeing the same?", answer: "Yes. Everything: breathing, mindful awareness, the journal, In Step, on both." },
+      { q: "Is safety the same?", answer: "Yes. Everything that keeps you safe, always, on both." },
+    ],
+  },
+  {
+    id: "A7", cat: "start", tiers: ["free", "plan"],
+    title: "Where do I find…?",
+    outcome: "Four buttons at the bottom take you everywhere: Today, Progress, Wellbeing and Settings. This shows each one, with a line on what’s there. Nothing is tapped.",
+    on: ["today", "progress", "noticing", "settings"],
+    keywords: ["where", "find", "lost", "can't find", "menu", "tabs", "library", "home", "today", "progress", "wellbeing", "settings", "journal", "breathing"],
+    ways: [
+      { when: "plan", parts: [{ steps: [
+        { screen: "today", target: "library", label: "Library", tap: false, say: "**Library**, on Home: classes, practices, the mind, your lists and your week." },
+        { screen: "any", target: "nav:today", label: "Today", tap: false, say: "**Today**, at the bottom, is Home: today’s session and the ways in." },
+        { screen: "any", target: "nav:progress", label: "Progress", tap: false, say: "**Progress**: what you’ve done over the days you choose, ways to share it, and your arc." },
+        { screen: "any", target: "nav:noticing", label: "Wellbeing", tap: false, say: "**Wellbeing**: breathing, mindful awareness, the journal and In Step." },
+        { screen: "any", target: "nav:settings", label: "Settings", tap: false, say: "**Settings**: you, your body, your sessions and kit, display and sound, your data, and your plan." },
+      ] }] },
+      { when: "free", parts: [{ steps: [
+        { screen: "today", target: "nav:today", label: "Today", tap: false, say: "**Today**, at the bottom, is Home: check in for today’s session, something gentler, ready-made sessions, or log what you did." },
+        { screen: "any", target: "nav:progress", label: "Progress", tap: false, say: "**Progress**: what you’ve done over the days you choose, and ways to share it." },
+        { screen: "any", target: "nav:noticing", label: "Wellbeing", tap: false, say: "**Wellbeing**: breathing, mindful awareness, the journal and In Step." },
+        { screen: "any", target: "nav:settings", label: "Settings", tap: false, say: "**Settings**: you, your body, your sessions and kit, display and sound, your data, and your plan." },
+      ] }] },
+    ],
+    end: "",
+    notQuite: [
+      { q: "Where are these guides?", answer: "**Help**, at the top of most screens, opens **How do I…?**" },
+      { q: "Where’s the difference between Free and the Plan?", guide: "A6" },
     ],
   },
 ]);
