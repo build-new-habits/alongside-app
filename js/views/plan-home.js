@@ -1,5 +1,10 @@
 /**
  * views/plan-home.js
+ * 08 Dec 2026 v23
+ *
+ * v23 - PHYSIO-JOURNEY (Graeme, 8 Dec). A guide marker only on Change today
+ *   (change-today), for How do I…? C3; nothing on screen changes.
+ *
  * 27 Nov 2026 v22
  *
  * v22 - Row 17 Try the Plan, S2. The one notice, two days before a trial
@@ -456,7 +461,7 @@ function changeBar(state) {
     ? `<button type="button" class="path-change__undo" data-action="undo-change" aria-label="Undo: ${esc(line)}">Undo</button>` : "";
   return `<div class="path-change">
       ${line ? `<p class="path-change__line"><span class="path-change__what">${esc(line)}</span>${undo}</p>` : ""}
-      <button type="button" class="path-link path-change__link" data-action="change-today">Change today</button>
+      <button type="button" class="path-link path-change__link" data-action="change-today" data-guide-target="change-today">Change today</button>
     </div>`;
 }
 

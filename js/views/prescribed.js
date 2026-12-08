@@ -1,6 +1,12 @@
 /**
  * prescribed.js - My exercises
  *
+ * 08 Dec 2026 v1.21
+ *
+ * v1.21 - PHYSIO-JOURNEY (Graeme, 8 Dec). Guide markers only (data-guide-
+ *   target), nothing on screen changes: + Add an exercise (add-one), its
+ *   Exercise name (add-name), each list's On Home (on-home).
+ *
  * 26 Nov 2026 v1.20
  *
  * v1.20 - P-37 S1 (mock-up approved 26 Nov). A Mornings or Evenings list
@@ -252,7 +258,7 @@ export function render() {
 
       <!-- ── Add exercise form ────────────────────────────────────────────── -->
       <div class="prescribed-add-section" style="margin-top: var(--space-5);">
-        <button class="btn ${quiet} btn-full" id="px-toggle-form-btn"
+        <button class="btn ${quiet} btn-full" id="px-toggle-form-btn" data-guide-target="add-one"
                 aria-expanded="${showAddForm}"
                 aria-controls="px-add-form-wrap">
           ${showAddForm ? "Cancel" : "+ Add an exercise"}
@@ -368,7 +374,7 @@ function renderOnHome(name, gi) {
   const now = onHomeFor(name);
   return `<div class="px-onhome">
       <label class="px-onhome__label" for="px-onhome-${gi}">On Home<span class="sr-only">: ${_esc(name)}</span></label>
-      <select class="px-onhome__select" id="px-onhome-${gi}" data-px-onhome="${_esc(name)}">
+      <select class="px-onhome__select" id="px-onhome-${gi}" data-px-onhome="${_esc(name)}" data-guide-target="on-home">
         ${ON_HOME_CHOICES.map(c => `<option value="${c.id}"${now === c.id ? " selected" : ""}>${c.label}</option>`).join("")}
       </select>
       ${now === "morning" || now === "evening" ? renderWhichDays(name, gi, now) : ""}
@@ -536,6 +542,7 @@ function renderAddForm() {
           type="text"
           id="px-name"
           class="form-input"
+          data-guide-target="add-name"
           placeholder="e.g. Calf raises, Single leg deadlift"
           required
           aria-required="true"

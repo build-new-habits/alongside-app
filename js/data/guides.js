@@ -1,6 +1,18 @@
 /**
  * js/data/guides.js
- * 08 Dec 2026 v8
+ * 08 Dec 2026 v9
+ *
+ * v9 - PHYSIO-JOURNEY (Graeme, 8 Dec: his wife adds her physio plan and
+ *   should find her own way; "I want it to be perfect"; ahead of the queue,
+ *   taking N4c's B3 and B4, N4d's C2 and C3 and N4i's G3 from the goals doc
+ *   with one new guide). Walked first in a real browser with a physio's real
+ *   shape of plan. New, all the Plan's: B3 a few minutes while the kettle
+ *   boils (On Home, Little and often); B4 add or change one exercise; B5
+ *   I've got a physio plan, how do I use it with Alongside? (read, with
+ *   ways to fit it in; Guide me walks B1, adding it); C3 move today's session (Change today);
+ *   C4 change my week; G1 share my plan with my physio. B1's sixth step
+ *   said "Untick anything you don't want", but a physio's plan mostly asks
+ *   Which is it?, and an unanswered one isn't added: it now says so.
  *
  * v8 - N4b HOW-TO GUIDES, Getting going (goals A4 to A6, approved 19 Nov;
  *   ids take the next free A: A5, A6, A7, so nothing built is renamed).
@@ -108,6 +120,10 @@ export const WHEN = Object.freeze({
   // The Plan's Home leads with something to start: the coach, or today's day from your week.
   homeStarts: () => isPremium() && (() => { try { return ["coach", "week"].includes(todayState(null)); } catch { return false; } })(),
   hasArc:  () => hasArc(),
+  // v9. My exercises has a named list (On Home is per list).
+  hasLists: () => isPremium() && (store.get("prescribedExercises") || []).some(e => e && e.group),
+  // v9. The Plan with a week set (Change today is on Home only then).
+  planWeek: () => isPremium() && hasWeek(),
   // P-39 S6. Start your Plan still on the Plan's Home, or closed.
   startOpen:   () => isPremium() && !(store.get("myMove") || {}).startClosed,
   startClosed: () => isPremium() && !!(store.get("myMove") || {}).startClosed,
@@ -232,13 +248,15 @@ export const GUIDES = Object.freeze([
       { screen: "prescribed", target: "add-plan", label: "Add a plan you already have", say: "Tap **Add a plan you already have**." },
       { screen: "plan-import", target: "plan-text", label: "Your plan", tap: false, say: "Paste your plan into the box called **Your plan**. One exercise to a line works best. Put each day or session’s name on its own line." },
       { screen: "plan-import", target: "read-plan", label: "Read my plan", say: "Tap **Read my plan**." },
-      { screen: "plan-import", target: "add-ticked", label: "Add the ticked ones to My exercises", say: "Check the list. Untick anything you don’t want. Then tap **Add the ticked ones to My exercises**." },
+      { screen: "plan-import", target: "add-ticked", label: "Add the ticked ones to My exercises", say: "Check the list: only ticked ones are added. Where it asks **Which is it?**, choose the one that looks like yours, or **None of these: keep it as I wrote it**. Tick any you want that aren’t ticked. Then tap **Add the ticked ones to My exercises**." },
       { screen: "plan-import", target: "into-week", label: "Put them into your week", say: "To give each one a day, tap **Put them into your week** (the guide “I want my sessions on set days”)." },
     ] }] }],
     end: "Your exercises are in My exercises.",
     notQuite: [
       { q: "It says I couldn’t read much of this", answer: "Tap **Get the template**, send it to whoever wrote your plan, and paste back what they fill in." },
       { q: "It got an exercise wrong", answer: "Where it asks **Which is it?**, choose the right one, or untick it." },
+      { q: "Some of my exercises weren’t added", answer: "Only ticked ones are added. Paste your plan again and tick them, or choose under **Which is it?**. A list with the same name is replaced, so nothing doubles up." },
+      { q: "How do I fit it into my days?", guide: "B5" },
       { q: "I see See the Plan instead", answer: "Adding a plan is part of the Plan." },
     ],
   },
@@ -263,6 +281,29 @@ export const GUIDES = Object.freeze([
       { q: "I used their changes and want my old list back", answer: "In **My exercises**, tap **Put back my old list**. It is kept for 30 days." },
       { q: "Can they see my notes?", answer: "Only if you tick **Your notes** before you send. Anyone with the link can read what is in it." },
       { q: "Can their changes come straight to my phone?", answer: "When it is switched on, tick **Send their changes straight to this phone** before you send. Home tells you when changes arrive, and you still choose what to keep. To end it, go back to **Send a link to change** and tap **Stop this live link**." },
+    ],
+  },
+  {
+    // v9. PHYSIO-JOURNEY: ways to fit a physio's plan in; Guide me walks the first of them, adding it (B1).
+    id: "B5", cat: "plans", tiers: ["plan"], readOnly: true, walk: "B1",
+    title: "I’ve got a physio plan. How do I use it with Alongside?",
+    outcome: "Your physio’s exercises become your own lists in My exercises, played as written. Then choose how they fit your days.",
+    on: ["prescribed", "plan-import"],
+    keywords: ["physio", "physiotherapist", "exercises", "plan", "sheet", "use", "fit", "every day", "daily", "routine", "how"],
+    read: [
+      { say: "First, add it: **Library › My exercises › Add a plan you already have** (the guide “I want the coach to know my physio plan”). Put **Morning** or **Evening** on its own line above those exercises, and they become two lists." },
+      { say: "Every day: under a list in My exercises, set **On Home** to **Mornings**, **Evenings** or **Any time**. It waits on Home under **Little and often**, one tap to start." },
+      { say: "On set days instead: put a list into **Your week** (the guide “I want my sessions on set days”)." },
+      { say: "Your lists sit beside the coach’s sessions. Do your list, a session, or both." },
+      { say: "On a sore day, check in as usual. Your list marks the ones it knows that load the sore area, and you choose." },
+      { say: "A new plan from your physio: paste it in the same way. A list with the same name is replaced." },
+    ],
+    end: "",
+    notQuite: [
+      { q: "Will the coach change my exercises?", answer: "No. They’re played as written. The coach builds its own sessions and leaves your lists as they are." },
+      { q: "I want my physio to change them", guide: "B2" },
+      { q: "I want to show my physio what I’m doing", guide: "G1" },
+      { q: "I want to change one exercise", guide: "B4" },
     ],
   },
   {
@@ -593,6 +634,107 @@ export const GUIDES = Object.freeze([
       { q: "Where’s the difference between Free and the Plan?", guide: "A6" },
     ],
   },
+  // v9. PHYSIO-JOURNEY, the Plan.
+  {
+    id: "B3", cat: "plans", tiers: ["plan"],
+    title: "I want to do a few minutes while the kettle boils",
+    outcome: "Put one of your lists on Home, for mornings, evenings or any time. It waits under Little and often, one tap to start, and Home shows when it’s done today.",
+    on: ["prescribed"],
+    keywords: ["kettle", "few minutes", "little and often", "every day", "daily", "morning", "evening", "home", "on home", "routine", "quick", "short"],
+    ways: [
+      { when: "hasLists", parts: [{ steps: [
+        { screen: "today", target: "library", label: "Library", say: "Tap **Library**." },
+        { screen: "library", target: "my-exercises", label: "My exercises", say: "Tap **My exercises**." },
+        { screen: "prescribed", target: "on-home", label: "On Home", tap: false, say: "Under the list you want, set **On Home** to **Mornings**, **Evenings** or **Any time**." },
+      ] }] },
+    ],
+    noWay: "Add your exercises first (the guide “I want the coach to know my physio plan”). A list needs a name to go on Home.",
+    end: "On Home, it’s under **Little and often**. Tap it to start.",
+    notQuite: [
+      { q: "It’s not on Home", answer: "It shows at the time you chose: **Mornings**, **Evenings** or **Any time**. Check **On Home** under the list." },
+      { q: "Only on some mornings", answer: "With **Mornings** or **Evenings**, choose **Take turns** or **Choose the days** just below." },
+      { q: "I don’t have a list yet", guide: "B1" },
+    ],
+  },
+  {
+    id: "B4", cat: "plans", tiers: ["plan"],
+    title: "I want to add or change one exercise",
+    outcome: "Add one to My exercises with its name and amount. To change one, remove it and add it again with the new amount.",
+    on: ["prescribed"],
+    keywords: ["add", "one", "exercise", "change", "edit", "amount", "sets", "reps", "remove", "new", "extra"],
+    ways: [
+      { when: "plan", parts: [{ steps: [
+        { screen: "today", target: "library", label: "Library", say: "Tap **Library**." },
+        { screen: "library", target: "my-exercises", label: "My exercises", say: "Tap **My exercises**." },
+        { screen: "prescribed", target: "add-one", label: "+ Add an exercise", say: "Tap **+ Add an exercise**." },
+        { screen: "prescribed", target: "add-name", label: "Exercise name", tap: false, say: "Type its **Exercise name**, its sets, and its reps or hold time. Then tap **Add Exercise**." },
+      ] }] },
+    ],
+    end: "",
+    notQuite: [
+      { q: "I want to change the amount", answer: "Tap **Remove** beside it, then add it again with the new amount." },
+      { q: "I’ve got a whole new plan", answer: "Paste it in: **My exercises › Add a plan you already have**. A list with the same name is replaced." },
+    ],
+  },
+  {
+    id: "C3", cat: "week", tiers: ["plan"],
+    title: "I need to move today’s session",
+    outcome: "Change today moves or swaps just today, for this week. Your week stays as you planned it.",
+    on: ["today", "change-today"],
+    keywords: ["move", "today", "another day", "swap", "skip", "rest", "busy", "can't today", "change today", "catch up", "later"],
+    ways: [
+      { when: "planWeek", parts: [{ steps: [
+        { screen: "today", target: "change-today", label: "Change today", say: "Under today, tap **Change today**." },
+        { screen: "change-today", target: "ct-list", label: "*", tap: false, say: "Choose **Do it another day**, **Catch up**, **Little and often instead**, **Rest today** or **Something else**. It’s just for this week." },
+      ] }] },
+    ],
+    noWay: "Change today is there once you have a week (the guide “I want my sessions on set days”).",
+    end: "Home says what changed, with **Undo**.",
+    notQuite: [
+      { q: "I want to change it every week", guide: "C4" },
+      { q: "Rest counts?", answer: "Yes. **Rest today** is a choice, not a miss." },
+    ],
+  },
+  {
+    id: "C4", cat: "week", tiers: ["plan"],
+    title: "I want to change my week",
+    outcome: "Change one day by tapping it, or start the week again with Change the week.",
+    on: ["your-week"],
+    keywords: ["change", "week", "days", "different days", "start again", "reschedule", "schedule", "set days"],
+    ways: [
+      { when: "planWeek", parts: [{ steps: [
+        { screen: "today", target: "library", label: "Library", say: "Tap **Library**." },
+        { screen: "library", target: "your-week", label: "Your week", say: "Tap **Your week**." },
+        { screen: "your-week", target: "day-row", label: "{day}", tap: false, say: "To change one day, tap it, choose what it is, then tap **Save**." },
+        { screen: "your-week", target: "yw-change", label: "Change the week", tap: false, say: "To start the whole week again, tap **Change the week**." },
+      ] }] },
+    ],
+    noWay: "You don’t have a week yet (the guide “I want my sessions on set days”).",
+    end: "",
+    notQuite: [
+      { q: "Just today", answer: "On Home, tap **Change today**. It changes this week only." },
+    ],
+  },
+  {
+    id: "G1", cat: "progress", tiers: ["plan"],
+    title: "I want to share my plan with my physio or PT",
+    outcome: "Share your plan makes one page of your arc, your week and your lists: send it, save it as a file, or copy it as text. It shows them what you’re doing.",
+    on: ["progress", "plan-share"],
+    keywords: ["share", "physio", "pt", "trainer", "show", "send", "pdf", "file", "copy", "plan", "email"],
+    ways: [
+      { when: "plan", parts: [{ steps: [
+        { screen: "any", target: "nav:progress", label: "Progress", say: "Tap **Progress** at the bottom." },
+        { screen: "progress", target: "share-plan", label: "Share your plan", say: "Tap **Share your plan**." },
+        { screen: "plan-share", target: "share-now", label: "Share…", tap: false, say: "**Share…** sends it from your phone. **Save as a file** keeps a copy. **Copy as text** is for a message or an email." },
+      ] }] },
+    ],
+    end: "",
+    notQuite: [
+      { q: "I want them to change my exercises", guide: "B2" },
+      { q: "It says there’s nothing to share", answer: "Add your exercises or set up your week first. Share your plan offers both." },
+    ],
+  },
+
 ]);
 
 export const guideById = id => GUIDES.find(g => g.id === id) || null;

@@ -1,5 +1,10 @@
 /**
  * views/change-today.js
+ * 08 Dec 2026 v4
+ *
+ * v4 - PHYSIO-JOURNEY (Graeme, 8 Dec). A guide marker only on the list of
+ *   choices (ct-list), for How do I…? C3; nothing on screen changes.
+ *
  * 23 Nov 2026 v3
  *
  * v3 - P-39 S6 (Graeme, 23 Nov). It's a hard day moves here from Home:
@@ -70,7 +75,7 @@ export function ChangeTodayView(router) {
     return `${header("home")}
       <h1 class="yw-title" tabindex="-1">Change today</h1>
       <p class="yw-sub">Just for this week. Your week stays as you planned it.</p>
-      <ul class="path-lao ct-list">
+      <ul class="path-lao ct-list" data-guide-target="ct-list">
         ${t?.template && !movedOnce ? choice('data-go="another"', "Do it another day", another.length ? "Pick a day later this week" : "No days left this week") : ""}
         ${catchUp.length ? choice('data-go="catch"', "Catch up", "Do a session you missed earlier this week") : ""}
         ${(store.get("myMove") || {}).made && homeDay() !== "hard" ? choice('data-hard', "It's a hard day", "Home shows what you chose for days like this") : ""}

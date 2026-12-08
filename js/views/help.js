@@ -1,6 +1,14 @@
 /**
  * js/views/help.js
- * 15 Nov 2026 v1
+ * 08 Dec 2026 v2
+ *
+ * v2 - PHYSIO-JOURNEY (Graeme, 8 Dec: his wife adds her physio plan, from
+ *   Free, without being told how). A Plan guide opened on Free ended on
+ *   "This is part of the Plan." and nothing else: a dead end. It now says,
+ *   in Settings' own words, that the Plan can be tried free for 14 days and
+ *   where (Home's own link, Want more choice? See what the Plan adds), while a trial can still be
+ *   started; after one, as before. A line of fact, no button: rule 3 (no
+ *   upselling in help) otherwise stands.
  *
  * v1 - P-25 HOW-TO GUIDES (spec v3 §2.2, §2.3, §2.3b; mock-up v2, Graeme 12
  *   Nov: "Perfect"). How do I…?, one full screen with its own heading (a
@@ -25,6 +33,7 @@ import { CATEGORIES, GUIDES, HELP_EMAIL, guideById, guidesFor, searchGuides, inC
 import { supportLinesHTML } from "../data/support-lines.js";
 import { lineIcon } from "../data/line-icons.js";
 import { startGuide } from "../guide.js";
+import { canStartTrial } from "../data/plan-trial.js";
 
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -111,7 +120,8 @@ export function HelpView(router) {
       return `${backBtn("How do I…?")}
         <h1 class="help-title" tabindex="-1">${esc(g.title)}</h1>
         <p class="help-sub">${esc(g.outcome)}</p>
-        <p class="help-sub">This is part of the Plan.</p>`;
+        <p class="help-sub">This is part of the Plan.</p>
+        ${(() => { try { return canStartTrial(); } catch { return false; } })() ? `<p class="help-sub" id="help-try">${sayHTML("You can try it free for 14 days. No card, and nothing is charged. On Home, tap **Want more choice? See what the Plan adds**.", esc)}</p>` : ""}`;
     }
     if (g.readOnly) {
       const lines = g.read.filter(l => !l.tiers || l.tiers.includes(tier));

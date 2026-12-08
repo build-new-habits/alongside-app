@@ -1,5 +1,10 @@
 /**
  * views/plan-share.js
+ * 08 Dec 2026 v5
+ *
+ * v5 - PHYSIO-JOURNEY (Graeme, 8 Dec). A guide marker only on Share…
+ *   (share-now), for How do I…? G1; nothing on screen changes.
+ *
  * 24 Nov 2026 v4
  *
  * v4 - P-46 S6 WORDS. Fewer words before the first button (spec §7: about
@@ -81,7 +86,7 @@ export function PlanShareView(router) {
       <p class="pr-range">For a physio or trainer to look over. Their changes can come back in.</p>
       ${gap ? `<p class="sp-left" id="sp-gap">${esc(gap)}</p>` : ""}
       <div class="sp-acts">
-        <button class="btn btn-primary btn-large btn-full" id="sp-share">Share\u2026</button>
+        <button class="btn btn-primary btn-large btn-full" id="sp-share" data-guide-target="share-now">Share\u2026</button>
         <button class="btn btn-secondary btn-large btn-full" id="sp-save">Save as a file</button>
         <button class="btn btn-secondary btn-large btn-full" id="sp-copy">Copy as text</button>
       </div>

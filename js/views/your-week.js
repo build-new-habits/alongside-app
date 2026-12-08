@@ -1,5 +1,10 @@
 /**
  * js/views/your-week.js
+ * 08 Dec 2026 v10
+ *
+ * v10 - PHYSIO-JOURNEY (Graeme, 8 Dec). A guide marker only on Change the
+ *   week (yw-change), for How do I…? C4; nothing on screen changes.
+ *
  * 26 Nov 2026 v9
  *
  * v9 - P-37 S3. Each day's row adds a quiet line for the lists on Home
@@ -245,7 +250,7 @@ export function YourWeekView(router) {
     return `
       <div class="yw-header">
         <button class="btn btn-ghost yw-back plan-back" data-go-route="today" aria-label="Back to Home">‹ Back</button>
-        <button class="btn btn-secondary yw-change" data-back="start">Change the week</button>
+        <button class="btn btn-secondary yw-change" data-back="start" data-guide-target="yw-change">Change the week</button>
       </div>
       <h1 class="yw-title" tabindex="-1">Your week</h1>
       <p class="yw-sub">${esc(span)}. I build each day inside it.</p>
