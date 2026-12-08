@@ -1,6 +1,17 @@
 /**
  * tools/verify-guides.mjs
- * 07 Dec 2026 v7
+ * 08 Dec 2026 v8
+ *
+ * v8 - N4b HOW-TO GUIDES, Getting going: A5 I don't like this exercise,
+ *   A6 Free and the Plan, A7 Where do I find…? Added, nothing loosened:
+ *   each walked on the Plan in TEST 4 and on Free in TEST 10 (A7 by its own
+ *   Free way); the words A5 promises are the player's own on both tiers
+ *   (Swap, Skip this one, then Less often, Not again, Leave it), and a Not
+ *   again said in a real session is listed with Undo where A5 ends; A6 ends
+ *   on the one table, every row of tier-table.js, and its "same on both"
+ *   rows are the table's; A7 taps nothing and changes nothing; Your plan's
+ *   index row carries its marker on Free. Red on alongside-v774 (no A5 to
+ *   A7, no markers).
  *
  * v7 - N4a HOW-TO GUIDES, Settings: H1 to H7 (text and calm, the coach's
  *   voice, your kit, how much sessions change, a new phone, delete, what
@@ -293,6 +304,11 @@ const FIX = {
   "E3:hasArc": { tier: "personal", arc: true },
   // N4a. Settings, both tiers (Free walked again in TEST 9).
   ...Object.fromEntries(["H1", "H2", "H3", "H4", "H5", "H6", "H7"].map(id => [id + ":always", { tier: "personal" }])),
+  // N4b. Getting going (Free walked again in TEST 10).
+  "A5:always": { tier: "personal" },
+  "A6:always": { tier: "personal" },
+  "A7:plan": { tier: "personal" },
+  "A7:free": { tier: "free" },
 };
 const PLAN = "Morning routine\nCat-cow | 2 x 10\nGlute bridge | 3 x 12\n\nGym A\nGoblet squat | 3 x 10\nLat pulldown | 3 x 10";
 const pick = (el, label) => {
@@ -518,6 +534,80 @@ console.log("\nTEST 9 - N4a: the Settings guides, on both tiers");
   const marks = [];
   for (const tier of ["personal", "free"]) { person({ tier }); await go("settings"); await sleep(40); for (const m of ["settings-display", "settings-sessions", "settings-data"]) if (!GE.findTarget(m)) marks.push(tier + ":" + m); }
   ok("9e. Display, Sessions and Your data carry their markers on both tiers", !marks.length, marks.join(","));
+}
+
+console.log("\nTEST 10 - N4b: getting going, on both tiers");
+{
+  const A = ["A5", "A6", "A7"];
+  ok("10a. A5, A6 and A7 are there, both tiers, walked (not read only), under Getting started", A.every(id => { const g = GD.guideById(id); return g && !g.readOnly && g.cat === "start" && g.tiers.includes("free") && g.tiers.includes("plan"); }), A.filter(id => !GD.guideById(id)).join(","));
+  for (const id of ["A5", "A6"]) {
+    person({ tier: "free" }); await go("today");
+    const g = GD.guideById(id);
+    if (g) await walk(g, g.ways[0], "Free"); else ok(`4. ${id} (Free): walked`, false, "missing");
+  }
+  // A7 has a way for each tier: on Free it is Free's, without the Plan's Library.
+  person({ tier: "free" }); await go("today");
+  const a7 = GD.guideById("A7");
+  ok("10b. A7 on Free takes Free's way, which never names the Library", a7 && GD.wayFor(a7)?.when === "free" && !GD.stepsOf(GD.wayFor(a7)).some(s => s.target === "library"), a7 && GD.wayFor(a7)?.when);
+  // A7 points and taps nothing: every step is Next, and the store is as it was.
+  person({ tier: "personal", checkedIn: true }); await go("today");
+  const before = JSON.stringify(store.get());
+  if (a7) await walk(a7, GD.wayFor(a7), "nothing tapped");
+  ok("10c. A7 taps nothing and changes nothing: every step is Next, on both ways", !!a7 && a7.ways.every(w => GD.stepsOf(w).every(s => s.tap === false)) && JSON.stringify(store.get()) === before);
+  // A5's words are the player's own, on both tiers; a Not again said in a real session is where A5 ends, with Undo.
+  const SB = await import(B + "session-builder.js");
+  const kit = ["dumbbells-light", "yoga-mat", "bands"];
+  const a5 = GD.guideById("A5");
+  const said = (a5?.outcome || "").match(/\*\*(.+?)\*\*/g)?.map(s => s.slice(2, -2)) || [];
+  for (const tier of ["personal", "free"]) {
+    person({ tier, ackDone: true }); store.set("equipment", kit); store.set("conditions", []);
+    const list = SB.buildSession({ sessionType: "full", durationMins: 30, equipmentOverride: kit }).exercises.slice(0, 4);
+    store.set("generatedSession", { session: { id: "s", name: "Full Body", sessionType: "full", exercises: list }, builtAt: new Date().toISOString(), inputs: {} });
+    store.set("usingGeneratedSession", true);
+    await go("workout"); await until(() => main.querySelector("#wo-exercise-name"));
+    const first = txt(main.querySelector("#wo-exercise-name"));
+    const onCard = [...main.querySelectorAll("button")].map(b => txt(b));
+    click(main.querySelector("#skip-exercise-btn")); await until(() => main.querySelector("[data-skip-pref]"));
+    const offer = [...main.querySelectorAll("[data-skip-pref]")].map(b => txt(b));
+    const words = [...onCard, ...offer];
+    ok(`10d. ${tier === "free" ? "Free" : "the Plan"}: every label A5 names is on the player (${said.join(", ")})`, said.length === 5 && said.every(l => words.includes(l)), `missing: ${said.filter(l => !words.includes(l)).join(", ")} | ${words.join(" / ")}`);
+    click(main.querySelector('[data-skip-pref="avoid"]')); await sleep(40);
+    const id = list[0].id;
+    ok(`10e. ${tier === "free" ? "Free" : "the Plan"}: Not again is kept`, ((store.get("exercisePreferences") || {})[id] || {}).preference === "avoid", JSON.stringify((store.get("exercisePreferences") || {})[id]));
+    GE.stopGuide({ quiet: true });
+    await go("today");
+    router.helpFrom = "today"; GE.startGuide("A5");
+    await until(() => GE.findTarget("nav:settings")?.classList.contains("gd-ring")); click(GE.findTarget("nav:settings"));
+    await until(() => GE.findTarget("settings-sessions")?.classList.contains("gd-ring")); click(GE.findTarget("settings-sessions"));
+    await until(() => GE.findTarget("asked-change")?.classList.contains("gd-ring"));
+    const row = GE.findTarget("asked-change");
+    GE.stopGuide({ quiet: true });
+    click(row); await until(() => /asked me to change/.test(txt(main)));
+    const undo = [...main.querySelectorAll("[data-clear-pref]")].find(b => b.getAttribute("data-clear-pref") === id);
+    ok(`10f. ${tier === "free" ? "Free" : "the Plan"}: where A5 ends, the move is listed as Not again, with Undo`, !!undo && txt(undo) === "Undo" && txt(main).includes(first) && /Not again/.test(txt(undo.closest("li"))), txt(main).slice(0, 300));
+    await go("today");
+  }
+  // A6 ends on the one table: every row of tier-table.js, and the rows it calls the same on both are the table's.
+  const TT = await import(B + "data/tier-table.js");
+  for (const tier of ["personal", "free"]) {
+    person({ tier }); await go("today");
+    router.helpFrom = "today"; GE.startGuide("A6");
+    for (const m of ["nav:settings", "settings-plan", "about-plan"]) { await until(() => GE.findTarget(m)?.classList.contains("gd-ring")); click(GE.findTarget(m)); }
+    await until(() => GE.findTarget("tier-table")?.classList.contains("gd-ring"));
+    const table = GE.findTarget("tier-table");
+    const rows = table ? [...table.querySelectorAll("[data-tier-row]")].map(r => r.getAttribute("data-tier-row")) : [];
+    ok(`10g. ${tier === "free" ? "Free" : "the Plan"}: A6 rings the table in Settings › Your plan, with every row of the one table`, !!table && table.tagName === "TABLE" && rows.join() === TT.TIER_TABLE.map(r => r.id).join(), rows.join());
+    GE.stopGuide({ quiet: true }); await go("today");
+  }
+  const same = TT.TIER_TABLE.filter(r => r.same).map(r => r.area);
+  const a6 = GD.guideById("A6");
+  const a6words = norm([a6?.outcome, ...(a6?.notQuite || []).map(n => n.answer)].join(" "));
+  ok("10h. A6 says Wellbeing and safety are the same on both, and the table agrees (word for word for Wellbeing)", ["Wellbeing", "Safety"].every(a => same.includes(a)) && a6words.includes(norm(TT.TIER_TABLE.find(r => r.id === "wellbeing").free)) && a6words.includes(norm(TT.TIER_TABLE.find(r => r.id === "safety").free)), same.join(","));
+  ok("10i. A7's Wellbeing line is the table's Wellbeing row", GD.stepsOf(GD.guideById("A7")?.ways[0]).some(s => s.target === "nav:noticing" && norm(s.say).includes("breathing, mindful awareness, the journal and In Step")) && /breathing, mindful awareness, the journal, In Step/.test(TT.TIER_TABLE.find(r => r.id === "wellbeing").free));
+  // The index's Your plan row carries its marker on both tiers (the Plan's A3 still uses it).
+  const marks = [];
+  for (const tier of ["personal", "free"]) { person({ tier }); await go("settings"); await sleep(40); if (!GE.findTarget("settings-plan")) marks.push(tier); }
+  ok("10j. Your plan, on Settings' index, carries its marker on both tiers", !marks.length, marks.join(","));
 }
 
 console.log("\nTEST 6 - reversal: a renamed label is red, and names the guide");

@@ -1,6 +1,13 @@
 /**
  * settings.js
- * 07 Dec 2026 v86
+ * 08 Dec 2026 v87
+ *
+ * v87 - N4b HOW-TO GUIDES, Getting going. Guide markers only (data-guide-
+ *   target), nothing on screen changes: Your plan on the index now carries
+ *   settings-plan on Free too (A6 walks there on both tiers; on the Plan it
+ *   is as before), the Your plan row (about-plan), the table in it
+ *   (tier-table, through tierTableHtml), and Exercises you asked to change
+ *   (asked-change). Walked by tools/verify-guides.mjs.
  *
  * v86 - N4a HOW-TO GUIDES, Settings. Guide markers only (data-guide-target),
  *   nothing on screen changes: each section's row on the index
@@ -1191,7 +1198,7 @@ export function SettingsView(router) {
         { title: 'How they are built', rows: [
           _row({ label: 'What you\u2019re aiming at', value: (INTENT_CHIPS.find(x => x.id === (store.get('trainingIntent') || 'improve')) || INTENT_CHIPS[0]).label, open: 'preferences', focus: '#settings-intent' }),
           _row({ label: 'How much sessions change', value: _label(VARIETY, store.get('sessionVariety') || 'balanced', 'A bit of both'), open: 'preferences', focus: '#settings-pref-variety', guide: 'variety' }),
-          _row({ label: 'Exercises you asked to change', value: c.prefs ? String(c.prefs) : 'None', open: 'preferences' }),
+          _row({ label: 'Exercises you asked to change', value: c.prefs ? String(c.prefs) : 'None', open: 'preferences', guide: 'asked-change' }),
         ] },
         { title: 'Notes', rows: [
           _rowSwitch({ id: 'settings-lift-log', label: 'Session notes', sub: 'Note what you did on each exercise.', field: 'liftLogEnabled' }),
@@ -1256,7 +1263,7 @@ export function SettingsView(router) {
         ] },
         { title: 'The Plan', rows: [
           ...(accountsOn() && signedIn() ? [_row({ label: 'Your account', value: accountNow().email || '', open: 'account' })] : []),   // Row 13a
-          _row({ label: 'Your plan', value: c.premium ? 'The Plan' : 'Free', open: 'about-plan' }),
+          _row({ label: 'Your plan', value: c.premium ? 'The Plan' : 'Free', open: 'about-plan', guide: 'about-plan' }),
           _row({ label: 'Your impact', sub: 'Your credits, and the causes they vote across.', action: 'nav-impact' }),
         ] },
       ];
@@ -1277,7 +1284,7 @@ export function SettingsView(router) {
           <li class="settings-index__item">
             <h2 class="settings-index__h">
               <button class="settings-idx settings-idx--${SECTION_KIND[id]}" data-section="${id}"
-                      ${id === 'messages' ? 'data-open="messages"' : `data-section-open="${id}"`}${id === 'plan' ? (c.premium ? ' data-guide-target="settings-plan"' : '') : ` data-guide-target="settings-${id}"`}>
+                      ${id === 'messages' ? 'data-open="messages"' : `data-section-open="${id}"`} data-guide-target="settings-${id}">
                 ${_tile(id)}
                 <span class="settings-idx__text">
                   <span class="settings-sec__title">${_esc(SECTION_TITLES[id])}</span>
@@ -2718,7 +2725,7 @@ export function SettingsView(router) {
         <!-- SMOOTH-P5. The one table (js/data/tier-table.js), not a
              second description of it. C2 was a claim corrected on one page
              and left standing on this one; now there is only the table. -->
-        ${tierTableHtml(_esc)}
+        ${tierTableHtml(_esc, { guide: 'tier-table' })}
 
         ${onTrial ? `
           <div class="settings-plan-block" id="settings-trial">

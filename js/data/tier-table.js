@@ -1,6 +1,11 @@
 /**
  * js/data/tier-table.js
- * 03 Dec 2026 v10
+ * 08 Dec 2026 v11
+ *
+ * v11 - N4b HOW-TO GUIDES. tierTableHtml takes an optional guide marker
+ *   (data-guide-target) for the table, so the guide "What's the difference
+ *   between Free and the Plan?" can ring it in Settings › Your plan. The
+ *   rows and their words are unchanged.
  *
  * v10 - N1 WORDING FIXES (Graeme's "yes, before testers", 2 Dec). The impact
  *   row is "Your impact" (was Where the five percent goes): no five percent
@@ -183,13 +188,13 @@ export const PLAN_ADDS = (() => {
 export const FREE_KEEPS = TIER_TABLE.filter(r => r.same);
 
 /** The table as an accessible HTML table, for Settings › Your plan. */
-export function tierTableHtml(esc = s => String(s)) {
+export function tierTableHtml(esc = s => String(s), { guide = "" } = {}) {
   // Explicit roles, because a phone lays the rows out as stacked cards
   // (settings.css) and a table restyled with display:block can lose its
   // semantics in some browsers. The column names ride on data-label so a
   // stacked cell still says which tier it is.
   return `
-    <table class="tier-table" role="table">
+    <table class="tier-table" role="table"${guide ? ` data-guide-target="${esc(guide)}"` : ""}>
       <caption class="tier-table__caption">Free and the Plan, side by side</caption>
       <thead role="rowgroup">
         <tr role="row"><th scope="col" role="columnheader"><span class="sr-only">What</span></th><th scope="col" role="columnheader">Free</th><th scope="col" role="columnheader">The Plan</th></tr>
