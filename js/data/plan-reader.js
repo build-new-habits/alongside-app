@@ -1,6 +1,18 @@
 /**
  * js/data/plan-reader.js
- * 15 Nov 2026 v2
+ * 08 Dec 2026 v3
+ *
+ * v3 - PHYSIO-JOURNEY (Graeme, 8 Dec: his wife adds her physio plan; "I
+ *   want it to be perfect"). Walked with a physio's real shape of plan, two
+ *   things it misread: (1) a time-of-day heading on its own line
+ *   ("Morning", "Evening:", "Morning routine", "Bedtime stretches") was not
+ *   taken in, so a morning and an evening list became one; it is now a day
+ *   heading, like "Session A". (2) An amount written "x 15" ("Heel slides x
+ *   15") was not found, so the exercise was dropped; and "hold 30 secs,
+ *   repeat 3 times" read as 1 x 30s; it is 3 x 30s. Nothing else about how
+ *   it reads changes, and the health rules (H1 to H6) are untouched: still
+ *   no word list, nothing read for risk, nothing ticked that isn't a library
+ *   name exactly.
  *
  * v2 - P-33 PLAN-SHARE (Graeme, 15 Nov). So a plan shared with Share your
  *   plan comes back in whole: (1) a library name that has a dash in it
@@ -161,6 +173,9 @@ export function findAmount(text) {
     [/(\d+)(?:\s*(?:-|–|to)\s*(\d+))?\s*reps?\b/, m => ({ sets: 1, reps: +m[1], range: m[2] ? `${m[1]}-${m[2]}` : null })],
     // 30 seconds / hold 45s / 1 min
     [new RegExp(`(\\d+)\\s*${SECS}\\b`), m => ({ sets: 1, secs: toSecs(+m[1], m[2]) })],
+    // v3. x 15 / x 30s (no sets written: one set)
+    [new RegExp(`(?:^|\\s)(?:x|×)\\s*(\\d+)\\s*${SECS}\\b`), m => ({ sets: 1, secs: toSecs(+m[1], m[2]) })],
+    [/(?:^|\s)(?:x|×)\s*(\d+)\s*(?:reps?)?\b/, m => ({ sets: 1, reps: +m[1] })],
     // 3 sets (no reps)
     [/(\d+)\s*(?:sets?|rounds?)\b/, m => ({ sets: +m[1] })],
   ];
@@ -168,7 +183,11 @@ export function findAmount(text) {
     const m = re.exec(t);
     if (m) {
       const a = make(m);
-      return { sets: a.sets || 1, reps: a.reps ?? null, secs: a.secs ?? null, range: a.range ?? null, perSide, at: m.index, len: m[0].length };
+      // v3. "hold 30 secs, repeat 3 times": the times are the sets.
+      const times = (a.sets || 1) === 1 && (a.secs != null || a.reps != null) ? /\b(\d+)\s*times\b/.exec(t) : null;
+      const timesUsed = !!(times && times.index > m.index);
+      if (timesUsed) a.sets = +times[1];
+      return { sets: a.sets || 1, reps: a.reps ?? null, secs: a.secs ?? null, range: a.range ?? null, perSide, at: m.index, len: m[0].length, timesUsed };
     }
   }
   return null;
@@ -203,6 +222,8 @@ export function repsString(a) {
 
 const DAY_NAMES = /^(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues?|wed|thur?s?|fri|sat|sun)\b/i;
 const DAY_HEAD = /^(day|session|workout|training\s+day)\s*[:\-–—]?\s*([a-z0-9]{1,3})\b/i;
+// v3. A time of day, alone on its line: "Morning", "Evening:", "Morning routine", "Bedtime stretches".
+const TIME_HEAD = /^(morning|mornings|evening|evenings|afternoon|night|bedtime|am|pm)(?:\s+(?:routine|exercises|stretches|session|set|list))?\s*:?\s*$/i;
 const SECTION = /^(warm[\s-]?ups?|cool[\s-]?downs?|main(?:\s+(?:set|part|work|block|session))?|finisher|circuit)\b/i;
 const sectionOf = s => /^warm/i.test(s) ? "warmup" : /^cool/i.test(s) ? "cooldown" : "main";
 const clean = (s, n = 60) => String(s || "").replace(/[<>]/g, "").replace(/\s+/g, " ").replace(/^[\s:–—\-,.;]+|[\s:–—\-,.;]+$/g, "").slice(0, n);
@@ -283,11 +304,13 @@ function readLine(raw) {
   const a = findAmount(stripped);
   if (!a) {
     // A day heading has no amount.
-    if (DAY_HEAD.test(stripped) || DAY_NAMES.test(stripped)) return [{ type: "day", name: headerLabel(line) }];
+    if (DAY_HEAD.test(stripped) || DAY_NAMES.test(stripped) || TIME_HEAD.test(stripped.trim())) return [{ type: "day", name: headerLabel(line) }];
     if (/:\s*$/.test(line) && !/\d/.test(line)) return [{ type: "day", name: headerLabel(line.replace(/:\s*$/, "")) }];
     return [bare(raw, stripped, notes.join(" — "))];
   }
-  const before = stripped.slice(0, a.at), after = stripped.slice(a.at + a.len);
+  const before = stripped.slice(0, a.at);
+  // v3. "repeat 3 times", once read as the sets, is not kept as a note too.
+  const after = a.timesUsed ? stripped.slice(a.at + a.len).replace(/\b(?:repeat(?:ed)?\s+)?\d+\s*times\b/i, " ") : stripped.slice(a.at + a.len);
   return [item(raw, before, a, [...notes, after].map(s => clean(s, 80)).filter(Boolean).join(" — "))];
 }
 

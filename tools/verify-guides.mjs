@@ -1,6 +1,18 @@
 /**
  * tools/verify-guides.mjs
- * 08 Dec 2026 v8
+ * 08 Dec 2026 v9
+ *
+ * v9 - PHYSIO-JOURNEY (Graeme, 8 Dec: his wife adds her physio plan and
+ *   finds her own way). Added, nothing loosened: B3, B4, C3, C4 and G1
+ *   walked on the Plan (TEST 4), B5 read with its walk; TEST 11 drives a
+ *   physio's real shape of plan through the real screens: Add a plan reads
+ *   a Morning and an Evening list (and "x 15", "repeat 3 times"), what B1
+ *   says to do adds every one, My exercises shows both lists with On Home,
+ *   and a list set to Mornings is on Home under Little and often, as B3 and
+ *   B5 say; on Free a Plan guide says how to try the Plan, in Home's own
+ *   words, and not once a trial is over. Red on alongside-v775.
+ *   Re-pointed, with its reason: 3d counted 2 physio guides; there are 4
+ *   now, and it names all four.
  *
  * v8 - N4b HOW-TO GUIDES, Getting going: A5 I don't like this exercise,
  *   A6 Free and the Plan, A7 Where do I find…? Added, nothing loosened:
@@ -263,7 +275,8 @@ await go("today");
   ok("3c. On this screen: Home's guides, only what this person can do", !!here && /On this screen: Home/i.test(txt(here)) && /just opened the app/.test(txt(here)) && !/Start today’s session/.test(txt(here)), txt(here));
   const q = main.querySelector("#help-q");
   q.value = "physio"; q.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
-  ok("3d. search by the words people use: physio finds both physio guides (B1, and B2 since P-44 S5)", /2 guides match/.test(txt(main.querySelector("#help-count"))) && /know my physio plan/.test(txt(main.querySelector("#help-results"))) && /physio or trainer to change my exercises/.test(txt(main.querySelector("#help-results"))), txt(main.querySelector("#help-count")));
+  // v9 re-point: four physio guides now (B5 and G1 added), so the count is 4 and every one is named; nothing loosened.
+  ok("3d. search by the words people use: physio finds all four physio guides (B1, B2 since P-44 S5, B5 and G1 since v9)", /4 guides match/.test(txt(main.querySelector("#help-count"))) && /know my physio plan/.test(txt(main.querySelector("#help-results"))) && /physio or trainer to change my exercises/.test(txt(main.querySelector("#help-results"))) && /got a physio plan/.test(txt(main.querySelector("#help-results"))) && /share my plan with my physio/.test(txt(main.querySelector("#help-results"))), txt(main.querySelector("#help-count")));
   q.value = "zebra crossing"; q.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
   ok("3e. nothing matched: said plainly, and the groups stay", /Nothing matched/.test(txt(main.querySelector("#help-count"))) && main.querySelectorAll("[data-cat]").length >= 5);
   ok("3f. only groups with guides (no empty group)", [...main.querySelectorAll("[data-cat]")].every(b => !/\b0 guides/.test(txt(b))));
@@ -309,6 +322,12 @@ const FIX = {
   "A6:always": { tier: "personal" },
   "A7:plan": { tier: "personal" },
   "A7:free": { tier: "free" },
+  // v9. PHYSIO-JOURNEY, the Plan.
+  "B3:hasLists": { tier: "personal", own: true },
+  "B4:plan": { tier: "personal", own: true },
+  "C3:planWeek": { tier: "personal", week: "session" },
+  "C4:planWeek": { tier: "personal", week: "session" },
+  "G1:plan": { tier: "personal", own: true },
 };
 const PLAN = "Morning routine\nCat-cow | 2 x 10\nGlute bridge | 3 x 12\n\nGym A\nGoblet squat | 3 x 10\nLat pulldown | 3 x 10";
 const pick = (el, label) => {
@@ -608,6 +627,52 @@ console.log("\nTEST 10 - N4b: getting going, on both tiers");
   const marks = [];
   for (const tier of ["personal", "free"]) { person({ tier }); await go("settings"); await sleep(40); if (!GE.findTarget("settings-plan")) marks.push(tier); }
   ok("10j. Your plan, on Settings' index, carries its marker on both tiers", !marks.length, marks.join(","));
+}
+
+console.log("\nTEST 11 - PHYSIO-JOURNEY: a physio's plan, as she would add it");
+{
+  const P = ["B3", "B4", "B5", "C3", "C4", "G1"];
+  ok("11a. B3, B4, B5, C3, C4 and G1 are there, the Plan's; B5 is read, and its Guide me walks B1 (adding the plan), offered before any list exists", P.every(id => GD.guideById(id)?.tiers.join() === "plan") && GD.guideById("B5")?.readOnly && GD.guideById("B5")?.walk === "B1" && (person({ tier: "personal" }), !!GD.wayFor(GD.guideById("B1"))), P.filter(id => !GD.guideById(id)).join(","));
+  ok("11b. searching “physio” finds the physio plan guides, B5 among them", ["B1", "B2", "B5", "G1"].every(id => GD.searchGuides("physio").some(g => g.id === id)), GD.searchGuides("physio").map(g => g.id).join(","));
+  // A physio's plan, in the shape physios write them: a title, a line of advice, Morning and Evening.
+  const PHYSIO = "Knee programme - weeks 1 to 3\nDo these every day, morning and evening\n\nMorning\n1. Straight leg raise - 3 x 10\n2. Heel slides x 15\n3. Calf raises 2 sets of 15\n\nEvening\nClamshells 2x15 each side\nGlute bridge 3 x 12\nHamstring stretch - hold 30 secs, repeat 3 times";
+  person({ tier: "personal" }); await go("plan-import"); await until(() => GE.findTarget("plan-text"));
+  const box = GE.findTarget("plan-text"); box.value = PHYSIO; box.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+  click(GE.findTarget("read-plan")); await until(() => GE.findTarget("add-ticked"));
+  const dayNames = [...main.querySelectorAll("[data-dayname]")].map(i => i.value);
+  const items = [...main.querySelectorAll(".pi-item")];
+  ok("11c. Add a plan reads her Morning and Evening as two lists, every exercise in them", dayNames.join() === "Morning,Evening" && items.length === 6, `${dayNames.join()} | ${items.length}: ${items.map(i => txt(i.querySelector(".pi-item__name"))).join(", ")}`);
+  const amt = name => items.find(i => new RegExp(name, "i").test(txt(i)))?.querySelector("[data-amt]")?.value;
+  ok("11d. “Heel slides x 15” is 1 x 15; “hold 30 secs, repeat 3 times” is 3 x 30s", amt("Heel slides") === "1 x 15" && amt("Hamstring stretch") === "3 x 30s", `${amt("Heel slides")} | ${amt("Hamstring stretch")}`);
+  // What B1's step says to do: answer every Which is it?, tick the rest, then Add.
+  const step6 = GD.guideById("B1").ways[0].parts[0].steps.find(s => s.target === "add-ticked");
+  ok("11e. B1 tells her only ticked ones are added, and to answer Which is it?", /only ticked ones are added/.test(step6.say) && /Which is it\?/.test(step6.say) && /None of these: keep it as I wrote it/.test(step6.say));
+  for (const f of main.querySelectorAll("fieldset.pi-choose")) { const r = f.querySelector('input[type="radio"]'); r.checked = true; r.dispatchEvent(new dom.window.Event("change", { bubbles: true })); }
+  for (const c of main.querySelectorAll("[data-take]")) if (!c.checked) { c.checked = true; c.dispatchEvent(new dom.window.Event("change", { bubbles: true })); }
+  click(GE.findTarget("add-ticked")); await sleep(150);
+  const px = store.get("prescribedExercises") || [];
+  ok("11f. done as B1 says, all six are in My exercises, in Morning (3) and Evening (3)", px.length === 6 && px.filter(e => e.group === "Morning").length === 3 && px.filter(e => e.group === "Evening").length === 3, px.map(e => e.group + ":" + e.name).join(", "));
+  await go("prescribed"); await until(() => GE.findTarget("on-home"));
+  const sels = [...main.querySelectorAll('[data-guide-target="on-home"]')];
+  ok("11g. My exercises: each list has On Home, ringable by B3", sels.length === 2 && labelOK(sels[0], "On Home"), sels.length);
+  const first = sels[0] || main.querySelector("[data-px-onhome]");   // red cleanly, not a crash, when the marker is gone
+  if (first) { first.value = "morning"; first.dispatchEvent(new dom.window.Event("change", { bubbles: true })); await sleep(100); }
+  const real = Date; const at8 = new real(); at8.setHours(8, 0, 0, 0);
+  globalThis.Date = class extends real { constructor(...a) { super(...(a.length ? a : [at8.getTime()])); } static now() { return at8.getTime(); } };
+  try { await go("today"); await sleep(80); } finally { globalThis.Date = real; }
+  ok("11h. set to Mornings, her Morning list is on Home under Little and often, as B3 and B5 say", /Little and often/i.test(txt(main)) && [...main.querySelectorAll("button")].some(b => /^Morning\b/.test(txt(b))), txt(main).slice(0, 300));
+  // B3, walked from Home with her lists.
+  const b3 = GD.guideById("B3"); if (b3) await walk(b3, GD.wayFor(b3), "her two lists");
+  // On Free, a Plan guide says how to try the Plan, in Home's own words; not once a trial is over.
+  person({ tier: "free" }); await go("today"); await sleep(60);
+  const homeLink = [...main.querySelectorAll("button")].find(b => txt(b) === "Want more choice? See what the Plan adds");
+  router.helpOpen = { screen: "guide", id: "B1" }; router.helpFrom = "today"; await go("help");
+  const tryLine = txt(main.querySelector("#help-try"));
+  ok("11i. Free: the physio guide says it can be tried free for 14 days, and how, by Home's own link", !!homeLink && /try it free for 14 days/.test(tryLine) && tryLine.includes("Want more choice? See what the Plan adds"), tryLine || "no line");
+  const T = await import(B + "data/plan-trial.js");
+  T.startTrial(); T.endTrial();
+  router.helpOpen = { screen: "guide", id: "B1" }; await go("today"); await go("help");
+  ok("11j. after a trial, no offer to try again", !main.querySelector("#help-try") && /part of the Plan/.test(txt(main)));
 }
 
 console.log("\nTEST 6 - reversal: a renamed label is red, and names the guide");
