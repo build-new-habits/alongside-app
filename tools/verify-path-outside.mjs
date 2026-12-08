@@ -1,6 +1,17 @@
 import { createRequire as __cr } from "node:module";
 /**
  * tools/verify-path-outside.mjs
+ * 08 Dec 2026 v7
+ *
+ * v7 - N4c HOW-TO GUIDES (re-pointed, nothing loosened). Free's Log what I
+ *   did now carries two guide markers (data-guide-target="log-pick" and
+ *   "log-save", an attribute nothing reads but Guide me through it, for
+ *   guide B7 on both tiers; Help on both tiers is Graeme's decision, 11 Nov,
+ *   an exception to leaving Free alone). As verify-one-look v12 and
+ *   verify-path-free-unchanged v2 do, the markers are taken out of today's
+ *   drawing before the byte comparison, and nothing else is: any other
+ *   change to Free's Log what I did is still red.
+ *
  * 24 Nov 2026 v6
  *
  * v6 - P-46 S6 WORDS. TEST 4 makes the approved word changes
@@ -181,7 +192,7 @@ for (const [file, draw] of Object.entries(rooms)) {
   if (renames) a = a.replace(/Body Balance/g, "Yoga or Pilates class");
   a = withP46Words(a);   // P-46 S6's approved words (tools/p46-words.mjs), to the old drawing only
   if (file.endsWith("activity-log.js")) ok("4r. v687's Free Log what I did named Body Balance exactly twice (label and words): the rename is that and no more", renames === 2, String(renames));
-  store.data = JSON.parse(snap); store.save(); await draw(NOW); const b = main.innerHTML;
+  store.data = JSON.parse(snap); store.save(); await draw(NOW); const b = main.innerHTML.replace(/ data-guide-target="[a-z:-]+"/g, "");   // v7: guide markers only
   if (file.endsWith("activity-log.js")) {
     const g = onlyMindfulAdded(a, b);
     ok("4g. P-27: the only change to Free's Log what I did is the Mindful and gentle group", g);
