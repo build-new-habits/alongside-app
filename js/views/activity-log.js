@@ -1,5 +1,11 @@
 /**
  * activity-log.js - Universal Activity Logging View
+ * 08 Dec 2026 v10
+ *
+ * v10 - N4c HOW-TO GUIDES. Guide markers only: what you did (log-pick)
+ *   and Save activity (log-save), for B7 on both tiers. Nothing on screen
+ *   changes.
+ *
  * 24 Nov 2026 v9
  *
  * v9 - P-46 S6 WORDS. Fewer words before the first button (spec §7: about
@@ -167,7 +173,7 @@ export function render() {
 
 function renderTypePicker() {
   return `
-    <div class="activity-log-picker">
+    <div class="activity-log-picker" data-guide-target="log-pick">
       ${_groups().map(group => `
         <h3 class="activity-group-heading">${group.group}</h3>
         <div class="activity-type-grid">
@@ -225,7 +231,7 @@ function renderLogForm() {
         </div>
       </div>
 
-      <button class="btn btn-primary btn-large btn-full" id="activity-save-btn"
+      <button class="btn btn-primary btn-large btn-full" id="activity-save-btn" data-guide-target="log-save"
               style="margin-top:var(--space-5);">
         Save activity
       </button>

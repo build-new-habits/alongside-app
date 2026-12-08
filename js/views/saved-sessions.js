@@ -1,5 +1,11 @@
 /**
  * js/views/saved-sessions.js
+ * 08 Dec 2026 v14
+ *
+ * v14 - N4c HOW-TO GUIDES. Guide marker only: Build a session
+ *   (saved-build, for B6), in both of the Plan's states. Nothing on screen
+ *   changes.
+ *
  * 05 Nov 2026 v13
  *
  * v13 - P-27 TIDY (Graeme, 05 Nov). The empty list's Start today's session
@@ -385,7 +391,7 @@ export function render() {
              is focusable on one screen and not another is a difference with
              no reason behind it. -->
         <h1 tabindex="-1">Saved sessions</h1>
-            <button type="button" class="btn btn-secondary saved-build" id="saved-build">Build a session</button>
+            <button type="button" class="btn btn-secondary saved-build" id="saved-build" data-guide-target="saved-build">Build a session</button>
           </div>
           <!-- A-7 (v7). Heading, one line, one action. It pointed to "a save
                on the preview screen"; since A-5 the save is the finish's
@@ -425,7 +431,7 @@ export function render() {
           ${hidden ? `${list.length} kept for this, newest first.` : `${list.length} saved, newest first.`}
         </p>
         ${hidden ? `<button type="button" class="btn btn-secondary" data-own-all>Show all ${all.length}</button>` : ''}
-        ${isPremium() ? '<button type="button" class="btn btn-secondary saved-build" id="saved-build">Build a session</button>' : ''}
+        ${isPremium() ? '<button type="button" class="btn btn-secondary saved-build" id="saved-build" data-guide-target="saved-build">Build a session</button>' : ''}
       </div>
 
       ${searchable ? `

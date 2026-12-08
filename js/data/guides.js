@@ -1,6 +1,16 @@
 /**
  * js/data/guides.js
- * 08 Dec 2026 v9
+ * 08 Dec 2026 v10
+ *
+ * v10 - N4c HOW-TO GUIDES, Your own exercises (goals B6 and B7, approved
+ *   19 Nov; ids B6 and B7 are the next free B). B6 I want to save a session
+ *   I liked (the Plan): Keep to repeat on the finish said in the overview
+ *   (a finish can't be walked to from Home), walked to Library › Saved
+ *   sessions, where kept sessions start again and Build a session is.
+ *   B7 I just want to log what I did (both tiers): Log what I did, from
+ *   the Library on the Plan and from Home's Or something else on Free, to
+ *   Save activity, which the person taps (the guide saves nothing). Make it
+ *   up as I go is the Plan's, said in Not quite.
  *
  * v9 - PHYSIO-JOURNEY (Graeme, 8 Dec: his wife adds her physio plan and
  *   should find her own way; "I want it to be perfect"; ahead of the queue,
@@ -135,6 +145,13 @@ const A3_STEPS = [
   { screen: "my-move", target: "mm-next", label: "Next", say: "Tick what you want Alongside for. Then tap **Next**." },
   { screen: "my-move", target: "mm-next", label: "Next", say: "Choose how much choice you want on a good day. Then tap **Next**." },
   { screen: "my-move", target: "mm-done", label: "That's mine", say: "Choose up to two things for a hard day. Then tap **That's mine**." },
+];
+
+// v10. Log what I did's own screen, for B7 on both tiers. What you did is
+// asked only while nothing is chosen (Change brings the list back).
+const LOG_STEPS = [
+  { screen: "activity-log", target: "log-pick", label: "*", optional: true, say: "Tap what you did." },
+  { screen: "activity-log", target: "log-save", label: "Save activity", tap: false, say: "Set **How long?** and **How did it feel?** Then tap **Save activity**." },
 ];
 
 // Asked once a day: already answered today, they are skipped (the guide moves
@@ -732,6 +749,51 @@ export const GUIDES = Object.freeze([
     notQuite: [
       { q: "I want them to change my exercises", guide: "B2" },
       { q: "It says there’s nothing to share", answer: "Add your exercises or set up your week first. Share your plan offers both." },
+    ],
+  },
+  // v10. N4c, your own exercises.
+  {
+    id: "B6", cat: "plans", tiers: ["plan"],
+    title: "I want to save a session I liked",
+    outcome: "When a session goes well, open Keep to repeat as you finish and tap Save this session. It waits in the Library, under Saved sessions, to start again any day.",
+    on: ["saved-sessions", "library"],
+    keywords: ["save", "keep", "liked", "again", "repeat", "favourite", "favorite", "saved", "same session", "do it again", "enjoyed"],
+    ways: [
+      { when: "plan", parts: [{ steps: [
+        { screen: "today", target: "library", label: "Library", say: "Tap **Library**." },
+        { screen: "library", target: "saved-sessions", label: "Saved sessions", say: "Tap **Saved sessions**." },
+        { screen: "saved-sessions", target: "saved-build", label: "Build a session", tap: false, say: "Sessions you keep are here, each with **Start**. **Build a session** puts one together for you to keep." },
+      ] }] },
+    ],
+    end: "To keep one you’ve just done: as you finish, open **Keep to repeat**, then tap **Save this session**.",
+    notQuite: [
+      { q: "There’s no Keep to repeat", answer: "It shows after a session of exercises that isn’t kept already. Not after a walk, and not after your own list from My exercises: that list is kept there." },
+      { q: "I want to change one I kept", answer: "In **Saved sessions**, tap **Edit** under it." },
+      { q: "I want it on a set day", guide: "C1" },
+    ],
+  },
+  {
+    id: "B7", cat: "plans", tiers: ["free", "plan"],
+    title: "I just want to log what I did",
+    outcome: "Log what I did adds something you’ve already done, like a walk, a swim or a class, with how long and how it felt. It counts in Progress, and the coach uses it in what it suggests next.",
+    on: ["activity-log", "library"],
+    keywords: ["log", "logged", "record", "already", "did", "done", "walk", "swim", "class", "football", "sport", "add an activity", "track"],
+    ways: [
+      { when: "plan", parts: [{ steps: [
+        { screen: "today", target: "library", label: "Library", say: "Tap **Library**." },
+        { screen: "library", target: "log-what", label: "Log what I did", say: "Under **Already done something?**, tap **Log what I did**." },
+        ...LOG_STEPS,
+      ] }] },
+      { when: "free", parts: [{ steps: [
+        { screen: "today", target: "log-what", label: "Log what I did", say: "Under **Or something else**, tap **Log what I did**." },
+        ...LOG_STEPS,
+      ] }] },
+    ],
+    end: "",
+    notQuite: [
+      { q: "I chose the wrong one", answer: "Before you save, tap **Change** beside it." },
+      { q: "What I did isn’t there", answer: "Tap **Something else**, at the end of the list. **Other class**, **Other sport** and **Other outdoor** are there too." },
+      { q: "I want to log my sets as I go", tiers: ["plan"], answer: "On Home, tap **Get stronger** or **Keep moving**. Under **How would you like it?**, choose **Make it up as I go**." },
     ],
   },
 

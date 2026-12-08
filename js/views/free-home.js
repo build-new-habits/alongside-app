@@ -1,5 +1,10 @@
 /**
  * views/free-home.js
+ * 08 Dec 2026 v4
+ *
+ * v4 - N4c HOW-TO GUIDES. Guide marker only: Log what I did (log-what, for
+ *   B7 on Free). Nothing on screen changes.
+ *
  * 27 Nov 2026 v3
  *
  * v3 - Row 17 Try the Plan, S2. After a trial, the Plan link says Your own
@@ -106,7 +111,7 @@ export function renderFreeHome(ctx = {}) {
       <ul class="path-doors" aria-labelledby="free-more-h">
         ${door('data-action="free-gentler"', "violet", "mobility", "Something gentler", "A short, easy session")}
         ${door('data-action="free-ready"', "amber", "strength", "Ready-made sessions", "Six sessions, or a run")}
-        ${door('data-route="activity-log" data-requires-checkin="false"', "slate", "pencil", "Log what I did", "A walk, a swim, a class")}
+        ${door('data-route="activity-log" data-requires-checkin="false" data-guide-target="log-what"', "slate", "pencil", "Log what I did", "A walk, a swim, a class")}
         ${hasList() ? door('data-route="prescribed" data-requires-checkin="false"', "teal", "list", "Your exercises", "Your own list") : ""}
       </ul>
       ${trialEnded() ? `<p class="path-note free-home__saved">Your own Home is saved. <button type="button" class="path-link free-home__plan" data-route="upgrade" data-requires-checkin="false">Pick up the Plan any time.</button></p>` : `<button type="button" class="path-link free-home__plan" data-route="upgrade" data-requires-checkin="false">Want more choice? See what the Plan adds</button>`}
