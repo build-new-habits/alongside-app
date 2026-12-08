@@ -1,6 +1,12 @@
 /**
  * library.js - Library Page
  *
+ * 08 Dec 2026 v27
+ *
+ * v27 - N4c HOW-TO GUIDES. Guide markers only: Saved sessions
+ *   (saved-sessions, for B6) and Log what I did (log-what, for B7).
+ *   Nothing on screen changes.
+ *
  * 24 Nov 2026 v26
  *
  * v26 - S4b TIDY. P-46 S4b TIDY. Free never reaches this page (router.js
@@ -373,7 +379,7 @@ function renderLanding() {
       ${categoryGrid("lib-start-h")}
 
       <h2 class="look-label" id="lib-log-h">Already done something?</h2>
-      <button class="library-landing-card library-landing-card--row k-teal" id="lib-log-activity-btn"
+      <button class="library-landing-card library-landing-card--row k-teal" id="lib-log-activity-btn" data-guide-target="log-what"
               aria-label="Log what I did: capture something you have already done">
         <span class="kind-tile">${lineIcon("plus")}</span>
         <span class="library-landing-text">
@@ -406,7 +412,7 @@ function categoryGrid(labelledBy) {
 
           return `
           <button class="library-category-card"
-                  data-guided="${cat.id}"${cat.id === "prescribed" ? ' data-guide-target="my-exercises"' : cat.id === "week" ? ' data-guide-target="your-week"' : ""}
+                  data-guided="${cat.id}"${cat.id === "prescribed" ? ' data-guide-target="my-exercises"' : cat.id === "week" ? ' data-guide-target="your-week"' : cat.id === "saved" ? ' data-guide-target="saved-sessions"' : ""}
                   aria-label="${cat.label}: ${cat.description}">
             ${inner}
           </button>

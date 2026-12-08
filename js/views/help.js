@@ -1,6 +1,10 @@
 /**
  * js/views/help.js
- * 08 Dec 2026 v2
+ * 08 Dec 2026 v3
+ *
+ * v3 - N4c HOW-TO GUIDES. Log what I did's screen has a guide now (B7), so
+ *   On this screen names it by its heading, Log an Activity (it would have
+ *   read "where you were"). Nothing else changes.
  *
  * v2 - PHYSIO-JOURNEY (Graeme, 8 Dec: his wife adds her physio plan, from
  *   Free, without being told how). A Plan guide opened on Free ended on
@@ -43,7 +47,7 @@ const SCREEN_NAMES = {
   settings: "Settings", library: "Library", prescribed: "My exercises", "plan-import": "Add a plan", "your-week": "Your week",
   "arc-setup": "Your arc", "stretch-arc": "Your arc", path: "Choosing a session", "change-today": "Change today",
   "plan-share": "Share your plan", "progress-share": "Share your progress", privacy: "Privacy", upgrade: "The Plan",
-  "saved-sessions": "Saved sessions", "know-what": "I know what I want", "build-session": "Build a session",
+  "saved-sessions": "Saved sessions", "activity-log": "Log an Activity", "know-what": "I know what I want", "build-session": "Build a session",
   "class-list": "Classes", classes: "Classes", "my-programme": "My programme", "weekly-plan": "Your week",
 };
 export const screenName = v => SCREEN_NAMES[v] || "where you were";

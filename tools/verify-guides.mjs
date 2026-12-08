@@ -1,6 +1,19 @@
 /**
  * tools/verify-guides.mjs
- * 08 Dec 2026 v9
+ * 08 Dec 2026 v10
+ *
+ * v10 - N4c HOW-TO GUIDES, Your own exercises: B6 I want to save a session
+ *   I liked (the Plan), B7 I just want to log what I did (both tiers).
+ *   Added, nothing loosened: B6 walked on the Plan and B7 on both tiers in
+ *   TEST 4 (fixtures below); TEST 12 proves what they say from the real
+ *   screens: the Plan's finish has Keep to repeat and Save this session, as
+ *   B6 says, and what is saved there is listed in Saved sessions, where B6
+ *   ends; a walk gets no Keep to repeat, as B6's Not quite says; walking
+ *   B7 saves nothing (the person taps Save activity), and doing what it
+ *   says adds one entry that Progress counts; every label B7 names is on
+ *   Log what I did; Make it up as I go is under How would you like it?
+ *   after Get stronger, on the Plan; On this screen offers B6 on Saved
+ *   sessions and B7 on Log an Activity, named. Red on alongside-v776.
  *
  * v9 - PHYSIO-JOURNEY (Graeme, 8 Dec: his wife adds her physio plan and
  *   finds her own way). Added, nothing loosened: B3, B4, C3, C4 and G1
@@ -328,6 +341,10 @@ const FIX = {
   "C3:planWeek": { tier: "personal", week: "session" },
   "C4:planWeek": { tier: "personal", week: "session" },
   "G1:plan": { tier: "personal", own: true },
+  // v10. N4c, your own exercises.
+  "B6:plan": { tier: "personal" },
+  "B7:plan": { tier: "personal" },
+  "B7:free": { tier: "free" },
 };
 const PLAN = "Morning routine\nCat-cow | 2 x 10\nGlute bridge | 3 x 12\n\nGym A\nGoblet squat | 3 x 10\nLat pulldown | 3 x 10";
 const pick = (el, label) => {
@@ -673,6 +690,82 @@ console.log("\nTEST 11 - PHYSIO-JOURNEY: a physio's plan, as she would add it");
   T.startTrial(); T.endTrial();
   router.helpOpen = { screen: "guide", id: "B1" }; await go("today"); await go("help");
   ok("11j. after a trial, no offer to try again", !main.querySelector("#help-try") && /part of the Plan/.test(txt(main)));
+}
+
+console.log("\nTEST 12 - N4c: your own exercises, what B6 and B7 say, from the screens");
+{
+  const b6 = GD.guideById("B6"), b7 = GD.guideById("B7");
+  ok("12a. B6 is the Plan's and B7 is on both tiers, each walked (not read only), under Your exercises and plans", b6?.tiers.join() === "plan" && b7?.tiers.join() === "free,plan" && !b6?.readOnly && !b7?.readOnly && b6?.cat === "plans" && b7?.cat === "plans", [b6?.tiers, b7?.tiers].join(" | "));
+  ok("12b. search: “save” finds B6, “log” finds B7", GD.searchGuides("save session").some(g => g.id === "B6") && GD.searchGuides("log").some(g => g.id === "B7"), GD.searchGuides("log").map(g => g.id).join(","));
+  // The Plan's finish, after a session of exercises: Keep to repeat, then Save this session, as B6 says.
+  const SB = await import(B + "session-builder.js");
+  const { PlanFinishView } = await import(B + "views/plan-finish.js");
+  const kit = ["dumbbells-light", "yoga-mat", "bands"];
+  person({ tier: "personal", ackDone: true }); store.set("equipment", kit); store.set("conditions", []);
+  const list = SB.buildSession({ sessionType: "full", durationMins: 30, equipmentOverride: kit }).exercises.slice(0, 3);
+  const now = new Date().toISOString();
+  store.set("generatedSession", { session: { id: "s", name: "Full Body", title: "Full Body", sessionType: "full", exercises: list }, builtAt: now, inputs: {} });
+  store.set("currentActivityEntry", { id: "act-b6", type: "workout", name: "Full Body", status: "completed", durationMins: 30, exerciseIds: list.map(e => e.id), completedAt: now });
+  const finishRouter = { navigate() {}, back() {} };
+  main.innerHTML = ""; PlanFinishView(finishRouter).mount(main); await sleep(40);
+  const summary = [...main.querySelectorAll("summary")].find(s => txt(s) === "Keep to repeat");
+  const saveBtn = main.querySelector("#save-block-btn");
+  const b6words = (b6?.end || "").match(/\*\*(.+?)\*\*/g)?.map(s => s.slice(2, -2)) || [];
+  ok("12c. the Plan's finish has the two labels B6 names: Keep to repeat, then Save this session inside it", b6words.join() === "Keep to repeat,Save this session" && !!summary && !!saveBtn && txt(saveBtn) === "Save this session" && summary.closest("details")?.contains(saveBtn), `${b6words.join()} | ${!!summary} ${txt(saveBtn)}`);
+  click(saveBtn); await sleep(40);
+  const kept = (store.get("savedSessions") || []).at(-1);
+  await go("saved-sessions"); await sleep(40);
+  ok("12d. saved there, it is listed in Saved sessions, with Start, where B6 ends", !!kept && txt(main).includes(kept.name) && [...main.querySelectorAll("button")].some(b => txt(b) === "Start") && !!GE.findTarget("saved-build"), kept ? kept.name : "nothing saved");
+  // B6's Not quite: not after a walk.
+  person({ tier: "personal" });
+  store.set("currentActivityEntry", { id: "act-walk", type: "walk", name: "Walk", status: "completed", durationMins: 20, completedAt: new Date().toISOString() });
+  main.innerHTML = ""; PlanFinishView(finishRouter).mount(main); await sleep(40);
+  ok("12e. after a walk there is no Keep to repeat, as B6's Not quite says", /That’s today done\./.test(txt(main)) && ![...main.querySelectorAll("summary")].some(s => txt(s) === "Keep to repeat") && /Not after a walk/.test((b6?.notQuite || [])[0]?.answer || ""), txt(main).slice(0, 120));
+  // B7: walking it saves nothing; doing what it says saves one entry that Progress counts. Both tiers.
+  for (const tier of ["personal", "free"]) {
+    const T = tier === "free" ? "Free" : "the Plan";
+    person({ tier }); await go("today");
+    const before = (store.get("activityLog") || []).length;
+    if (b7) await walk(b7, GD.wayFor(b7), `${T}, nothing saved by the guide`);
+    ok(`12f. ${T}: walking B7 saves nothing (the person taps Save activity)`, (store.get("activityLog") || []).length === before);
+    await go("activity-log"); await sleep(40);
+    if (main.querySelector("#activity-change-btn")) { click(main.querySelector("#activity-change-btn")); await sleep(20); }
+    const pickNames = [...main.querySelectorAll('[data-guide-target="log-pick"] button')].map(nameOf);   // the name (Free's cards carry an emoji)
+    const named = [...(b7?.notQuite || []).map(n => n.answer).join(" ").matchAll(/\*\*(.+?)\*\*/g)].map(m => m[1]).filter(w => !["Change", "Get stronger", "Keep moving", "How would you like it?", "Make it up as I go"].includes(w));
+    ok(`12g. ${T}: every choice B7 names is on Log what I did (${named.join(", ")}), Something else last`, named.length === 4 && named.every(w => pickNames.includes(w)) && pickNames.at(-1) === "Something else", pickNames.join(" / "));
+    click([...main.querySelectorAll('[data-guide-target="log-pick"] button')].find(b => nameOf(b) === "Walk")); await sleep(20);
+    const formWords = txt(main);
+    ok(`12h. ${T}: with one chosen, Change, How long?, How did it feel? and Save activity are there, as B7 says`, !!main.querySelector("#activity-change-btn") && txt(main.querySelector("#activity-change-btn")) === "Change" && /How long\?/.test(formWords) && /How did it feel\?/.test(formWords) && GE.findTarget("log-save") && labelOK(GE.findTarget("log-save"), "Save activity"));
+    click(GE.findTarget("log-save")); await sleep(20);
+    const log = store.get("activityLog") || [];
+    ok(`12i. ${T}: Save activity adds one entry, and it counts as done (as Progress counts)`, log.length === before + 1 && store.completedSessions(log).some(e => e.type === "walk" && e.source === "self-logged"), String(JSON.stringify(log.at(-1))).slice(0, 200));
+    click(main.querySelector("#activity-done-btn")); await sleep(20);
+  }
+  // Make it up as I go: the Plan's, under How would you like it?, after Get stronger.
+  person({ tier: "personal", checkedIn: true }); await go("today");
+  const door = [...main.querySelectorAll("button")].find(b => /^Get stronger/.test(txt(b)));
+  if (door) click(door);
+  let how = false;
+  for (let k = 0; k < 6 && !how; k++) {
+    await sleep(80);
+    how = txt(main.querySelector("h1, h2")) === "How would you like it?" || [...main.querySelectorAll("h1, h2")].some(h => txt(h) === "How would you like it?");
+    if (!how) { const b = main.querySelector(".path-list button"); if (b) click(b); else break; }
+  }
+  ok("12j. the Plan: Get stronger, then How would you like it? offers Make it up as I go, as B7's Not quite says", how && [...main.querySelectorAll(".path-list button")].some(b => /^Make it up as I go/.test(txt(b))) && (b7?.notQuite || []).find(n => /sets as I go/.test(n.q))?.tiers?.join() === "plan", `${router.currentView}: ${txt(main).slice(0, 160)}`);
+  // On this screen: B6 on Saved sessions, B7 on Log an Activity (named), both on the Library.
+  person({ tier: "personal" });
+  const here = [];
+  for (const [view, id, name] of [["saved-sessions", "B6", "Saved sessions"], ["activity-log", "B7", "Log an Activity"], ["library", "B6", "Library"], ["library", "B7", "Library"]]) {
+    await go(view); router.helpFrom = view; router.helpOpen = { screen: "home" }; await go("help"); await sleep(30);
+    const h = txt(main.querySelector("#help-here-h"));
+    const listHere = txt(main.querySelector("#help-here-h")?.parentElement);
+    if (h !== `On this screen: ${name}` || !listHere.includes(GD.guideById(id)?.title.replace(/’/g, "’") || "§")) here.push(`${view}/${id}: ${h}`);
+  }
+  ok("12k. On this screen: B6 on Saved sessions, B7 on Log an Activity, both on the Library, each screen named", !here.length, here.join(" | "));
+  person({ tier: "free" });
+  await go("activity-log"); router.helpFrom = "activity-log"; router.helpOpen = { screen: "home" }; await go("help"); await sleep(30);
+  ok("12l. Free: On this screen on Log an Activity offers B7", txt(main.querySelector("#help-here-h")) === "On this screen: Log an Activity" && txt(main.querySelector("#help-here-h")?.parentElement).includes(b7?.title || "§"));
+  await go("today");
 }
 
 console.log("\nTEST 6 - reversal: a renamed label is red, and names the guide");
