@@ -1,6 +1,23 @@
 /**
  * tools/verify-guides.mjs
- * 08 Dec 2026 v10
+ * 09 Dec 2026 v11
+ *
+ * v11 - N4d HOW-TO GUIDES, Your week: C5 I want to follow a fitness trend,
+ *   C6 I want to join a class (both the Plan's; goals C4 and C5, approved
+ *   19 Nov). Added, nothing loosened: each walked on the Plan in TEST 4
+ *   (C5 by Get stronger and again by Keep moving); TEST 13 proves what they
+ *   say from the real screens: C5's walk starts nothing and stores nothing;
+ *   every trend Get stronger and Keep moving offer is named in C5's words
+ *   where it says where to find it; its talk test lines are the sessions'
+ *   own (EFFORT), word for word; Your week's start has Follow a fitness
+ *   trend and says choosing replaces the week, and a set week has Change
+ *   the week, as its Not quite says; C5 is not offered when Home shows
+ *   neither door (a hard day), and says where to go instead; C6's walk
+ *   opens a class's page with How long? (Full, Shorter) and Start, and
+ *   starts nothing; a held class is under Not today, and a bad day asks
+ *   Rest today or Something gentler first, as C6's Not quite says; On this
+ *   screen offers C5 on Choosing a session and C6 on Classes and the
+ *   Library (with B6 and B7). Red on alongside-v777.
  *
  * v10 - N4c HOW-TO GUIDES, Your own exercises: B6 I want to save a session
  *   I liked (the Plan), B7 I just want to log what I did (both tiers).
@@ -345,6 +362,9 @@ const FIX = {
   "B6:plan": { tier: "personal" },
   "B7:plan": { tier: "personal" },
   "B7:free": { tier: "free" },
+  // v11. N4d, your week: C5 by Get stronger (a door Home shows); Keep moving walked in TEST 13.
+  "C5:trendDoor": { tier: "personal" },
+  "C6:plan": { tier: "personal" },
 };
 const PLAN = "Morning routine\nCat-cow | 2 x 10\nGlute bridge | 3 x 12\n\nGym A\nGoblet squat | 3 x 10\nLat pulldown | 3 x 10";
 const pick = (el, label) => {
@@ -765,6 +785,84 @@ console.log("\nTEST 12 - N4c: your own exercises, what B6 and B7 say, from the s
   person({ tier: "free" });
   await go("activity-log"); router.helpFrom = "activity-log"; router.helpOpen = { screen: "home" }; await go("help"); await sleep(30);
   ok("12l. Free: On this screen on Log an Activity offers B7", txt(main.querySelector("#help-here-h")) === "On this screen: Log an Activity" && txt(main.querySelector("#help-here-h")?.parentElement).includes(b7?.title || "§"));
+  await go("today");
+}
+
+console.log("\nTEST 13 - N4d: your week, what C5 and C6 say, from the screens");
+{
+  const c5 = GD.guideById("C5"), c6 = GD.guideById("C6");
+  ok("13a. C5 and C6 are the Plan's, walked (not read only), under Your week", c5?.tiers.join() === "plan" && c6?.tiers.join() === "plan" && !c5?.readOnly && !c6?.readOnly && c5?.cat === "week" && c6?.cat === "week", [c5?.tiers, c6?.tiers].join(" | "));
+  ok("13b. search: “zone 2”, “hybrid” and “trend” find C5; “class” finds C6", ["zone 2", "hybrid", "trend"].every(q => GD.searchGuides(q).some(g => g.id === "C5")) && GD.searchGuides("class").some(g => g.id === "C6"), GD.searchGuides("trend").map(g => g.id).join(","));
+  // C5 walked again by Keep moving (Get stronger hidden by Making my Move), and neither walk starts or stores anything.
+  const { TRENDS, EFFORT } = await import(B + "data/trend-recipes.js");
+  for (const [label, door] of [["Get stronger", "stronger"], ["Keep moving", "moving"]]) {
+    person({ tier: "personal", checkedIn: true });
+    if (door === "moving") store.setMyMove({ made: new Date().toISOString(), purposes: ["moving"], goodDay: "few", day: { date: store._localDay(), mode: "usual" } });   // the fixture's check-in reads as a hard day; the person said usual
+    await go("today");
+    const shownDoors = [...main.querySelectorAll(".path-door[data-door]")].map(b => b.dataset.door);
+    const before = JSON.stringify([store.get("trends") || [], store.get("activityLog") || [], store.get("weekShape") || null]);
+    ok(`13c. ${label}: the fixture's Home shows ${door === "moving" ? "Keep moving and not Get stronger" : "Get stronger"}`, door === "moving" ? shownDoors.includes("moving") && !shownDoors.includes("stronger") : shownDoors.includes("stronger"), shownDoors.join(","));
+    if (c5) await walk(c5, GD.wayFor(c5), `by ${label}`);
+    ok(`13c. ${label}: C5 walked to the trends, and nothing is followed, logged or set by the guide`, JSON.stringify([store.get("trends") || [], store.get("activityLog") || [], store.get("weekShape") || null]) === before, before);
+    // The trends this door lists are the ones the guide's words say are there.
+    await go("today"); click(main.querySelector(`.path-door[data-door="${door}"]`)); await sleep(80);
+    for (const v of ["home", "whole", "trend"]) { click(main.querySelector(`.path-row[data-v="${v}"]`)); await sleep(40); }
+    const listed = [...main.querySelectorAll('[data-guide-target="path-trends"] .path-door__t')].map(txt);
+    const want = Object.values(TRENDS).filter(x => x.doors.includes(door)).map(x => x.name);
+    ok(`13d. ${label}: Follow a fitness trend lists its trends, each saying what it is`, listed.length === want.length && want.every(n => listed.includes(n)) && main.querySelectorAll('[data-guide-target="path-trends"] .path-door__d').length === want.length, listed.join(" / "));
+  }
+  const where = (c5?.notQuite || []).find(n => /can’t see/.test(n.q))?.answer || "";
+  ok("13e. C5's “I can’t see” answer puts each trend under the door that lists it", /Zone 2 is under \*\*Keep moving\*\*/.test(where) && TRENDS.zone2.doors.join() === "moving" && /Hybrid training and reformer-style Pilates are under \*\*Get stronger\*\*/.test(where) && TRENDS.hybrid.doors.join() === "stronger" && TRENDS.reformer.doors.join() === "stronger" && /The others are under both\./.test(where) && Object.entries(TRENDS).filter(([id]) => !["zone2", "hybrid", "reformer"].includes(id)).every(([, x]) => x.doors.includes("stronger") && x.doors.includes("moving")), where);
+  const talk = (c5?.notQuite || []).find(n => /How hard/.test(n.q))?.answer || "";
+  ok("13f. C5's talk test is the sessions' own words (EFFORT), word for word, and the outcome names it", [EFFORT.easy, EFFORT.steady, EFFORT.hard].every(l => talk.includes(l)) && /talk test/.test(c5?.outcome || ""), talk);
+  // Set days: Your week's start offers it and says it replaces the week; a set week has Change the week.
+  const days = (c5?.notQuite || []).find(n => /set days/.test(n.q))?.answer || "";
+  person({ tier: "personal" }); await go("your-week"); await sleep(40);
+  const ywNames = [...main.querySelectorAll("button")].map(b => txt(b));
+  const noWeekOK = ywNames.some(n => n.startsWith("Follow a fitness trend"));
+  person({ tier: "personal", week: "session" }); await go("your-week"); await sleep(40);
+  const change = [...main.querySelectorAll("button")].find(b => txt(b) === "Change the week");
+  if (change) click(change); await sleep(40);
+  const replaces = /Choosing one of these replaces your week as it is now\./.test(txt(main)) && [...main.querySelectorAll("button")].some(b => txt(b).startsWith("Follow a fitness trend"));
+  ok("13g. C5's set days: Your week has Follow a fitness trend; with a week, Change the week first, and the screen says it replaces it", /\*\*Library › Your week\*\*/.test(days) && /\*\*Follow a fitness trend\*\*/.test(days) && /\*\*Change the week\*\*/.test(days) && /replaces/.test(days) && noWeekOK && !!change && replaces, `${noWeekOK} ${!!change} ${replaces}`);
+  // A hard day: Home shows no doors, so C5 is not offered to walk, and says where instead.
+  person({ tier: "personal", checkedIn: true }); store.setMyMove({ made: new Date().toISOString(), purposes: ["stronger", "moving"], goodDay: "few", hardDay: ["rest"], day: { date: store._localDay(), mode: "hard" } });
+  await go("today"); await sleep(40);
+  const noDoors = !main.querySelector('.path-door[data-door="stronger"], .path-door[data-door="moving"]');
+  ok("13h. no Get stronger or Keep moving on Home (a hard day): C5 has no way to walk, and its words say where to go", noDoors && !GD.wayFor(c5) && /Your week/.test(c5?.noWay || ""), `${noDoors} ${!!GD.wayFor(c5)}`);
+  // C6: the walk opens a class's page and starts nothing.
+  person({ tier: "personal" }); await go("today");
+  const logBefore = (store.get("activityLog") || []).length;
+  if (c6) await walk(c6, GD.wayFor(c6), "the class page, nothing started");
+  await go("classes"); await sleep(40);
+  const rowsC = main.querySelectorAll('[data-guide-target="class-pick"] [data-class]');
+  click(rowsC[0]); await sleep(40);
+  const len = GE.findTarget("cl-len"), startB = GE.findTarget("cl-start");
+  ok("13i. a class's page: How long? with Full and Shorter, and Start with its name, as C6 says; the walk started nothing", rowsC.length > 0 && !!len && /How long\?/.test(txt(len)) && /Full ·/.test(txt(len)) && /Shorter ·/.test(txt(len)) && !!startB && /^Start \S/.test(txt(startB)) && (store.get("activityLog") || []).length === logBefore && router.currentView === "classes", `${rowsC.length} ${txt(len)} | ${txt(startB)}`);
+  ok("13j. the length is one choice: Shorter, then Start says it is the shorter one", (() => { const s = len?.querySelector('input[value="short"]'); if (!s) return false; s.checked = true; s.dispatchEvent(new dom.window.Event("change", { bubbles: true })); return GE.findTarget("cl-start")?.dataset.lighter === "1"; })());
+  // Not today: a held class says why, as C6's Not quite says.
+  const held = (c6?.notQuite || []).find(n => /isn’t there/.test(n.q))?.answer || "";
+  person({ tier: "personal" }); store.set("capability", { ...(store.get("capability") || {}), askedAt: new Date().toISOString(), floorAccess: "no" });   // can't get down to the floor: floor classes are held
+  await go("classes"); await sleep(40);
+  const heldSec = main.querySelector(".class-list__held");
+  ok("13k. a held class is under Not today, saying what is left out, as C6 says", /\*\*Not today\*\*/.test(held) && !!heldSec && /Not today/.test(txt(heldSec)) && /leaving out for you at the moment/.test(txt(heldSec)) && /left out for you at the moment/.test(held), heldSec ? txt(heldSec).slice(0, 120) : "nothing held: the fixture does not reach Not today: " + router.currentView + " " + txt(main).slice(0, 200) + JSON.stringify([store.get("conditions"), store.get("conditionPainScores")]));
+  const rowWords = [...main.querySelectorAll('[data-guide-target="class-pick"] [data-class]')].map(txt);
+  const floorQ = (c6?.notQuite || []).find(n => /floor/.test(n.q))?.answer || "";
+  ok("13k2. can't reach the floor: the classes offered say where you'll be (seated, standing), and “can be done seated” where they can, as C6 says", rowWords.length > 0 && rowWords.some(w => / · (seated|standing)/.test(w)) && rowWords.some(w => /can be done seated/.test(w)) && /“can be done seated”/.test(floorQ), rowWords.join(" / ").slice(0, 300));
+  const bad = (c6?.notQuite || []).find(n => /Before a class/.test(n.q))?.answer || "";
+  const BD = await import(B + "views/bad-day-door.js");
+  const door = BD.renderBadDayDoor("Before a class");
+  ok("13l. a bad day: Before a class asks Rest today or Something gentler first, the words C6 names", /\*\*Rest today\*\*/.test(bad) && /\*\*Something gentler\*\*/.test(bad) && /Before a class/.test(door) && />Rest today</.test(door) && />Something gentler</.test(door));
+  // On this screen.
+  person({ tier: "personal" });
+  const here = [];
+  for (const [view, id, name] of [["path", "C5", "Choosing a session"], ["classes", "C6", "Classes"], ["library", "C6", "Library"], ["library", "B6", "Library"], ["library", "B7", "Library"]]) {
+    await go(view); router.helpFrom = view; router.helpOpen = { screen: "home" }; await go("help"); await sleep(30);
+    const h = txt(main.querySelector("#help-here-h"));
+    const listHere = txt(main.querySelector("#help-here-h")?.parentElement);
+    if (h !== `On this screen: ${name}` || !listHere.includes(GD.guideById(id)?.title || "§")) here.push(`${view}/${id}: ${h}`);
+  }
+  ok("13m. On this screen: C5 on Choosing a session, C6 on Classes and the Library (B6 and B7 still there)", !here.length, here.join(" | "));
   await go("today");
 }
 

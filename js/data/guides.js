@@ -1,6 +1,18 @@
 /**
  * js/data/guides.js
- * 08 Dec 2026 v10
+ * 09 Dec 2026 v11
+ *
+ * v11 - N4d HOW-TO GUIDES, Your week (goals C4 and C5, approved 19 Nov;
+ *   ids C5 and C6 are the next free C). Both the Plan's (Free reaches
+ *   neither: Follow a fitness trend and Classes moved to the Plan in P-46
+ *   S4, so goals C5's "both" is the Plan's only; Free sees it under Part of
+ *   the Plan). C5 I want to follow a fitness trend: walked from Home's Get
+ *   stronger or Keep moving to the trends that door lists (the guide starts
+ *   nothing); the talk test in the sessions' own words (EFFORT); set days
+ *   in Your week said in Not quite. Offered only while Home shows one of
+ *   those doors (WHEN.trendDoor). C6 I want to join a class: Library ›
+ *   Classes, a class's page, How long? (Full or Shorter) and Start, which
+ *   the person taps.
  *
  * v10 - N4c HOW-TO GUIDES, Your own exercises (goals B6 and B7, approved
  *   19 Nov; ids B6 and B7 are the next free B). B6 I want to save a session
@@ -102,7 +114,7 @@
  */
 import { store } from "../store.js";
 import { isPremium } from "../auth.js";
-import { todayState } from "../views/plan-home.js";
+import { todayState, myMoveHome } from "../views/plan-home.js";
 
 export const HELP_EMAIL = "hello@buildnewhabits.co.uk";
 
@@ -137,6 +149,8 @@ export const WHEN = Object.freeze({
   // P-39 S6. Start your Plan still on the Plan's Home, or closed.
   startOpen:   () => isPremium() && !(store.get("myMove") || {}).startClosed,
   startClosed: () => isPremium() && !!(store.get("myMove") || {}).startClosed,
+  // v11. The Plan's Home shows Get stronger or Keep moving today (not a hard day's Home).
+  trendDoor: () => isPremium() && (() => { try { return myMoveHome().doors.some(d => d === "stronger" || d === "moving"); } catch { return false; } })(),
 });
 
 // P-39. Making my Move's own screens, for A3 however it is reached.
@@ -794,6 +808,55 @@ export const GUIDES = Object.freeze([
       { q: "I chose the wrong one", answer: "Before you save, tap **Change** beside it." },
       { q: "What I did isn’t there", answer: "Tap **Something else**, at the end of the list. **Other class**, **Other sport** and **Other outdoor** are there too." },
       { q: "I want to log my sets as I go", tiers: ["plan"], answer: "On Home, tap **Get stronger** or **Keep moving**. Under **How would you like it?**, choose **Make it up as I go**." },
+    ],
+  },
+  // v11. N4d, your week.
+  {
+    id: "C5", cat: "week", tiers: ["plan"],
+    title: "I want to follow a fitness trend",
+    outcome: "Choose a trend, like Zone 2, Hybrid training or reformer-style Pilates, and today’s session follows its rules. Each session says how hard it should feel by the talk test: how much you could say as you go.",
+    on: ["path"],
+    keywords: ["trend", "fitness trend", "zone 2", "zone", "hilit", "hiit", "hybrid", "reformer", "pilates", "snack", "cross training", "mix it up", "talk test", "follow"],
+    ways: [
+      { when: "trendDoor", parts: [{ steps: [
+        { screen: "today", alts: [
+          { target: "door-stronger", label: "Get stronger", say: "Tap **Get stronger**." },
+          { target: "door-moving", label: "Keep moving", say: "Tap **Keep moving**." },
+        ] },
+        { screen: "path", target: "path-where", label: "Home", say: "Tap where you are, for example **Home**." },
+        { screen: "path", target: "path-part", label: "Whole body", say: "Tap a part of you, for example **Whole body**." },
+        { screen: "path", target: "path-trend", label: "Follow a fitness trend", say: "Under **How would you like it?**, tap **Follow a fitness trend**." },
+        { screen: "path", target: "path-trends", label: "*", tap: false, say: "Each trend says what it is. Tap one to see today’s session." },
+      ] }] },
+    ],
+    noWay: "Home doesn’t show **Get stronger** or **Keep moving** today. To give a trend days in your week: **Library › Your week**, then **Follow a fitness trend**.",
+    end: "",
+    notQuite: [
+      { q: "I want it on set days", answer: "**Library › Your week**, then **Follow a fitness trend**. It fills the days you pick by the trend’s rules. If you already have a week, tap **Change the week** first: choosing a trend replaces your week as it is now." },
+      { q: "I can’t see the one I want", answer: "Zone 2 is under **Keep moving**. Hybrid training and reformer-style Pilates are under **Get stronger**. The others are under both." },
+      { q: "How hard should it feel?", answer: "Each session says, by the talk test. Easy: you could talk in full sentences the whole time. Steady: you can talk in short sentences. Hard: you can only say a few words at a time." },
+    ],
+  },
+  {
+    id: "C6", cat: "week", tiers: ["plan"],
+    title: "I want to join a class",
+    outcome: "Classes are follow-along sessions, start to finish. Each one says how long it is, where you’ll be and what it’s for. Pick one to see what’s in it, choose Full or Shorter, then Start.",
+    on: ["classes", "library"],
+    keywords: ["class", "classes", "follow along", "timetable", "group", "join"],
+    ways: [
+      { when: "plan", parts: [{ steps: [
+        { screen: "today", target: "library", label: "Library", say: "Tap **Library**." },
+        { screen: "library", target: "classes", label: "Classes", say: "Tap **Classes**." },
+        { screen: "classes", target: "class-pick", label: "*", say: "Each class says how long it is and where you’ll be. Tap one to see what’s in it." },
+        { screen: "classes", target: "cl-len", label: "How long?", tap: false, optional: true, say: "Under **How long?**, choose **Full** or **Shorter**." },
+        { screen: "classes", target: "cl-start", label: "Start", tap: false, say: "**Before you start** says what it asks of you. When you’re ready, tap **Start** and the class’s name." },
+      ] }] },
+    ],
+    end: "",
+    notQuite: [
+      { q: "A class I want isn’t there", answer: "Look under **Not today**. Each one there says what’s in it that’s being left out for you at the moment. That isn’t for good." },
+      { q: "It says Before a class", answer: "When something is bad today, Classes asks first: **Rest today** or **Something gentler**." },
+      { q: "I can’t get down to the floor", answer: "Each class says where you’ll be, like seated or standing, and says “can be done seated” where it can." },
     ],
   },
 

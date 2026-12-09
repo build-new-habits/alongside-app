@@ -1,6 +1,12 @@
 /**
  * js/views/class-list.js
  *
+ * 09 Dec 2026 v9
+ *
+ * v9 - N4d HOW-TO GUIDES. Guide markers only, for How do I…? C6: the list
+ *   of classes (class-pick), How long? (cl-len) and Start (cl-start).
+ *   Nothing on screen changes.
+ *
  * 24 Nov 2026 v8
  *
  * v8 - S4b TIDY. P-46 S4b TIDY. Free never reaches this page (router.js
@@ -181,7 +187,7 @@ function _planList(rows, open, held) {
       <button class="btn btn-ghost plan-back" id="cl-back" aria-label="Back to Home">‹ Back</button>
       <h1 class="class-list__title" tabindex="-1">Classes</h1>
       <p class="class-list__intro">Follow along, start to finish. Pick one to see what\u2019s in it.</p>
-      ${open.length ? `<ul class="path-list">${open.map(r => `<li><button type="button" class="path-door path-row" data-class="${_esc(r.cls.id)}">
+      ${open.length ? `<ul class="path-list" data-guide-target="class-pick">${open.map(r => `<li><button type="button" class="path-door path-row" data-class="${_esc(r.cls.id)}">
           <span class="kind-tile k-rose">${lineIcon('classes')}</span>
           <span class="path-door__text"><span class="path-door__t">${_esc(r.cls.title)}${r.inArc ? ' <span class="path-badge">Your arc</span>' : ''}</span>
             <span class="path-door__d">${Math.round(r.cls.durationMins)} min \u00b7 ${_esc(WHERE[r.cls.position] || r.cls.position)}${r.seatable && r.cls.position !== 'seated' ? ' \u00b7 can be done seated' : ''}</span>
@@ -210,7 +216,7 @@ function _planClass(r) {
       <button class="btn btn-ghost plan-back" id="cl-list" aria-label="Back to Classes">‹ Back</button>
       <h1 class="class-list__title" tabindex="-1">${_esc(cls.title)}</h1>
       <p class="class-list__intro">For ${_esc(r.strandLabel.charAt(0).toLowerCase() + r.strandLabel.slice(1))}.${r.inArc ? ' Part of your arc.' : ''}</p>
-      ${shortOk ? `<fieldset class="path-seg"><legend>How long?</legend><div class="path-seg__opts">
+      ${shortOk ? `<fieldset class="path-seg" data-guide-target="cl-len"><legend>How long?</legend><div class="path-seg__opts">
         <label><input type="radio" name="cl-len" value="full"${short ? '' : ' checked'}><span>Full \u00b7 ${Math.round(cls.durationMins)} min</span></label>
         <label><input type="radio" name="cl-len" value="short"${short ? ' checked' : ''}><span>Shorter \u00b7 ${Math.round(lighterMinutes(cls))} min</span></label>
       </div></fieldset>` : ''}
@@ -219,7 +225,7 @@ function _planClass(r) {
       <ol class="class-parts" aria-labelledby="cl-parts-h">${secs.map(sec => { const fig = _figFor(sec); return `<li class="class-part">
           <span class="class-part__fig${fig ? '' : ' is-none'}" aria-hidden="true">${fig}</span>
           <span class="path-door__text"><span class="path-door__t">${_esc(sec.title)}</span><span class="path-door__d">${_mins(sec.durationSeconds || 0)} min</span></span></li>`; }).join('')}</ol>
-      <button class="btn btn-primary btn-large btn-full" data-start="${_esc(cls.id)}"${short ? ' data-lighter="1"' : ''}>Start ${_esc(cls.title)}</button>
+      <button class="btn btn-primary btn-large btn-full" data-guide-target="cl-start" data-start="${_esc(cls.id)}"${short ? ' data-lighter="1"' : ''}>Start ${_esc(cls.title)}</button>
     </div>`;
 }
 

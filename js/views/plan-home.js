@@ -1,5 +1,11 @@
 /**
  * views/plan-home.js
+ * 09 Dec 2026 v24
+ *
+ * v24 - N4d HOW-TO GUIDES. Guide markers only on the doors (door-stronger,
+ *   door-moving and the rest, by the door's id), for How do I…? C5.
+ *   Nothing on screen changes.
+ *
  * 08 Dec 2026 v23
  *
  * v23 - PHYSIO-JOURNEY (Graeme, 8 Dec). A guide marker only on Change today
@@ -609,7 +615,7 @@ export function renderPlanHome(ctx = {}) {
       ${littleAndOften(mm.day === "hard")}
       <h2 class="look-label" id="path-doors-h" tabindex="-1">${label}</h2>
       <ul class="path-doors" aria-labelledby="path-doors-h">
-        ${shown.map(d => `<li><button type="button" class="path-door" data-door="${d.id}">
+        ${shown.map(d => `<li><button type="button" class="path-door" data-door="${d.id}" data-guide-target="door-${d.id}">
           <span class="kind-tile k-${d.kind}">${lineIcon(d.icon)}</span>
           <span class="path-door__text"><span class="path-door__t">${d.label}</span>${arc.door === d.id ? `<span class="path-door__d">Your arc</span>` : ""}</span>
         </button></li>`).join("")}

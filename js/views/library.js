@@ -1,6 +1,11 @@
 /**
  * library.js - Library Page
  *
+ * 09 Dec 2026 v28
+ *
+ * v28 - N4d HOW-TO GUIDES. Guide marker only: Classes (classes, for C6).
+ *   Nothing on screen changes.
+ *
  * 08 Dec 2026 v27
  *
  * v27 - N4c HOW-TO GUIDES. Guide markers only: Saved sessions
@@ -412,7 +417,7 @@ function categoryGrid(labelledBy) {
 
           return `
           <button class="library-category-card"
-                  data-guided="${cat.id}"${cat.id === "prescribed" ? ' data-guide-target="my-exercises"' : cat.id === "week" ? ' data-guide-target="your-week"' : cat.id === "saved" ? ' data-guide-target="saved-sessions"' : ""}
+                  data-guided="${cat.id}"${cat.id === "prescribed" ? ' data-guide-target="my-exercises"' : cat.id === "week" ? ' data-guide-target="your-week"' : cat.id === "saved" ? ' data-guide-target="saved-sessions"' : cat.id === "classes" ? ' data-guide-target="classes"' : ""}
                   aria-label="${cat.label}: ${cat.description}">
             ${inner}
           </button>

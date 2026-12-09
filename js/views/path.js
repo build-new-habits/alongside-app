@@ -1,5 +1,12 @@
 /**
  * views/path.js
+ * 09 Dec 2026 v22
+ *
+ * v22 - N4d HOW-TO GUIDES. Guide markers only, for How do I…? C5: Where are
+ *   you? (path-where), Which part of you? (path-part), Follow a fitness
+ *   trend under How would you like it? (path-trend) and its list of trends
+ *   (path-trends). Nothing on screen changes.
+ *
  * 03 Dec 2026 v21
  *
  * v21 - N1 WORDING FIXES (Graeme's "yes, before testers", 2 Dec). Find a video on
@@ -463,9 +470,9 @@ export function PathView(router) {
   // ── Pieces ─────────────────────────────────────────────────────────────
   const tile = (icon, kind) => `<span class="kind-tile k-${kind}">${lineIcon(icon)}</span>`;
   const chev = `<span class="path-door__chev" aria-hidden="true">${lineIcon("chevron", 20)}</span>`;
-  function row({ v, t, d = "", icon = null, kind = null, tint = false, dashed = false, badge = "" }) {
+  function row({ v, t, d = "", icon = null, kind = null, tint = false, dashed = false, badge = "", gt = "" }) {
     const id = `pr-${String(v).replace(/[^a-z0-9]+/gi, "-")}`;
-    return `<li><button type="button" class="path-door path-row${tint ? " is-tint" : ""}${dashed ? " is-dashed" : ""}" id="${id}" data-v="${esc(v)}"${kind ? ` style="--k: var(--kind-${kind})"` : ""}>
+    return `<li><button type="button" class="path-door path-row${tint ? " is-tint" : ""}${dashed ? " is-dashed" : ""}" id="${id}" data-v="${esc(v)}"${gt ? ` data-guide-target="${gt}"` : ""}${kind ? ` style="--k: var(--kind-${kind})"` : ""}>
       ${icon ? tile(icon, kind || "teal") : ""}
       <span class="path-door__text"><span class="path-door__t">${esc(t)}${badge ? ` <span class="path-badge">${esc(badge)}</span>` : ""}</span>${d ? `<span class="path-door__d">${d}</span>` : ""}</span>${chev}</button></li>`;
   }
@@ -483,11 +490,11 @@ export function PathView(router) {
     where() {
       const last = lastPlace();
       return `${bar(1, 3)}${heading("Where are you?")}
-        <ul class="path-list">${PLACES.map(p => row({ v: p.id, t: p.label, icon: p.id, kind: DOOR[st.door].kind, d: esc(p.line) + (p.id === last && p.id !== "outside" ? " · Same as last time" : "") })).join("")}</ul>`;
+        <ul class="path-list" data-guide-target="path-where">${PLACES.map(p => row({ v: p.id, t: p.label, icon: p.id, kind: DOOR[st.door].kind, d: esc(p.line) + (p.id === last && p.id !== "outside" ? " · Same as last time" : "") })).join("")}</ul>`;
     },
     area() {
       return `${bar(2, 3)}${heading("Which part of you?")}
-        <ul class="path-list">${PARTS.map(p => row({ v: p.id, t: p.label })).join("")}</ul>`;
+        <ul class="path-list" data-guide-target="path-part">${PARTS.map(p => row({ v: p.id, t: p.label })).join("")}</ul>`;
     },
     how() {
       const n = savedFor(st.door, st.place).length;
@@ -497,7 +504,7 @@ export function PathView(router) {
           ${readyFor(st.door, st.place).length ? row({ v: "ready", t: "Ready-made sessions", d: `${readyFor(st.door, st.place).length} to choose from, warm-up and stretch included` }) : ""}
           ${row({ v: "own", t: "Build my own", d: "Choose each move, with help when you want it" })}
           ${row({ v: "asgo", t: "Make it up as I go", d: "Go to an exercise, log your sets, then choose the next" })}
-          ${row({ v: "trend", t: "Follow a fitness trend", d: trendsFor(st.door).map(([, x]) => x.short).join(", ") })}
+          ${row({ v: "trend", t: "Follow a fitness trend", d: trendsFor(st.door).map(([, x]) => x.short).join(", "), gt: "path-trend" })}
           ${n ? row({ v: "saved", t: "Saved sessions", d: `${n} kept` }) : ""}
         </ul>`;
     },
@@ -581,7 +588,7 @@ export function PathView(router) {
     // P-20. Follow a fitness trend
     trends() {
       return `${heading("Follow a fitness trend", "fresh", DOOR[st.door].kind)}
-        <ul class="path-list">${trendsFor(st.door).map(([id, x]) => {
+        <ul class="path-list" data-guide-target="path-trends">${trendsFor(st.door).map(([id, x]) => {
           const w = ["zone2", "hilit", "hybrid", "reformer"].includes(id) ? store.trendWeek(id) : null;
           return row({ v: id, t: x.name, d: esc(x.line) + (w ? ` · Week ${w}` : ""), icon: x.icon, kind: DOOR[st.door].kind }); }).join("")}</ul>`;
     },
