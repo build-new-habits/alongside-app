@@ -1,5 +1,25 @@
 /**
  * js/data/guides.js
+ * 09 Dec 2026 v12
+ *
+ * v12 - N4e HOW-TO GUIDES, Your body (goals D1 to D5, approved 19 Nov; D1
+ *   is taken by "I've missed days", so ids D2 to D6 are the next free D).
+ *   D2 Something hurts, or I have an injury ⚕️ (both tiers): walked to
+ *   Settings › Your body › Sore areas, the scope statement and Add or
+ *   change areas; the check-in's question in its end; the scope advice,
+ *   Stretch's It hurts note (NHS 111, 999) and the safety line in Not
+ *   quite, word for word. D3 I feel stiff or tight (the Plan; Free has no
+ *   Stretch, so goals D2's "Free: Stretch in the Library" is the Plan's
+ *   only): Home's Stretch, an area, How does it feel today?, Anywhere in
+ *   particular?, the routines; offered only while Home shows Stretch
+ *   (WHEN.stretchDoor). D4 coming back after time off ⚕️ (both, read, walks
+ *   A1): the return question, the scope advice word for word. D5 I can't
+ *   get down to the floor (both): Settings › Your body › What your body can
+ *   do, the floor question. D6 a sore area that's better now (both): Sore
+ *   areas, I don't need this one now (the MHRA wording's name for goals
+ *   D5's "Better now"), offered while one is listed (WHEN.hasSore). The
+ *   guides change nothing: the person taps.
+ *
  * 09 Dec 2026 v11
  *
  * v11 - N4d HOW-TO GUIDES, Your week (goals C4 and C5, approved 19 Nov;
@@ -115,6 +135,7 @@
 import { store } from "../store.js";
 import { isPremium } from "../auth.js";
 import { todayState, myMoveHome } from "../views/plan-home.js";
+import { bodyAreasOf } from "./conditions.js";
 
 export const HELP_EMAIL = "hello@buildnewhabits.co.uk";
 
@@ -151,6 +172,10 @@ export const WHEN = Object.freeze({
   startClosed: () => isPremium() && !!(store.get("myMove") || {}).startClosed,
   // v11. The Plan's Home shows Get stronger or Keep moving today (not a hard day's Home).
   trendDoor: () => isPremium() && (() => { try { return myMoveHome().doors.some(d => d === "stronger" || d === "moving"); } catch { return false; } })(),
+  // v12. The Plan's Home shows Stretch today (D3).
+  stretchDoor: () => isPremium() && (() => { try { return myMoveHome().doors.includes("stretch"); } catch { return false; } })(),
+  // v12. A sore area is listed (D6): body areas only, not an everyday state.
+  hasSore: () => bodyAreasOf(store.get("conditions") || []).length > 0,
 });
 
 // P-39. Making my Move's own screens, for A3 however it is reached.
@@ -857,6 +882,117 @@ export const GUIDES = Object.freeze([
       { q: "A class I want isn’t there", answer: "Look under **Not today**. Each one there says what’s in it that’s being left out for you at the moment. That isn’t for good." },
       { q: "It says Before a class", answer: "When something is bad today, Classes asks first: **Rest today** or **Something gentler**." },
       { q: "I can’t get down to the floor", answer: "Each class says where you’ll be, like seated or standing, and says “can be done seated” where it can." },
+    ],
+  },
+  // v12. N4e, your body. D2 and D4 are the ⚕️ ones: the scope statement,
+  // the safety line and Stretch's It hurts note, word for word.
+  {
+    id: "D2", cat: "life", tiers: ["free", "plan"],
+    title: "Something hurts, or I have an injury. How do I tell the coach?",
+    outcome: "Tell the check-in where it’s sore and how bad it is today, or list it in Settings › Your body › Sore areas. Alongside is for everyday fitness. It plans round areas you tell it are sore, by leaving out movements that load them. It isn't designed around medical conditions.",
+    on: ["settings", "workout"],
+    keywords: ["hurt", "hurts", "pain", "sore", "ache", "injury", "injured", "niggle", "niggling", "knee", "back", "shoulder", "tell the coach", "sore area"],
+    ways: [
+      { when: "always", parts: [{ steps: [
+        { screen: "any", target: "nav:settings", label: "Settings", say: "Tap **Settings** at the bottom." },
+        { screen: "settings", target: "settings-body", label: "Your body", say: "Tap **Your body**." },
+        { screen: "settings", target: "sore-areas", label: "Sore areas", say: "Tap **Sore areas**." },
+        { screen: "settings", target: "sore-scope", label: "Alongside is for everyday fitness.", tap: false, say: "**Alongside is for everyday fitness.** It plans round areas you tell it are sore, by leaving out movements that load them. It isn't designed around medical conditions." },
+        { screen: "settings", target: "sore-edit", label: "Add or change areas", tap: false, say: "Tap **Add or change areas** and choose where. Each check-in then asks how it is that day." },
+      ] }] },
+    ],
+    end: "Or tell the check-in. When it asks **Anything sore or niggling today?**, tap where, then how bad it is today.",
+    notQuite: [
+      { q: "When should I see someone?", answer: "If you have a medical condition, or anything is persisting, getting worse or hurting, stop and speak to a GP, physio or other medical professional. For something sudden or severe, call NHS 111, or 999 in an emergency." },
+      { q: "It hurts during a session", answer: "If something hurts — sharp, or building as you go — stop that one. Aching afterwards is normal. **If it hurts**, on the same screen, says more." },
+      { q: "It hurts when I stretch", tiers: ["plan"], answer: "Tap **It hurts, rather than feels stiff**, below the routines. It sends you to the check-in, never to a stretch. If something hurts — sharp, or building as you go — stop that one. Aching afterwards is normal." },
+      { q: "It’s better now", guide: "D6" },
+    ],
+  },
+  {
+    id: "D3", cat: "life", tiers: ["plan"],
+    title: "I feel stiff or tight. Help me stretch it",
+    outcome: "Stretch asks where, and how it feels today. Very stiff starts each routine gently, with shorter holds. Routines that work the spot you pick come first.",
+    on: ["path"],
+    keywords: ["stiff", "stiffness", "tight", "tightness", "stretch", "stretching", "loosen", "mobility", "flexible", "hamstrings", "hips", "neck"],
+    ways: [
+      { when: "stretchDoor", parts: [{ steps: [
+        { screen: "today", target: "door-stretch", label: "Stretch", say: "Tap **Stretch**." },
+        { screen: "path", target: "stretch-area", label: "Whole body", say: "Tap where you want to stretch, for example **Whole body**." },
+        { screen: "path", target: "stretch-stiff", label: "How does it feel today?", tap: false, say: "Under **How does it feel today?**, choose the closest. **Very stiff**: each of these starts with two minutes of gentle movement, and the holds are shorter." },
+        { screen: "path", target: "stretch-spots", label: "Anywhere in particular?", tap: false, optional: true, say: "Under **Anywhere in particular?**, pick any. The routines that work them say so, and come first." },
+        { screen: "path", target: "stretch-routines", label: "*", tap: false, say: "Tap a routine to see it, then **Start**." },
+      ] }] },
+    ],
+    noWay: "Home doesn’t show **Stretch** today. What Home shows comes from Settings › **Your plan** › **Making my Move**.",
+    end: "As you finish, it asks how that stretch felt. Answer **Good**, and **Put this on Home** keeps it under Little and often.",
+    notQuite: [
+      { q: "It hurts, rather than feels stiff", guide: "D2" },
+      { q: "I can’t get down to the floor", answer: "Under **Can you get down to the floor today?**, choose **Not today**. The routines shown are then standing or seated." },
+      { q: "I want a whole session", answer: "Under **Or a whole session**: **Yoga & Pilates**, or **A mobility session**." },
+    ],
+  },
+  {
+    id: "D4", cat: "life", tiers: ["free", "plan"], readOnly: true, walk: "A1",
+    title: "I’m coming back after time off, an illness or an injury",
+    outcome: "Start as you usually do. After a week or more away, Today’s plan asks about the last little while, and your first session back can start gentler.",
+    on: ["coach-proposal"],
+    keywords: ["coming back", "back", "return", "time off", "illness", "ill", "unwell", "injury", "injured", "after", "break", "gentle", "ease"],
+    read: [
+      { say: "Start as you usually do (the guide “I’ve just opened the app”)." },
+      { say: "After a week or more away, Today’s plan asks about the last little while. Tap **Was unwell** or **Was injured**, or whichever is closest. It’s optional, and asked once." },
+      { say: "After **Was unwell** or **Was injured**, your first session back starts gentler without asking." },
+      { say: "If somewhere is still sore, tell the check-in where. It plans round areas you tell it are sore, by leaving out movements that load them." },
+      { tiers: ["plan"], say: "Your arc doesn’t need making up." },
+      { say: "If you have a medical condition, or anything is persisting, getting worse or hurting, stop and speak to a GP, physio or other medical professional." },
+    ],
+    end: "",
+    notQuite: [
+      { q: "Something’s still sore", answer: "Tap where in the check-in. If something hurts — sharp, or building as you go — stop that one. Aching afterwards is normal." },
+      { q: "I want to tell it about a sore area", guide: "D2" },
+      { q: "It was only a few missed days", guide: "D1" },
+    ],
+  },
+  {
+    id: "D5", cat: "life", tiers: ["free", "plan"],
+    title: "I can’t get down to the floor",
+    outcome: "Tell the app once, in Settings › Your body, and the coach builds your sessions around it.",
+    on: ["settings", "classes"],
+    keywords: ["floor", "get down", "kneel", "kneeling", "lie down", "mat", "chair", "seated", "sitting", "standing", "can't get up"],
+    ways: [
+      { when: "always", parts: [{ steps: [
+        { screen: "any", target: "nav:settings", label: "Settings", say: "Tap **Settings** at the bottom." },
+        { screen: "settings", target: "settings-body", label: "Your body", say: "Tap **Your body**." },
+        { screen: "settings", target: "body-can-do", label: "What your body can do", say: "Tap **What your body can do**." },
+        { screen: "settings", target: "floor-q", label: "Can you get down to the floor and back up on your own?", tap: false, say: "Under **Can you get down to the floor and back up on your own?**, choose what’s true for you. If the floor is not somewhere you want to be, the coach builds around it." },
+      ] }] },
+    ],
+    end: "",
+    notQuite: [
+      { q: "Only today", tiers: ["plan"], answer: "In Stretch, under **Can you get down to the floor today?**, choose **Not today**. The routines shown are then standing or seated." },
+      { q: "In a class", tiers: ["plan"], answer: "Each class says where you’ll be, like seated or standing, and says “can be done seated” where it can." },
+      { q: "It asks about my health answers first", answer: "What your body can do is a health answer, so it asks for your yes first. Then the question opens." },
+    ],
+  },
+  {
+    id: "D6", cat: "life", tiers: ["free", "plan"],
+    title: "I’ve told the app about a sore area that’s better now",
+    outcome: "In Settings › Your body › Sore areas, tap I don’t need this one now beside it. It moves to Better now, and the coach stops planning around it.",
+    on: ["settings"],
+    keywords: ["better", "better now", "gone", "fine now", "sore", "sore area", "remove", "take off", "no longer", "add it back"],
+    ways: [
+      { when: "hasSore", parts: [{ steps: [
+        { screen: "any", target: "nav:settings", label: "Settings", say: "Tap **Settings** at the bottom." },
+        { screen: "settings", target: "settings-body", label: "Your body", say: "Tap **Your body**." },
+        { screen: "settings", target: "sore-areas", label: "Sore areas", say: "Tap **Sore areas**." },
+        { screen: "settings", target: "sore-list", label: "I don't need this one now", tap: false, say: "Beside the area, tap **I don’t need this one now**. It moves to **Better now**, and the coach stops planning around it." },
+      ] }] },
+    ],
+    noWay: "No sore areas are listed, so there’s nothing to take off. Settings › **Your body** › **Sore areas** shows them.",
+    end: "If it comes back, tap **Add it back** under **Better now**, or tell the check-in.",
+    notQuite: [
+      { q: "It’s sore again", answer: "Settings › **Your body** › **Sore areas**: under **Better now**, tap **Add it back**." },
+      { q: "I want to add a different area", answer: "Settings › **Your body** › **Sore areas** › **Add or change areas**." },
     ],
   },
 

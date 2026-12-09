@@ -1,6 +1,25 @@
 /**
  * tools/verify-guides.mjs
- * 09 Dec 2026 v11
+ * 09 Dec 2026 v12
+ *
+ * v12 - N4e HOW-TO GUIDES, Your body: D2 something hurts ⚕️, D3 stiff or
+ *   tight (the Plan), D4 coming back after time off ⚕️ (read), D5 can't get
+ *   down to the floor, D6 a sore area that's better now (goals D1 to D5,
+ *   approved 19 Nov; D1 is taken, so D2 to D6). Added, nothing loosened:
+ *   D2, D3, D5, D6 walked on the Plan in TEST 4; TEST 14 walks D2, D5 and
+ *   D6 on Free, and proves what they say from the real screens: the ⚕️
+ *   words are the app's own, word for word (the scope statement, its
+ *   advice, Stretch's It hurts note, the check-in's question, the return
+ *   question's answers), and Sore areas shows the statement D2 rings;
+ *   walking changes nothing; doing what D6 says moves the area to Better
+ *   now with Add it back, and the coach stops planning around it; Very
+ *   stiff says what D3 says; Not today on Stretch's floor question leaves
+ *   only standing or seated routines, as D3 and D5 say; It hurts, rather
+ *   than feels stiff is on the routines and opens a page with Tell the
+ *   check-in; D3 is not offered when Home has no Stretch, and D6 not when
+ *   nothing is listed, each saying where to go; What your body can do
+ *   without the health yes asks it first, as D5 says; the floor question's
+ *   hint is D5's; search finds each. Red on alongside-v778.
  *
  * v11 - N4d HOW-TO GUIDES, Your week: C5 I want to follow a fitness trend,
  *   C6 I want to join a class (both the Plan's; goals C4 and C5, approved
@@ -199,7 +218,7 @@ export function labelOK(el, label) {
 const ex = (group, name) => ({ id: group + "-" + name, name, sets: 3, reps: "10", group, completedToday: false });
 const LISTS = [ex("Morning routine", "Cat-cow"), ex("Morning routine", "Glute bridge"), ex("Gym A", "Goblet squat"), ex("Gym A", "Lat pulldown")];
 const todayKey = WM.DAY_KEYS[(new Date().getDay() + 6) % 7];
-function person({ tier = "personal", own = false, week = null, arc = false, ackDone = false, checkedIn = false, rest = false, closed = false } = {}) {
+function person({ tier = "personal", own = false, week = null, arc = false, ackDone = false, checkedIn = false, rest = false, closed = false, sore = false } = {}) {
   GE.stopGuide({ quiet: true });
   localStorage.clear(); store.init(); agreed(store);
   store.set("onboardingComplete", true); store.set("name", "Sam"); store.set("tier", tier);
@@ -219,6 +238,7 @@ function person({ tier = "personal", own = false, week = null, arc = false, ackD
   }
   if (arc) store.set("arc", { active: true, aimId: "sport-without-flaring", strands: ["hip-range"], startedAt: new Date(Date.now() - 14 * 864e5).toISOString() });
   if (closed) store.setMyMove({ startClosed: new Date().toISOString() });
+  if (sore) store.addSoreArea("knee");   // v12: one sore area listed, as the check-in adds it
   router.history = []; router.currentView = null; router.helpFrom = null;
 }
 async function go(view) { await router.navigate(view); await sleep(80); }
@@ -365,6 +385,11 @@ const FIX = {
   // v11. N4d, your week: C5 by Get stronger (a door Home shows); Keep moving walked in TEST 13.
   "C5:trendDoor": { tier: "personal" },
   "C6:plan": { tier: "personal" },
+  // v12. N4e, your body (Free walked again in TEST 14).
+  "D2:always": { tier: "personal" },
+  "D3:stretchDoor": { tier: "personal" },
+  "D5:always": { tier: "personal" },
+  "D6:hasSore": { tier: "personal", sore: true },
 };
 const PLAN = "Morning routine\nCat-cow | 2 x 10\nGlute bridge | 3 x 12\n\nGym A\nGoblet squat | 3 x 10\nLat pulldown | 3 x 10";
 const pick = (el, label) => {
@@ -863,6 +888,89 @@ console.log("\nTEST 13 - N4d: your week, what C5 and C6 say, from the screens");
     if (h !== `On this screen: ${name}` || !listHere.includes(GD.guideById(id)?.title || "§")) here.push(`${view}/${id}: ${h}`);
   }
   ok("13m. On this screen: C5 on Choosing a session, C6 on Classes and the Library (B6 and B7 still there)", !here.length, here.join(" | "));
+  await go("today");
+}
+
+console.log("\nTEST 14 - N4e: your body, what D2 to D6 say, from the screens");
+{
+  const D = ["D2", "D3", "D4", "D5", "D6"];
+  const g = id => GD.guideById(id);
+  ok("14a. D2 to D6 are there (D1 kept): D3 the Plan's, the rest both tiers; D4 read, walking A1; all under When life gets in the way", D.every(id => g(id)?.cat === "life") && g("D1")?.title.startsWith("I’ve missed days") && g("D3")?.tiers.join() === "plan" && ["D2", "D4", "D5", "D6"].every(id => g(id)?.tiers.join() === "free,plan") && g("D4")?.readOnly && g("D4")?.walk === "A1" && ["D2", "D3", "D5", "D6"].every(id => g(id) && !g(id).readOnly), D.filter(id => !g(id)).join(","));
+  const words = id => JSON.stringify(g(id) || {}).replace(/\*\*/g, "");
+  // ⚕️ D2 and D4: the app's own words, word for word.
+  const SC = await import(B + "data/scope-statement.js");
+  const { HURTS, stiffLine, AFTER, STIFFNESS } = await import(B + "data/stretch-stiffness.js");
+  const sudden = HURTS.note.slice(HURTS.note.indexOf("For something sudden"));
+  const scopeSay = GD.plainSay(GD.stepsOf(g("D2")?.ways?.[0]).find(s => s.target === "sore-scope")?.say || "");
+  const seeSomeone = (g("D2")?.notQuite || []).find(n => /see someone/.test(n.q))?.answer || "";
+  ok("14b. ⚕️ D2: the step on the scope statement says its title and body, the outcome its body, and When should I see someone? its advice and Stretch's It hurts note (NHS 111, 999), word for word", scopeSay === `${SC.SCOPE_TITLE} ${SC.SCOPE_BODY}` && (g("D2")?.outcome || "").includes(SC.SCOPE_BODY) && seeSomeone === `${SC.SCOPE_ADVICE} ${sudden}` && words("D2").includes(HURTS.row) && /NHS 111, or 999 in an emergency\.$/.test(sudden), `${scopeSay} | ${seeSomeone}`);
+  const d4 = (g("D4")?.read || []).map(r => r.say);
+  ok("14c. ⚕️ D4: its last line is the scope advice, and its sore line the scope body's first sentence, word for word", d4.at(-1) === SC.SCOPE_ADVICE && d4.some(s => s.endsWith(" " + SC.SCOPE_BODY.split(". ")[0] + ".")), d4.join(" | "));
+  const ci = readFileSync(new URL("js/views/checkin.js", ROOT), "utf8");
+  ok("14d. D2's end is the check-in's own question, Anything sore or niggling today?, and how bad it is today", ci.includes('_showCoachBubble("Anything sore or niggling today?")') && ci.includes("How bad is it today?") && /Anything sore or niggling today\?/.test(g("D2")?.end || "") && /how bad it is today/.test(g("D2")?.end || ""));
+  const PE = readFileSync(new URL("js/data/programmeEngine.js", ROOT), "utf8"), CP = readFileSync(new URL("js/views/coach-proposal.js", ROOT), "utf8");
+  ok("14e. ⚕️ D4: Was unwell and Was injured are the return question's answers, and it asks about the last little while", /label: 'Was unwell'/.test(PE) && /label: 'Was injured'/.test(PE) && /about the last little while\?/.test(CP) && /\*\*Was unwell\*\* or \*\*Was injured\*\*/.test((g("D4")?.read || []).find(r => /last little while/.test(r.say))?.say || "") && /last little while/.test(g("D4")?.outcome || ""));
+  // Free walks D2, D5 and D6; walking changes nothing.
+  for (const id of ["D2", "D5", "D6"]) {
+    person({ tier: "free", sore: id === "D6" }); await go("today");
+    const before = JSON.stringify([store.get("conditions"), store.get("conditionsResolved") || [], store.get("capability") || {}]);
+    if (g(id)) await walk(g(id), GD.wayFor(g(id)), "Free, nothing changed"); else ok(`4. ${id} (Free): walked`, false, "missing");
+    ok(`14f. ${id} on Free: the walk changes nothing (sore areas, Better now, what your body can do)`, JSON.stringify([store.get("conditions"), store.get("conditionsResolved") || [], store.get("capability") || {}]) === before, before);
+  }
+  // The Sore areas screen D2 and D6 end on: the statement D2 says, the list, Add or change areas.
+  person({ tier: "personal", sore: true }); await go("settings"); await sleep(40);
+  click(GE.findTarget("settings-body")); await sleep(40); click(GE.findTarget("sore-areas")); await sleep(60);
+  const scopeEl = GE.findTarget("sore-scope");
+  ok("14g. Sore areas: the scope statement D2 rings says its words, with the list and Add or change areas", !!scopeEl && txt(scopeEl) === `${SC.SCOPE_TITLE} ${SC.SCOPE_BODY} ${SC.SCOPE_ADVICE}` && /Knee/.test(txt(GE.findTarget("sore-list"))) && txt(GE.findTarget("sore-edit")) === "Add or change areas", scopeEl ? txt(scopeEl) : "no statement");
+  // Doing what D6 says: the area moves to Better now, with Add it back, and the coach stops planning round it.
+  const btn = GE.findTarget("sore-list")?.querySelector("[data-resolve]");
+  click(btn); await sleep(60);
+  const better = [...main.querySelectorAll("h2")].find(h => txt(h) === "Better now");
+  ok("14h. D6, done: I don't need this one now moves the area under Better now, with Add it back; it leaves the list the coach plans from", !!btn && /I don't need this one now/.test(txt(btn)) && !!better && !!main.querySelector('[data-reopen="knee"]') && /Add it back/.test(txt(main.querySelector('[data-reopen="knee"]'))) && !(store.get("conditions") || []).includes("knee") && /stops planning around it/.test(GD.plainSay(GD.stepsOf(g("D6")?.ways?.[0]).at(-1)?.say || "")) && /\*\*Add it back\*\* under \*\*Better now\*\*/.test(g("D6")?.end || ""), txt(main).slice(0, 200));
+  ok("14i. D6 is not offered with nothing listed, and says so", !GD.wayFor(g("D6")) && /nothing to take off/.test(g("D6")?.noWay || ""));
+  // D5: the floor question and its hint, word for word; without the health yes, it asks first.
+  person({ tier: "free" }); await go("settings"); await sleep(40);
+  click(GE.findTarget("settings-body")); await sleep(40); click(GE.findTarget("body-can-do")); await sleep(60);
+  const fq = GE.findTarget("floor-q");
+  const hint = fq ? txt(fq.querySelector(".settings-section__sub")) : "";
+  ok("14j. D5: What your body can do asks Can you get down to the floor and back up on your own?, and D5 says its hint word for word", !!fq && /^Can you get down to the floor and back up on your own\?/.test(txt(fq)) && !!hint && GD.plainSay(GD.stepsOf(GD.wayFor(g("D5")) || { parts: [] }).at(-1)?.say || "").includes(hint), hint);
+  person({ tier: "free" }); store.set("consent.health", { given: false, at: null, version: null, withdrawnAt: null });
+  await go("settings"); await sleep(40); click(GE.findTarget("settings-body")); await sleep(40);
+  const askRow = GE.findTarget("body-can-do"); click(askRow); await sleep(80);
+  ok("14k. D5's Not quite: without the health yes, What your body can do asks for it first", !!askRow && router.currentView === "health-consent" && (g("D5")?.notQuite || []).some(n => /asks for your yes first/.test(n.answer || "")), router.currentView);
+  // D3 on the real Stretch screens.
+  person({ tier: "personal", checkedIn: true }); await go("today");
+  const before3 = JSON.stringify([store.get("prescribedExercises") || [], store.get("activityLog") || []]);
+  if (g("D3")) await walk(g("D3"), GD.wayFor(g("D3")), "checked in");
+  ok("14l. D3: the walk starts nothing and keeps nothing", JSON.stringify([store.get("prescribedExercises") || [], store.get("activityLog") || []]) === before3);
+  router.pathStart = { door: "stretch" }; await go("path"); await sleep(60);
+  click(main.querySelector('[data-guide-target="stretch-area"] .path-row[data-v="legs"]')); await sleep(60);
+  const spots = GE.findTarget("stretch-spots");
+  ok("14m. Legs: Anywhere in particular? is there to ring (D3's optional step), and How does it feel today? has Very stiff", !!spots && /^Anywhere in particular\?/.test(txt(spots)) && /Very stiff/.test(txt(GE.findTarget("stretch-stiff"))) && STIFFNESS.some(s => s.label === "Very stiff"));
+  const very = main.querySelector('input[name="stiff"][value="very"]'); if (very) { very.checked = true; very.dispatchEvent(new dom.window.Event("change", { bubbles: true })); } await sleep(60);
+  const vline = txt(main.querySelector("#path-stiff-line"));
+  const d3say = GD.plainSay(GD.stepsOf(GD.wayFor(g("D3")) || { parts: [] }).find(s => s.target === "stretch-stiff")?.say || "");
+  ok("14n. Very stiff on the screen says what D3 says: two minutes of gentle movement, shorter holds", vline === stiffLine("very") && /each of these starts with two minutes of gentle movement, and the holds are shorter\./.test(d3say) && vline.includes("Each of these starts with two minutes of gentle movement, and the holds are shorter."), vline);
+  const notToday = main.querySelector('input[name="floor"][value="no"]'); if (notToday) { notToday.checked = true; notToday.dispatchEvent(new dom.window.Event("change", { bubbles: true })); } await sleep(60);
+  const rows = [...(GE.findTarget("stretch-routines")?.querySelectorAll(".path-row") || [])].filter(r => !["fresh", "saved"].includes(r.dataset.v)).map(txt);
+  const floorQ = (g("D3")?.notQuite || []).find(n => /floor/.test(n.q))?.answer || "";
+  const floorQ5 = (g("D5")?.notQuite || []).find(n => /Only today/.test(n.q))?.answer || "";
+  ok("14o. Not today on Stretch's floor question: every routine shown is standing or seated, as D3 and D5 say", rows.length > 0 && rows.every(r => /Standing or seated/.test(r)) && !rows.some(r => /On the floor/.test(r)) && [floorQ, floorQ5].every(a => /\*\*Can you get down to the floor today\?\*\*/.test(a) && /\*\*Not today\*\*/.test(a) && /standing or seated/.test(a)), rows.join(" / "));
+  const hurtsRow = main.querySelector('.path-row[data-v="hurts"]');
+  click(hurtsRow); await sleep(60);
+  ok("14p. It hurts, rather than feels stiff is under the routines, and opens It hurts with Tell the check-in, never a stretch, as D2 says", !!hurtsRow && txt(hurtsRow).startsWith(HURTS.row) && /Tell the check-in/.test(txt(main.querySelector("#path-hurts-checkin"))) && txt(main.querySelector("#path-hurts-note")) === HURTS.note && /never to a stretch/.test(JSON.stringify(g("D2")?.notQuite || [])));
+  ok("14q. D3's end: Good and Put this on Home are the finish's own words", AFTER.options[0][0] === "Good" && AFTER.options[0][1] === "easier" && AFTER.home === "Put this on Home" && /\*\*Good\*\*/.test(g("D3")?.end || "") && /\*\*Put this on Home\*\*/.test(g("D3")?.end || "") && /under Little and often/.test(g("D3")?.end || "") && /Under Little and often/.test(AFTER.homeSub));
+  // A hard day: Home has no Stretch, so D3 is not offered to walk, and says where Home's choices are.
+  person({ tier: "personal", checkedIn: true }); store.setMyMove({ made: new Date().toISOString(), purposes: ["stronger"], goodDay: "few", hardDay: ["rest"], day: { date: store._localDay(), mode: "hard" } });
+  await go("today"); await sleep(40);
+  ok("14r. no Stretch on Home: D3 has no way to walk, and its words say where to look", !main.querySelector('[data-guide-target="door-stretch"]') && !GD.wayFor(g("D3")) && /Making my Move/.test(g("D3")?.noWay || ""));
+  // Search, and On this screen.
+  const finds = [["hurt", "D2"], ["injury", "D2"], ["stiff", "D3"], ["coming back", "D4"], ["floor", "D5"], ["better now", "D6"]].filter(([q, id]) => !GD.searchGuides(q).some(x => x.id === id));
+  ok("14s. search: hurt, injury, stiff, coming back, floor and better now each find their guide", !finds.length, finds.map(f => f[0]).join(","));
+  person({ tier: "personal" });
+  router.pathStart = { door: "stretch" }; await go("path"); router.helpFrom = "path"; router.helpOpen = { screen: "home" }; await go("help"); await sleep(30);
+  const hereP = txt(main.querySelector("#help-here-h")?.parentElement);
+  ok("14t. On this screen: D3 on Choosing a session (with C5); D4 with D1 on Today's plan", /On this screen: Choosing a session/.test(hereP) && hereP.includes(g("D3")?.title || "§") && hereP.includes(g("C5")?.title || "§") && ["D1", "D4"].every(id => GD.guidesFor("coach-proposal").some(x => x.id === id)), hereP.slice(0, 200));
   await go("today");
 }
 

@@ -1,5 +1,11 @@
 /**
  * data/scope-statement.js
+ * 09 Dec 2026 v3
+ *
+ * v3 - N4e HOW-TO GUIDES. scopeStatementHTML takes an optional guide marker
+ *   (data-guide-target), for How do I…? D2 in Settings › Sore areas. The
+ *   words are unchanged.
+ *
  * 29 Nov 2026 v2
  *   MHRA-WORDING (29 Nov 2026): W1, W6. The scope sentence says what the app does, not what it achieves for an ache, and no longer defines users by minor aches (intended purpose statement v2, BNH-Files).
  *
@@ -37,9 +43,9 @@ export const RETIRED_CONDITIONS = Object.freeze([
 ]);
 
 /** The statement as one block of HTML, for any screen that shows it. */
-export function scopeStatementHTML({ heading = "h2", id = "scope-statement" } = {}) {
+export function scopeStatementHTML({ heading = "h2", id = "scope-statement", guide = "" } = {}) {
   return `
-    <section class="scope-statement" aria-labelledby="${id}-h" data-scope-statement>
+    <section class="scope-statement" aria-labelledby="${id}-h" data-scope-statement${guide ? ` data-guide-target="${guide}"` : ""}>
       <${heading} class="scope-statement__title" id="${id}-h">${SCOPE_TITLE}</${heading}>
       <p class="scope-statement__body">${SCOPE_BODY}</p>
       <p class="scope-statement__advice">${SCOPE_ADVICE}</p>

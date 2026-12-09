@@ -1,5 +1,12 @@
 /**
  * views/path.js
+ * 09 Dec 2026 v23
+ *
+ * v23 - N4e HOW-TO GUIDES. Guide markers only, for How do I…? D3: Stretch's
+ *   Where do you want to stretch? (stretch-area), How does it feel today?
+ *   (stretch-stiff), Anywhere in particular? (stretch-spots) and its
+ *   routines (stretch-routines). Nothing on screen changes.
+ *
  * 09 Dec 2026 v22
  *
  * v22 - N4d HOW-TO GUIDES. Guide markers only, for How do I…? C5: Where are
@@ -477,8 +484,8 @@ export function PathView(router) {
       <span class="path-door__text"><span class="path-door__t">${esc(t)}${badge ? ` <span class="path-badge">${esc(badge)}</span>` : ""}</span>${d ? `<span class="path-door__d">${d}</span>` : ""}</span>${chev}</button></li>`;
   }
   const bar = (n, of) => `<ol class="path-stepbar" aria-label="Step ${n} of ${of}">${Array.from({ length: of }, (_, i) => `<li class="${i < n ? "is-on" : ""}"></li>`).join("")}</ol>`;
-  function radios(name, legend, items, cur) {
-    return `<fieldset class="path-seg"><legend>${esc(legend)}</legend><div class="path-seg__opts">${items.map(([id, t]) =>
+  function radios(name, legend, items, cur, gt = "") {
+    return `<fieldset class="path-seg"${gt ? ` data-guide-target="${gt}"` : ""}><legend>${esc(legend)}</legend><div class="path-seg__opts">${items.map(([id, t]) =>
       `<label><input type="radio" name="${name}" value="${esc(id)}"${String(cur) === String(id) ? " checked" : ""}><span>${esc(t)}</span></label>`).join("")}</div></fieldset>`;
   }
   const heading = (text, icon = null, kind = null) =>
@@ -688,7 +695,7 @@ export function PathView(router) {
     // Stretch
     sarea() {
       return `${bar(1, 2)}${heading("Where do you want to stretch?")}
-        <ul class="path-list">${Object.entries(AREAS).map(([id, a]) => row({ v: id, t: a.label, icon: "mobility", kind: "violet" })).join("")}</ul>
+        <ul class="path-list" data-guide-target="stretch-area">${Object.entries(AREAS).map(([id, a]) => row({ v: id, t: a.label, icon: "mobility", kind: "violet" })).join("")}</ul>
         <h2 class="look-label" id="path-more-stretch">Or a whole session</h2>
         <ul class="path-list" aria-labelledby="path-more-stretch">
           ${row({ v: "yoga", t: "Yoga & Pilates", d: "Flexibility, strength, balance, recovery", icon: "yoga", kind: "violet" })}
@@ -703,12 +710,12 @@ export function PathView(router) {
       const n = savedFor("stretch", null).length;
       const line = stiffLine(stiff);
       return `${bar(2, 2)}${heading(AREAS[st.area].label, "mobility", "violet")}
-        ${radios("stiff", "How does it feel today?", STIFFNESS.map(x => [x.id, x.label]), stiff)}
+        ${radios("stiff", "How does it feel today?", STIFFNESS.map(x => [x.id, x.label]), stiff, "stretch-stiff")}
         ${line ? `<p class="path-coachline" id="path-stiff-line">${esc(line)}</p>` : ""}
-        ${spots.length ? `<fieldset class="path-seg"><legend>Anywhere in particular? <span class="path-seg__opt">(pick any)</span></legend><div class="path-seg__opts">${spots.map(x =>
+        ${spots.length ? `<fieldset class="path-seg" data-guide-target="stretch-spots"><legend>Anywhere in particular? <span class="path-seg__opt">(pick any)</span></legend><div class="path-seg__opts">${spots.map(x =>
           `<label><input type="checkbox" name="spot" value="${esc(x.id)}"${chosen.some(c => c.id === x.id) ? " checked" : ""}><span>${esc(x.label)}</span></label>`).join("")}</div></fieldset>` : ""}
         ${radios("floor", "Can you get down to the floor today?", [["yes", "Yes"], ["no", "Not today"]], floor ? "yes" : "no")}
-        <ul class="path-list">
+        <ul class="path-list" data-guide-target="stretch-routines">
           ${mine.map(({ routine: r, tag }) => row({ v: r.id, t: r.name, icon: "mobility", kind: "violet",
               d: `${minutesAt(r, stiff)} min · ${STYLE[r.style] || ""}${!floor || r.floor === false ? " · Standing or seated" : " · On the floor"}${tag ? `<span class="path-row__works">${esc(tag)}</span>` : ""}` })).join("")}
           ${floor ? row({ v: "fresh", t: "A fresh one for me", d: esc(chosen.length ? `Built by the coach for ${worksPhrase(chosen)}` : "Built by the coach for this area"), icon: "fresh", kind: "violet", dashed: true }) : ""}
