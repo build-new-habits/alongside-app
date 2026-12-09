@@ -1,5 +1,14 @@
 /**
  * settings.js
+ * 09 Dec 2026 v88
+ *
+ * v88 - N4e HOW-TO GUIDES, Your body. Guide markers only (data-guide-
+ *   target), nothing on screen changes: Sore areas (sore-areas), What your
+ *   body can do on both of its rows (body-can-do), the scope statement in
+ *   Sore areas (sore-scope), the list of sore areas (sore-list), Add or
+ *   change areas (sore-edit), and the floor question in What your body can
+ *   do (floor-q). Walked by tools/verify-guides.mjs (TEST 14).
+ *
  * 08 Dec 2026 v87
  *
  * v87 - N4b HOW-TO GUIDES, Getting going. Guide markers only (data-guide-
@@ -1172,12 +1181,12 @@ export function SettingsView(router) {
       case 'body': return [
         { rows: [
           // W6-8. "None" sat beside a listed Stress: say what else is there.
-          _row({ label: 'Sore areas', value: c.conds.length ? `${c.conds.length} listed` : (c.everyday.length ? `None sore · ${c.everyday.join(', ')}` : 'None'), open: 'conditions' }),
+          _row({ label: 'Sore areas', value: c.conds.length ? `${c.conds.length} listed` : (c.everyday.length ? `None sore · ${c.everyday.join(', ')}` : 'None'), open: 'conditions', guide: 'sore-areas' }),
           // LEGAL-TRUE. What your body can do is a health answer: without the
           // health consent the row asks for it first, like Sore or injured areas.
           healthAllowed()
-            ? _row({ label: 'What your body can do', value: c.cap.askedAt ? 'Answered' : 'Not answered', open: 'capability' })
-            : _row({ label: 'What your body can do', value: 'Not answered', action: 'health-capability' }),
+            ? _row({ label: 'What your body can do', value: c.cap.askedAt ? 'Answered' : 'Not answered', open: 'capability', guide: 'body-can-do' })
+            : _row({ label: 'What your body can do', value: 'Not answered', action: 'health-capability', guide: 'body-can-do' }),
           // GS-EDIT. What they told the app at the start: health answers,
           // so without the consent the row asks for it first.
           healthAllowed()
@@ -1908,8 +1917,8 @@ export function SettingsView(router) {
   function renderCapabilitySection() {
     const cap = store.get('capability') || {};
 
-    const group = (field, legend, hint, chips) => `
-      <fieldset class="settings-field settings-capability__group">
+    const group = (field, legend, hint, chips, guide = '') => `
+      <fieldset class="settings-field settings-capability__group"${guide ? ` data-guide-target="${guide}"` : ''}>
         <legend class="settings-label">${legend}</legend>
         <p class="settings-section__sub" id="cap-${field}-hint">${hint}</p>
         <select class="settings-select"
@@ -1947,7 +1956,7 @@ export function SettingsView(router) {
 
         ${group('floorAccess', 'Can you get down to the floor and back up on your own?',
                 'If the floor is not somewhere you want to be, the coach builds around it.',
-                FLOOR_ACCESS_CHIPS)}
+                FLOOR_ACCESS_CHIPS, 'floor-q')}
 
         <!-- SMOOTH-P4c: the Save button that was here is gone; this saves as it changes. -->
       </div>
@@ -2217,9 +2226,9 @@ export function SettingsView(router) {
           When something is better, say so and I'll stop planning around it.
           If it comes back, add it again.
         </p>
-        ${scopeStatementHTML({ heading: 'h2', id: 'settings-scope' })}
+        ${scopeStatementHTML({ heading: 'h2', id: 'settings-scope', guide: 'sore-scope' })}
         ${conditions.length ? `
-          <ul class="settings-conds" aria-label="Your sore areas">
+          <ul class="settings-conds" aria-label="Your sore areas" data-guide-target="sore-list">
             ${conditions.map(id => `
               <li class="settings-cond">
                 <span class="settings-cond__text">
@@ -2262,7 +2271,7 @@ export function SettingsView(router) {
               </li>`).join('')}
           </ul>` : ''}
         <button class="btn btn-primary"
-                data-action="edit-conditions"
+                data-action="edit-conditions" data-guide-target="sore-edit"
                 aria-label="Add or change your sore areas">
           Add or change areas
         </button>
