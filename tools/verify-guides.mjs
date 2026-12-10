@@ -1,6 +1,32 @@
 /**
  * tools/verify-guides.mjs
- * 10 Dec 2026 v13
+ * 10 Dec 2026 v14
+ *
+ * v14 - N4g HOW-TO GUIDES, Wellbeing, support first: F11 I need to talk to
+ *   someone ⚕️ (read), F2 I feel low ⚕️, F1 I feel stressed or wound up ⚕️,
+ *   F3 I feel anxious, or my head's busy ⚕️ (goals F11, F2, F1, F3,
+ *   approved 19 Nov), all both tiers, in a new group, How you feel. Added,
+ *   nothing loosened: F1, F2 and F3 walked in TEST 4 on the Plan (Move to
+ *   feel better) and on Free (Wellbeing); TEST 16 proves what they say from
+ *   the real screens: the support lines are drawn, never written into a
+ *   guide (no number in any of the four); F11 opens on them at once, under
+ *   its first line, with nothing to tap and no Guide me, for adults and the
+ *   16-17 version (Childline first); F2 has them before its steps, F1 and
+ *   F3 after Guide me, and Did that work? has them for all four, and only
+ *   for these (E1 has none); every wellbeing line is the app's own, word
+ *   for word (Calmer, Grounded, Extended exhale, Box breathing, the
+ *   Journal tile, Rest counts); a low mood at the check-in puts Suggested
+ *   on Move to feel better and Suggested now's line on Wellbeing, as F2
+ *   says, and with no check-in neither claims it; Breathing's lengths start
+ *   at 1 min and its session has Exit; Mindful awareness's 5 minutes are
+ *   Breath Awareness, then a Short Body Scan, with Begin 5-minute session;
+ *   walking changes nothing; no word of treating, fixing or improving;
+ *   search (talk, samaritans, crisis, suicidal, low, stressed, anxious);
+ *   On this screen on Wellbeing leads with F11, then F2, and Breathing
+ *   offers F1. Re-pointed, with its reason: 1b let a read guide have no
+ *   walk only when it is a support-first guide (F11: goals F11 says
+ *   "shown at once, nothing to tap through", so there is nothing to walk);
+ *   every other read guide still needs its walk. Red on alongside-v780.
  *
  * v13 - N4f HOW-TO GUIDES, Time and energy: E1 I've only got 10 minutes
  *   (both tiers), E2 I'm tired (both), E4 an easier or harder day (the
@@ -284,7 +310,8 @@ console.log("\nTEST 1 - the data");
         }
       }
     }
-    if (g.readOnly && !(g.read?.length && GD.guideById(g.walk))) bad.push(g.id + " read");
+    // v14 re-point: a support-first read guide (F11) has no walk: its support lines are the answer, nothing to tap through.
+    if (g.readOnly && !(g.read?.length && (GD.guideById(g.walk) || (g.support === "first" && !g.walk)))) bad.push(g.id + " read");
   }
   ok("1b. every guide whole: category, words, steps (1 to 7 a part), each label in its step's words", !bad.length, bad.join(" | "));
   const nq = [];
@@ -416,6 +443,8 @@ const FIX = {
   "E2:feelDoor": { tier: "personal" },
   "E2:freeNew": { tier: "free" },
   "E4:trendDoor": { tier: "personal" },
+  // v14. N4g, wellbeing: the Plan by Move to feel better, Free by Wellbeing (TEST 16 proves what they say).
+  ...Object.fromEntries(["F1", "F2", "F3"].flatMap(id => [[id + ":feelDoor", { tier: "personal" }], [id + ":always", { tier: "free" }]])),
 };
 const PLAN = "Morning routine\nCat-cow | 2 x 10\nGlute bridge | 3 x 12\n\nGym A\nGoblet squat | 3 x 10\nLat pulldown | 3 x 10";
 const pick = (el, label) => {
@@ -1146,6 +1175,120 @@ console.log("\nTEST 15 - N4f: time and energy, what E1, E2 and E4 say, from the 
   person({ tier: "personal" });
   const planCP = GD.guidesFor("coach-proposal").map(x => x.id), planCI = GD.guidesFor("checkin").map(x => x.id);
   ok("15q. On this screen: Today's plan offers E1 and the check-in E2, on both tiers", freeCP.includes("E1") && planCP.includes("E1") && freeCI.includes("E2") && planCI.includes("E2"), `${freeCP} | ${planCP} | ${freeCI} | ${planCI}`);
+  await go("today");
+}
+
+console.log("\nTEST 16 - N4g: wellbeing, support first, what F11, F2, F1 and F3 say, from the screens");
+{
+  const F = ["F11", "F2", "F1", "F3"];
+  const g = id => GD.guideById(id);
+  const nq = (id, re) => (g(id)?.notQuite || []).find(n => re.test(n.q)) || {};
+  const SL = await import(B + "data/support-lines.js");
+  const AV = await import(B + "data/age-version.js");
+  const { FEELINGS } = await import(B + "data/feel-programmes.js");
+  const { BREATHING_TYPES } = await import(B + "views/breathing-session.js");
+  const cat = GD.CATEGORIES.find(c => c.id === "feel");
+  ok("16a. F11, F2, F1 and F3, all both tiers, in their own group, How you feel; F11 read, with no walk; F2 and F11 support first, F1 and F3 at the end", !!cat && cat.name === "How you feel" && F.every(id => g(id)?.cat === "feel" && g(id)?.tiers.join() === "free,plan") && g("F11")?.readOnly && !g("F11")?.walk && g("F11")?.support === "first" && g("F2")?.support === "first" && g("F1")?.support === "end" && g("F3")?.support === "end" && ["F2", "F1", "F3"].every(id => !g(id)?.readOnly), F.filter(id => !g(id)).join(","));
+  // Shown words: everything but the search words.
+  const shown = id => JSON.stringify({ ...(g(id) || {}), keywords: [] }).replace(/\*\*/g, "");
+  const nums = F.filter(id => /\d{3}|SHOUT|Samaritans|Childline|NHS 111|999/i.test(shown(id).replace(/\b1 min\b|\*\*5\*\*|\b5\b|5-minute/g, "")));
+  ok("16b. ⚕️ the support lines are never written into a guide: no number, no service named, in any of the four (they are drawn from support-lines.js)", !nums.length && F.every(id => !!g(id)), nums.join(","));
+  const claims = F.filter(id => /\b(treat\w*|cure\w*|heal|heals|healing|fix\w*|reduc\w*|improv\w*|reliev\w*|therap\w*|will help|helps you)\b/i.test(shown(id)));
+  ok("16c. ⚕️ never a claim: no treating, fixing, reducing, improving or relieving in any of the four", !claims.length && F.every(id => !!g(id)), claims.join(","));
+
+  // F11: the support lines at once, nothing to tap through.
+  const open = async (id, tier = "personal", young = false) => {
+    person({ tier });
+    if (young) { store.set("consent.ageGroup", "young-16"); store.set("consent.ageGroupNext", "2027-12"); }
+    router.helpFrom = "noticing"; router.helpOpen = { screen: "guide", id }; await go("help"); await sleep(30);
+    return main.querySelector(".help-view");
+  };
+  const v11 = await open("F11");
+  const lead = v11?.querySelector(".help-lead"), lines = v11?.querySelector("[data-support-lines]");
+  const adult = SL.SUPPORT_LINES.every(s => txt(lines).includes(s.name) && txt(lines).includes(s.label) && [...lines.querySelectorAll("a")].some(a => a.getAttribute("href") === s.href));
+  ok("16d. ⚕️ F11 opens on the support lines at once, straight under its first line, every line and link as support-lines.js has it; no Guide me, nothing to tap first", !!lead && lead.nextElementSibling === lines && adult && !v11.querySelector('[data-help="go"]') && txt(v11.querySelector("h1")) === "I need to talk to someone", JSON.stringify([!!lead, lead?.nextElementSibling === lines, adult, !v11?.querySelector('[data-help="go"]'), [...(lines?.querySelectorAll("a") || [])].map(a => a.getAttribute("href"))]));
+  ok("16e. F11's card says where else they are and that nothing decides whether they show; its last line is Still stuck?'s own, word for word", /Good to know/.test(txt(v11)) && /foot of Wellbeing/.test(txt(v11)) && /doesn’t read your check-in or your journal/.test(txt(v11)) && readFileSync(new URL("js/views/help.js", ROOT), "utf8").includes(`We can’t answer questions about your health. Your GP or a pharmacist can.`) && g("F11")?.read.at(-1).say === "We can’t answer questions about your health. Your GP or a pharmacist can.");
+  const vy = await open("F11", "free", true);
+  const ylines = vy?.querySelector("[data-support-lines]");
+  ok("16f. ⚕️ F11 for the 16-17 version: its own lines, Childline first, and a trusted adult named", AV.isYoung() && !!ylines && /^Childline/.test(txt(ylines.querySelector("li"))) && txt(ylines).includes(AV.YOUNG_SUPPORT_LEDE) && vy.querySelector(".help-lead")?.nextElementSibling === ylines, ylines ? txt(ylines).slice(0, 120) : "none");
+  // F2 first, F1 and F3 after Guide me; Did that work? for all four, and not for others.
+  const order = async (id, tier) => { const v = await open(id, tier); const l = v?.querySelector("[data-support-lines]"), go = v?.querySelector('[data-help="go"]'), st = v?.querySelector("#help-steps-h");
+    return l && go && st ? { before: !!(l.compareDocumentPosition(st) & 4) && !!(l.compareDocumentPosition(go) & 4), after: !!(go.compareDocumentPosition(l) & 4) } : null; };
+  const o2 = await order("F2", "personal"), o2f = await order("F2", "free"), o1 = await order("F1", "free"), o3 = await order("F3", "personal");
+  ok("16g. ⚕️ F2 has the support lines early, before its steps and Guide me (both tiers); F1 and F3 after Guide me", o2?.before && o2f?.before && o1?.after && o3?.after && !o1?.before && !o3?.before, JSON.stringify([o2, o2f, o1, o3]));
+  const doneHas = async id => { person({ tier: "free" }); router.helpFrom = "noticing"; router.helpOpen = { screen: "done", id }; await go("help"); await sleep(30); return !!main.querySelector(".help-view [data-support-lines]") && /Did that work\?/.test(txt(main.querySelector("h1"))); };
+  const dones = []; for (const id of ["F2", "F1", "F3"]) dones.push(await doneHas(id));
+  const e1Done = await doneHas("E1");
+  const e1Over = await open("E1", "free");
+  ok("16h. Did that work? has the support lines for F2, F1 and F3, and not for a guide without them (E1); E1's overview has none either", dones.every(Boolean) && !e1Done && !e1Over?.querySelector("[data-support-lines]"), JSON.stringify([dones, e1Done]));
+  ok("16i. F2's end points to them: Did that work? has people you can talk to", /\*\*Did that work\?\*\* has people you can talk to/.test(g("F2")?.end || ""));
+
+  // ⚕️ The wellbeing words, word for word.
+  const say = (id, target, way = 0) => GD.plainSay(GD.stepsOf(g(id)?.ways?.[way]).find(s => s.target === target)?.say || "");
+  const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
+  const ex = BREATHING_TYPES.find(t => t.id === "exhale"), box = BREATHING_TYPES.find(t => t.id === "box");
+  ok("16j. ⚕️ F1's Calmer and F3's Grounded are Move to feel better's own lines, word for word", say("F1", "feel-calm") === `Tap ${FEELINGS.calm.label}: ${lc(FEELINGS.calm.line)}.` && say("F3", "feel-ground") === `Tap ${FEELINGS.ground.label}: ${lc(FEELINGS.ground.line)}.`, `${say("F1", "feel-calm")} | ${say("F3", "feel-ground")}`);
+  ok("16k. ⚕️ Extended exhale and Box breathing are Breathing's own words (out for longer than in; even and steady)", say("F1", "bs-type-exhale", 1) === `Tap ${ex.label}: ${lc(ex.tagline)}.` && GD.plainSay(nq("F1", /instead/).answer || "").includes(`${box.label} is ${lc(box.tagline)}`) && GD.plainSay(nq("F3", /Breathing instead/).answer || "").includes(`${box.label} is ${lc(box.tagline)}`) && GD.plainSay(nq("F1", /even and steady/).answer || "").includes(box.label), say("F1", "bs-type-exhale", 1));
+  person({ tier: "free" }); await go("noticing"); await sleep(40);
+  const jt = GE.findTarget("wb-journal");
+  const jsub = txt(jt?.querySelector(".wb-practice__sub"));
+  ok("16l. ⚕️ F2's Journal step and Not quite say the Journal tile's own words; Rest counts is E2's, word for word", !!jt && jsub === "Write anything. Only you can read it." && say("F2", "wb-journal", 1).endsWith(jsub) && GD.plainSay(nq("F2", /write it down/).answer || "").endsWith(jsub) && nq("F2", /moving/).answer === nq("E2", /rather rest/).answer, jsub);
+
+  // F2, from the real screens: what the check-in does, and what it doesn't.
+  const wbSug = txt(GE.findTarget("wb-suggest"));
+  const anyLine = txt(main.querySelector(".wb-coach"));
+  person({ tier: "free" }); store.set("lastCheckin", { timestamp: new Date().toISOString(), date: new Date().toDateString(), energy: 6, mood: 3, sore: [] });
+  await go("noticing"); await sleep(40);
+  const lowLine = txt(main.querySelector(".wb-coach"));
+  ok("16m. F2 on Wellbeing: Suggested now has Start; with no check-in it claims nothing; after a heavy-going mood it says so, from the check-in, as F2 says", /Suggested now/.test(wbSug) && /Start/.test(wbSug) && anyLine === "Any time you like." && lowLine === "You said today's been heavy going. Slow breathing might help." && /If you’ve checked in today, it’s chosen from that, and nothing else/.test(g("F2")?.ways?.[1]?.parts?.[0]?.steps?.[1]?.say || ""), `${anyLine} | ${lowLine}`);
+  person({ tier: "personal" }); store.set("lastCheckin", { timestamp: new Date().toISOString(), date: new Date().toDateString(), energy: 6, mood: 3, sore: [] });
+  router.pathStart = { door: "feel" }; await go("path"); await sleep(60);
+  const fl = GE.findTarget("feel-list");
+  const sugRow = [...(fl?.querySelectorAll(".path-row") || [])].find(r => /Suggested/.test(txt(r)));
+  person({ tier: "personal" }); router.pathStart = { door: "feel" }; await go("path"); await sleep(60);
+  const noSug = ![...(GE.findTarget("feel-list")?.querySelectorAll(".path-row") || [])].some(r => /Suggested/.test(txt(r)));
+  ok("16n. F2 on the Plan: after a low mood, one feeling says Suggested, with what you told it; with no check-in, none does, as F2's If you’ve checked in today says", !!sugRow && /You said/.test(txt(sugRow)) && noSug && /^If you’ve checked in today, one says \*\*Suggested\*\*/.test(GD.stepsOf(g("F2")?.ways?.[0]).find(s => s.target === "feel-list")?.say || ""), sugRow ? txt(sugRow) : "no Suggested");
+
+  // F1 on Free: Breathing › Extended exhale, lengths from 1 min; the session has Exit.
+  person({ tier: "free" }); await go("breathing-session"); await sleep(40);
+  click(GE.findTarget("bs-type-exhale")); await sleep(60);
+  const durs = [...(GE.findTarget("bs-durations")?.querySelectorAll("button") || [])].map(txt);
+  const BSsrc = readFileSync(new URL("js/views/breathing-session.js", ROOT), "utf8");
+  ok("16o. F1: Extended exhale's lengths start at 1 min, as F1 says, and a session has Exit", durs.length >= 3 && /^1 min/.test(durs[0]) && /from \*\*1 min\*\*/.test(GD.stepsOf(g("F1")?.ways?.[1]).at(-1)?.say || "") && /aria-label="Exit breathing session">Exit</.test(BSsrc) && /\*\*Exit\*\* stops it/.test(GD.stepsOf(g("F1")?.ways?.[1]).at(-1)?.say || ""), durs.join(" / "));
+  click(main.querySelector("#bs-back-btn")); await sleep(40);   // back to the picker, as a person would
+  await go("noticing");
+  // F3 on Free: Mindful awareness's 5 minutes, Breath Awareness then a Short Body Scan.
+  person({ tier: "free" }); store.set("safetyAckLog", Array.from({ length: 5 }, () => ({ at: new Date().toISOString(), textVersion: HURT_AND_ACHE_VERSION, surface: "fixture" })));
+  await go("noticing"); await sleep(40); click(GE.findTarget("wb-mindful")); await sleep(80);
+  const qd = GE.findTarget("quiet-durations");
+  click(qd?.querySelector('[data-duration="5"]')); await sleep(60);
+  const begin = txt(main.querySelector("#quiet-mindful-start-btn"));
+  const QS = readFileSync(new URL("js/views/quiet-session.js", ROOT), "utf8");
+  const five = (QS.match(/\n  5: \[([\s\S]*?)\n  \],/) || [])[1] || "";
+  const names = [...five.matchAll(/name: "([^"]+)"/g)].map(m => m[1]);
+  ok("16p. F3: Mindful awareness's 5 minutes are Breath Awareness, then a Short Body Scan, with Begin 5-minute session, as F3 says", !!qd && begin === "Begin 5-minute session" && names.join() === "Breath Awareness,Short Body Scan" && /\*\*5\*\* for \*\*Breath Awareness\*\*, then a \*\*Short Body Scan\*\*\. Then tap \*\*Begin 5-minute session\*\*/.test(GD.stepsOf(g("F3")?.ways?.[1]).at(-1)?.say || ""), `${begin} | ${names}`);
+  ok("16q. F3's Something gentler on Free is E1's own words (about ten minutes of easy moving)", nq("F3", /Moving/).answer === nq("E1", /Something easy/).answer);
+  await go("today");
+
+  // Walking changes nothing: no journal entry, nothing logged; on Free no check-in. (On the Plan, Move to
+  // feel better asks the day's check-in first, once a day, and the person answers it: the walk does that, not the guide.)
+  for (const [id, tier] of [["F2", "free"], ["F1", "free"], ["F3", "free"], ["F2", "personal"], ["F1", "personal"], ["F3", "personal"]]) {
+    person({ tier }); await go("today");
+    const ci = () => (tier === "free" ? store.get("lastCheckin") || null : null);
+    const before = JSON.stringify([store.get("journalEntries") || [], store.get("activityLog") || [], ci()]);
+    if (g(id)) await walk(g(id), GD.wayFor(g(id)), `${tier === "free" ? "Free" : "the Plan"}, nothing changed`); else ok(`4. ${id}: walked`, false, "missing");
+    ok(`16r. ${id} on ${tier === "free" ? "Free" : "the Plan"}: the walk changes nothing (journal, activity${tier === "free" ? ", check-in" : ""})`, JSON.stringify([store.get("journalEntries") || [], store.get("activityLog") || [], ci()]) === before, before);
+  }
+
+  // Search, and On this screen.
+  const finds = [["talk to someone", "F11"], ["samaritans", "F11"], ["crisis", "F11"], ["suicidal", "F11"], ["can't cope", "F11"], ["low", "F2"], ["sad", "F2"], ["stressed", "F1"], ["wound up", "F1"], ["anxious", "F3"], ["busy head", "F3"], ["overthinking", "F3"]].filter(([q, id]) => !GD.searchGuides(q).some(x => x.id === id));
+  ok("16s. search: talk to someone, samaritans, crisis, suicidal, can't cope, low, sad, stressed, wound up, anxious, busy head and overthinking each find their guide", !finds.length, finds.map(f => f[0]).join(","));
+  const here = {};
+  for (const tier of ["free", "personal"]) { person({ tier }); here[tier] = GD.guidesFor("noticing").map(x => x.id); here[tier + "B"] = GD.guidesFor("breathing-session").map(x => x.id); }
+  ok("16t. On this screen on Wellbeing leads with F11, then F2, on both tiers; Breathing offers F1", ["free", "personal"].every(t => here[t][0] === "F11" && here[t][1] === "F2" && here[t + "B"].includes("F1")), JSON.stringify(here));
+  person({ tier: "free" }); await go("noticing"); router.helpFrom = "noticing"; router.helpOpen = { screen: "home" }; await go("help"); await sleep(30);
+  const hereW = txt(main.querySelector("#help-here-h")?.parentElement);
+  ok("16u. Help from Wellbeing: On this screen: Wellbeing, with I need to talk to someone first", /^On this screen: Wellbeing I need to talk to someone/.test(hereW), hereW.slice(0, 120));
   await go("today");
 }
 

@@ -1,6 +1,11 @@
 /**
  * js/views/noticing.js - Wellbeing Hub Landing View
  *
+ * 10 Dec 2026 v17 - N4g HOW-TO GUIDES, Wellbeing, support first. Guide
+ *   markers only, for How do I…? F1, F2 and F3: Suggested now (wb-suggest),
+ *   and the Breathing, Mindful awareness and Journal tiles (wb-breathe,
+ *   wb-mindful, wb-journal). Nothing on screen changes.
+ *
  * 26 Nov 2026 v16 - WB-NAMES (found by axe in P-41 S2, WCAG 2.5.3 Label in
  *   Name). The four practice tiles' spoken names did not start with their
  *   visible words ("Breathing exercises — five types…" for "Breathing"). The
@@ -322,7 +327,7 @@ export function render() {
       </div>
 
       <!-- SMOOTH-P4b. One practice, one tap. -->
-      <section class="card wb-suggest k-green" aria-labelledby="wb-suggest-h">
+      <section class="card wb-suggest k-green" aria-labelledby="wb-suggest-h" data-guide-target="wb-suggest">
         <div class="wb-suggest__head">
           <span class="kind-tile kind-tile--lg">${lineIcon("breath", 26)}</span>
           <div>
@@ -367,19 +372,19 @@ export function render() {
              Architecture, 12 Aug 2026, sections 9 and 18): everything in
              Wellbeing is free; the paid thing is the long version, never this. -->
         <div class="wb-practices">
-          <button class="wb-practice k-green" id="noticing-breathe-btn">
+          <button class="wb-practice k-green" id="noticing-breathe-btn" data-guide-target="wb-breathe">
             <span class="kind-tile">${lineIcon("breath")}</span>
             <span class="wb-practice__name">Breathing</span>
             <span class="wb-practice__sub">Five types. Any duration.</span>
           </button>
 
-          <button class="wb-practice k-green" id="noticing-mindful-btn">
+          <button class="wb-practice k-green" id="noticing-mindful-btn" data-guide-target="wb-mindful">
             <span class="kind-tile">${lineIcon("mind")}</span>
             <span class="wb-practice__name">Mindful awareness</span>
             <span class="wb-practice__sub">5, 10, 15, or 20 minutes. Guided, with a timer.</span>
           </button>
 
-          <button class="wb-practice k-green" id="noticing-journal-btn">
+          <button class="wb-practice k-green" id="noticing-journal-btn" data-guide-target="wb-journal">
             <span class="kind-tile">${lineIcon("pencil")}</span>
             <span class="wb-practice__name">Journal</span>
             <span class="wb-practice__sub">Write anything. Only you can read it.</span>

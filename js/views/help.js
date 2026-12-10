@@ -1,6 +1,16 @@
 /**
  * js/views/help.js
- * 08 Dec 2026 v3
+ * 10 Dec 2026 v4
+ *
+ * v4 - N4g HOW-TO GUIDES, Wellbeing, support first (goals F11, F2, F1, F3).
+ *   A guide with `support` carries the support lines, drawn by
+ *   supportLinesHTML (so the 16-17 version sees its own): "first", at
+ *   once, under the guide's first line, before anything to read or tap
+ *   (F11 I need to talk to someone, F2 I feel low); "end", after Guide me
+ *   through it (F1, F3). Did that work? shows them too, for each of these.
+ *   A read guide with no walk has no Guide me (F11: nothing to tap
+ *   through), and may name its card (readHeading). On this screen names
+ *   Breathing. Nothing else changes.
  *
  * v3 - N4c HOW-TO GUIDES. Log what I did's screen has a guide now (B7), so
  *   On this screen names it by its heading, Log an Activity (it would have
@@ -49,6 +59,7 @@ const SCREEN_NAMES = {
   "plan-share": "Share your plan", "progress-share": "Share your progress", privacy: "Privacy", upgrade: "The Plan",
   "saved-sessions": "Saved sessions", "activity-log": "Log an Activity", "know-what": "I know what I want", "build-session": "Build a session",
   "class-list": "Classes", classes: "Classes", "my-programme": "My programme", "weekly-plan": "Your week",
+  "breathing-session": "Breathing",
 };
 export const screenName = v => SCREEN_NAMES[v] || "where you were";
 
@@ -133,30 +144,41 @@ export function HelpView(router) {
       return `${backBtn("How do I…?")}
         <h1 class="help-title" tabindex="-1">${esc(g.title)}</h1>
         <p class="help-lead">${esc(g.outcome)}</p>
-        <section class="look-card sa-card" aria-labelledby="help-steps-h"><h2 class="sa-card__label" id="help-steps-h">What happens</h2>
+        ${support(g, "first")}
+        <section class="look-card sa-card" aria-labelledby="help-steps-h"><h2 class="sa-card__label" id="help-steps-h">${esc(g.readHeading || "What happens")}</h2>
           <ol class="help-steps">${lines.map(l => `<li>${sayHTML(l.say, esc)}</li>`).join("")}</ol></section>
         ${walk && wayFor(walk) ? `<button type="button" class="btn btn-primary btn-large btn-full" data-help="go" data-walk="${walk.id}">Guide me through it</button>
           <p class="help-sub help-after">I’ll ring each button on the real screen and tell you the next step as you go. You can stop at any time.</p>` : ""}
-        ${notQuite(g)}`;
+        ${notQuite(g)}
+        ${support(g, "end")}`;
     }
     const way = wayFor(g);
     if (!way) {
       return `${backBtn("How do I…?")}
         <h1 class="help-title" tabindex="-1">${esc(g.title)}</h1>
         <p class="help-lead">${esc(g.outcome)}</p>
-        <p class="help-sub">${sayHTML(g.noWay || "This doesn’t apply to you yet.", esc)}</p>`;
+        ${support(g, "first")}
+        <p class="help-sub">${sayHTML(g.noWay || "This doesn’t apply to you yet.", esc)}</p>
+        ${support(g, "end")}`;
     }
     const n = way.parts.reduce((a, p) => a + p.steps.length, 0);
     const many = way.parts.length > 1;
     return `${backBtn("How do I…?")}
       <h1 class="help-title" tabindex="-1">${esc(g.title)}</h1>
       <p class="help-lead">${sayHTML(g.outcome, esc)}</p>
+      ${support(g, "first")}
       <section class="look-card sa-card" aria-labelledby="help-steps-h">
         <h2 class="sa-card__label" id="help-steps-h">${many ? `${way.parts.length === 2 ? "Two" : way.parts.length} parts, ${n} steps` : `${n} step${n === 1 ? "" : "s"}`}</h2>
         ${way.parts.map(p => `${many || p.name ? `<p class="help-steps__part">${esc(p.name || "")}</p>` : ""}<ol class="help-steps">${p.steps.map(s => `<li>${sayHTML(s.alts ? s.alts.map(a => a.say).join(" Or: ") : s.say, esc)}</li>`).join("")}</ol>`).join("")}
       </section>
       <button type="button" class="btn btn-primary btn-large btn-full" data-help="go" data-walk="${g.id}">Guide me through it</button>
-      <p class="help-sub help-after">I’ll ring each button on the real screen and tell you the next step as you go. You can stop at any time.</p>`;
+      <p class="help-sub help-after">I’ll ring each button on the real screen and tell you the next step as you go. You can stop at any time.</p>
+      ${support(g, "end")}`;
+  }
+
+  /** v4. The support lines, in their own words, where the guide puts them. */
+  function support(g, where) {
+    return g && g.support === where ? supportLinesHTML(`help-guide-support`) : "";
   }
 
   function notQuite(g, heading = "Not quite?") {
@@ -178,7 +200,8 @@ export function HelpView(router) {
     return `<h1 class="help-title" tabindex="-1">Did that work?</h1>
       <button type="button" class="btn btn-primary btn-large btn-full" data-help="yes">Yes, back to where I was</button>
       ${g ? notQuite(g) : ""}
-      <p class="help-sub help-after">Optional. Nothing is recorded about your answer.</p>`;
+      <p class="help-sub help-after">Optional. Nothing is recorded about your answer.</p>
+      ${g && g.support ? supportLinesHTML("help-done-support") : ""}`;
   }
 
   function render(focus = true) {
