@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 10 Dec 2026 v780
+ *
+ * v780 - N4f HOW-TO GUIDES, Time and energy (overnight queue, item N4): three How do I…? guides (I've only got 10 minutes; I'm tired; an easier or harder day, the Plan). No new files.
+ *
  * 09 Dec 2026 v779
  *
  * v779 - N4e HOW-TO GUIDES, Your body (overnight queue, item N4): five How do I…? guides (something hurts; stiff or tight, the Plan; coming back after time off; can't get down to the floor; a sore area that's better now). No new files.
@@ -4435,7 +4439,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v779";
+const CACHE_NAME = "alongside-v780";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4527,7 +4531,7 @@ const SHELL_HASHES = {
   "./js/views/stretch-arc.js": "aab4c04531021935",
   "./js/views/checkin.js": "f59e6d3b27f36b50",
   "./js/views/checkin-mini.js": "c647f4da71feddde",
-  "./js/views/coach-proposal.js": "c8f548d3c2e5db8c",
+  "./js/views/coach-proposal.js": "2c1a1463983bb0ef",
   "./js/views/workout.js": "bdb175d02caf0523",
   "./js/views/progress.js": "8de368b55e8513e3",
   "./js/views/settings.js": "8a3616ca19f74118",
@@ -4567,7 +4571,7 @@ const SHELL_HASHES = {
   "./js/data/tier-table.js": "07e78f5fe864ba96",
   "./js/views/know-what.js": "e84fee3e6d9d3af0",
   "./js/views/plan-home.js": "0dbeee85fcf71c48",
-  "./js/views/path.js": "2f4e96d67d5c744c",
+  "./js/views/path.js": "a592a0c7eff388e5",
   "./js/plan-look.js": "7674d8fbf5101aa9",
   "./js/views/plan-finish.js": "d3901b6355f55542",
   "./js/data/outside.js": "3af4ea46bd898084",
@@ -4616,7 +4620,7 @@ const SHELL_HASHES = {
   "./js/data/pdf-lite.js": "b924b197ae7f46fe",
   "./js/views/plan-share.js": "901020147b5edeee",
   "./js/guide.js": "5a0fdd80790faafe",
-  "./js/data/guides.js": "2ded2b55f73fb4fb",
+  "./js/data/guides.js": "581874ebab049654",
   "./js/views/help.js": "408c1cc840ab2af3",
   "./css/components/help.css": "1ea3aee117dc9aee",
   "./css/components/your-week.css": "976588b9f88022e4",

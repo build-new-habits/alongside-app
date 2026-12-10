@@ -1,5 +1,13 @@
 /**
  * views/path.js
+ * 10 Dec 2026 v24
+ *
+ * v24 - N4f HOW-TO GUIDES, Time and energy. Guide markers only, for How do
+ *   I…? E1, E2 and E4: Build it for me under How would you like it?
+ *   (path-build-me), its How long have you got? (build-len) and Build my
+ *   session (path-build); Move to feel better's Worn out (feel-worn) and
+ *   its list of sessions (feel-progs). Nothing on screen changes.
+ *
  * 09 Dec 2026 v23
  *
  * v23 - N4e HOW-TO GUIDES. Guide markers only, for How do I…? D3: Stretch's
@@ -507,7 +515,7 @@ export function PathView(router) {
       const n = savedFor(st.door, st.place).length;
       return `${bar(3, 3)}${heading("How would you like it?")}
         <ul class="path-list">
-          ${row({ v: "coach", t: "Build it for me", d: "Shaped by today’s check-in and what you’ve told me", icon: "fresh", kind: DOOR[st.door].kind, tint: true })}
+          ${row({ v: "coach", t: "Build it for me", d: "Shaped by today’s check-in and what you’ve told me", icon: "fresh", kind: DOOR[st.door].kind, tint: true, gt: "path-build-me" })}
           ${readyFor(st.door, st.place).length ? row({ v: "ready", t: "Ready-made sessions", d: `${readyFor(st.door, st.place).length} to choose from, warm-up and stretch included` }) : ""}
           ${row({ v: "own", t: "Build my own", d: "Choose each move, with help when you want it" })}
           ${row({ v: "asgo", t: "Make it up as I go", d: "Go to an exercise, log your sets, then choose the next" })}
@@ -550,9 +558,9 @@ export function PathView(router) {
       const cur = st.blen || (BUILD_LENGTHS.find(([c]) => c === cat)?.[0]) || "short";
       st.blen = cur;
       return `${heading("How long have you got?")}
-        ${radios("blen", "Length", BUILD_LENGTHS.map(([c, m]) => [c, `${m} min`]), cur)}
+        ${radios("blen", "Length", BUILD_LENGTHS.map(([c, m]) => [c, `${m} min`]), cur, "build-len")}
         <p class="path-small">${checkinToday() ? "I’ll fit it to today’s check-in." : "You haven’t checked in today, so I’ll keep it steady."}</p>
-        <button type="button" class="btn btn-primary btn-full" id="path-build">Build my session</button>`;
+        <button type="button" class="btn btn-primary btn-full" id="path-build" data-guide-target="path-build">Build my session</button>`;
     },
     activity() {
       return `${bar(2, 3)}${heading("What are you doing?")}
@@ -738,7 +746,7 @@ export function PathView(router) {
       const sug = st.helped || feelingToday();
       return `${bar(1, 2)}${heading("How are you feeling?")}
         <ul class="path-list">
-          ${Object.entries(FEELINGS).map(([id, f]) => row({ v: id, t: f.label, icon: f.icon, kind: "green", tint: sug?.feeling === id,
+          ${Object.entries(FEELINGS).map(([id, f]) => row({ v: id, t: f.label, icon: f.icon, kind: "green", tint: sug?.feeling === id, gt: id === "worn" ? "feel-worn" : "",
               badge: sug?.feeling === id ? "Suggested" : "", d: esc(f.line) + (sug?.feeling === id ? `<span class="path-why">${esc(sug.reason)}</span>` : "") })).join("")}
           ${row({ v: "surprise", t: "Surprise me", d: "I’ll pick one that fits today", icon: "sparkle", kind: "green" })}
           ${sug ? "" : row({ v: "help", t: "Help me choose", d: "One question about your energy", icon: "unsure", kind: "green", dashed: true })}
@@ -759,7 +767,7 @@ export function PathView(router) {
       return `${bar(2, 2)}${heading(title, f.icon, "green")}
         ${f.before ? `<p class="${st.feeling === "worn" ? "path-note" : "path-coachline"}">${esc(f.before)}</p>` : ""}
         ${radios("flen", "How long have you got?", FEEL_LENGTHS.map(n => [n, `${n} min`]), st.flen)}
-        <ul class="path-list" id="path-progs">
+        <ul class="path-list" id="path-progs" data-guide-target="feel-progs">
           ${mine.map(p => row({ v: p.id, t: p.name, icon: f.icon, kind: "green", tint: p.id === markId, badge: p.id === markId ? "For today" : "",
               d: `${p.minutes} min · ${STYLE[p.style] || ""}${POSITION[p.position] ? ` · ${POSITION[p.position]}` : ""}${p.id === markId && mark ? `<span class="path-why">${esc(mark.reason)}</span>` : ""}` })).join("")}
           ${row({ v: "fresh", t: "A fresh one for me", d: "I’ll put together something new, inside the same gentle rules.", icon: "fresh", kind: "green", dashed: true })}
