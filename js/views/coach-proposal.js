@@ -1,5 +1,13 @@
 /**
  * coach-proposal.js
+ * 10 Dec 2026 v71
+ *
+ * v71 - N4f HOW-TO GUIDES, Time and energy. Guide markers only (data-guide-
+ *   target), for How do I…? E1 and E4: Length (cp-length) and its 10 min
+ *   (cp-ten-min); Something different today (cp-different) and its This,
+ *   but row, Shorter, Easier and Harder (cp-diff-this). Nothing on screen
+ *   changes, on either tier.
+ *
  * 24 Nov 2026 v70
  *
  * v70 - P-46 WAVE 8 FIX. The first session from Getting started says "Your
@@ -1420,7 +1428,7 @@ export function CoachProposalView(router) {
             ].map(([label, id, chip, value]) => `
               <li class="cp-assumptions__row">
                 <span class="cp-assumptions__label">${label}</span>
-                <button class="btn btn-secondary cp-assumptions__change" id="${id}"
+                <button class="btn btn-secondary cp-assumptions__change" id="${id}"${id === 'cp-time' ? ' data-guide-target="cp-length"' : ''}
                         aria-label="${label}: ${value}. Change"
                         ${chip ? `aria-expanded="${chipOpen === chip}" aria-controls="${id}-choices"` : ''}>
                   ${value}
@@ -1610,7 +1618,7 @@ export function CoachProposalView(router) {
    */
   function _renderChipChoices(chip, id, label) {
     const items = chip === 'time'
-      ? Object.values(AVAILABLE_TIME_WINDOW_MINUTES).map(m => [`data-pick-time="${m}"`, `${m} min`, m === _getAvailableTimeMinutes()])
+      ? Object.values(AVAILABLE_TIME_WINDOW_MINUTES).map(m => [`data-pick-time="${m}"${m === 10 ? ' data-guide-target="cp-ten-min"' : ''}`, `${m} min`, m === _getAvailableTimeMinutes()])
       : ['home', 'gym', 'outside'].map(l => [`data-pick-loc="${l}"`, _locationLabel(l), l === _currentLocation()]);
     return `
       <li class="cp-assumptions__choices" id="${id}-choices" role="group" aria-label="${label}">
@@ -1912,10 +1920,10 @@ export function CoachProposalView(router) {
     const btn = (attr, label) => `<button class="btn btn-secondary cp-different__btn" ${attr}>${label}</button>`;
     return `
       <details class="cp-different">
-        <summary class="cp-different__summary">Something different today</summary>
+        <summary class="cp-different__summary" data-guide-target="cp-different">Something different today</summary>
         <div class="cp-different__body">
           <p class="cp-different__label" id="cp-diff-this">This, but</p>
-          <div class="cp-different__row" role="group" aria-labelledby="cp-diff-this">
+          <div class="cp-different__row" role="group" aria-labelledby="cp-diff-this" data-guide-target="cp-diff-this">
             ${btn('data-different="shorter"', 'Shorter (20 min)')}
             ${btn(`data-different="easier" aria-pressed="${adjust < 0}"`, 'Easier')}
             ${btn(`data-different="harder" aria-pressed="${adjust > 0}"`, 'Harder')}

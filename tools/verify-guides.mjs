@@ -1,5 +1,25 @@
 /**
  * tools/verify-guides.mjs
+ * 10 Dec 2026 v13
+ *
+ * v13 - N4f HOW-TO GUIDES, Time and energy: E1 I've only got 10 minutes
+ *   (both tiers), E2 I'm tired (both), E4 an easier or harder day (the
+ *   Plan) (goals E1, E2, E4, approved 19 Nov). Added, nothing loosened:
+ *   E1, E2 and E4 walked in TEST 4 on the Plan, and E1 and E2 on Free;
+ *   TEST 15 does what each says on the real screens and checks the result:
+ *   10 min at How long have you got? builds Today's plan for 10 minutes,
+ *   and on Free, Length then 10 min makes it about 10; Shorter (20 min), A
+ *   10-minute snack (under both doors) and Something gentler are where
+ *   E1's Not quite says; Worn out's own line, its 5 minute start, its
+ *   short sessions and its GP line, word for word; Running on empty or Low
+ *   at Free's check-in makes the plan shorter (Okay does not), and on the
+ *   Plan chooses Worn out's very gentle and short; Easier is one set fewer
+ *   on each main exercise, Harder puts it back, then one more; a lighter
+ *   day offers Keep my usual plan and Harder does the same; Good offers One
+ *   more set on each; Change today has Rest today, Rest counts; none is
+ *   offered to walk on a hard day or on Free once checked in, and each says
+ *   what to do; search; On this screen. Red on alongside-v779.
+ *
  * 09 Dec 2026 v12
  *
  * v12 - N4e HOW-TO GUIDES, Your body: D2 something hurts ⚕️, D3 stiff or
@@ -390,6 +410,12 @@ const FIX = {
   "D3:stretchDoor": { tier: "personal" },
   "D5:always": { tier: "personal" },
   "D6:hasSore": { tier: "personal", sore: true },
+  // v13. N4f, time and energy (TEST 15 proves what they say).
+  "E1:trendDoor": { tier: "personal" },
+  "E1:freeNew": { tier: "free" },
+  "E2:feelDoor": { tier: "personal" },
+  "E2:freeNew": { tier: "free" },
+  "E4:trendDoor": { tier: "personal" },
 };
 const PLAN = "Morning routine\nCat-cow | 2 x 10\nGlute bridge | 3 x 12\n\nGym A\nGoblet squat | 3 x 10\nLat pulldown | 3 x 10";
 const pick = (el, label) => {
@@ -971,6 +997,155 @@ console.log("\nTEST 14 - N4e: your body, what D2 to D6 say, from the screens");
   router.pathStart = { door: "stretch" }; await go("path"); router.helpFrom = "path"; router.helpOpen = { screen: "home" }; await go("help"); await sleep(30);
   const hereP = txt(main.querySelector("#help-here-h")?.parentElement);
   ok("14t. On this screen: D3 on Choosing a session (with C5); D4 with D1 on Today's plan", /On this screen: Choosing a session/.test(hereP) && hereP.includes(g("D3")?.title || "§") && hereP.includes(g("C5")?.title || "§") && ["D1", "D4"].every(id => GD.guidesFor("coach-proposal").some(x => x.id === id)), hereP.slice(0, 200));
+  await go("today");
+}
+
+console.log("\nTEST 15 - N4f: time and energy, what E1, E2 and E4 say, from the screens");
+{
+  const g = id => GD.guideById(id);
+  const steps = id => GD.stepsOf((g(id)?.ways || [])[0]);
+  const nq = (id, re) => (g(id)?.notQuite || []).find(n => re.test(n.q)) || {};
+  const { FEELINGS } = await import(B + "data/feel-programmes.js");
+  const setRadio = (name, value) => { const r = main.querySelector(`input[name="${name}"][value="${value}"]`); if (r) { r.checked = true; r.dispatchEvent(new dom.window.Event("change", { bubbles: true })); } return !!r; };
+  const row = (gt, v) => main.querySelector(`[data-guide-target="${gt}"] .path-row[data-v="${v}"]`) || main.querySelector(`.path-row[data-v="${v}"][data-guide-target="${gt}"]`);
+  const lengthNow = () => txt(GE.findTarget("cp-length"));
+  const status = () => txt(document.getElementById("cp-plan-status"));
+  const setsSum = () => [...main.querySelectorAll(".cp-plan__row")].reduce((n, r) => n + Number((txt(r).match(/(\d+) × /) || [0, 0])[1]), 0);
+  async function answerCheckin(energy = "Okay") {
+    for (let q = 0; q < 6 && router.currentView === "checkin"; q++) {
+      await until(() => GE.findTarget(["energy", "mood", "sore"]) || router.currentView !== "checkin", 3000);
+      const grp = GE.findTarget(["energy", "mood", "sore"]); if (!grp) break;
+      const which = grp.getAttribute("data-guide-target");
+      const btns = [...grp.querySelectorAll("button")];
+      click(which === "energy" ? btns.find(b => txt(b) === energy) : which === "mood" ? btns.find(b => txt(b) === "Okay") : btns[0]);
+      await sleep(150);
+    }
+    await until(() => router.currentView !== "checkin", 3000); await sleep(200);
+  }
+  /** Get stronger › Home › Whole body › Build it for me, then How long have you got?, then Build my session. */
+  async function build(len = null) {
+    router.pathStart = { door: "stronger" }; await go("path"); await sleep(40);
+    click(row("path-where", "home")); await sleep(40);
+    click(row("path-part", "whole")); await sleep(40);
+    click(GE.findTarget("path-build-me")); await sleep(60);
+    const lens = txt(GE.findTarget("build-len"));
+    if (len) setRadio("blen", len); await sleep(30);
+    click(GE.findTarget("path-build"));
+    await until(() => router.currentView === "coach-proposal" && GE.findTarget("cp-length"), 3000); await sleep(150);
+    return lens;
+  }
+
+  ok("15a. E1 and E2 (both tiers) and E4 (the Plan) are there, under When life gets in the way; E3 kept", ["E1", "E2", "E4"].every(id => g(id)?.cat === "life") && g("E1")?.tiers.join() === "free,plan" && g("E2")?.tiers.join() === "free,plan" && g("E4")?.tiers.join() === "plan" && g("E3")?.title === "I want to work towards something", ["E1", "E2", "E4"].filter(id => !g(id)).join(","));
+
+  // E1 on the Plan, done as it says: How long have you got? 10 min, then Build my session.
+  person({ tier: "personal", checkedIn: true });
+  const lens = await build("micro");
+  ok("15b. E1 on the Plan, done: How long have you got? offers 10 min, and Today's plan is built for 10 minutes (Length 10 min, and it says so)", /10 min/.test(lens) && lengthNow() === "10 min" && /10 minutes/.test(txt(main.querySelector(".cp-plan__sentence"))) && /built for 10 minutes/.test(g("E1")?.end || "") && GD.plainSay(steps("E1").find(s => s.target === "build-len")?.say || "").includes("choose 10 min"), `${lens} | ${lengthNow()} | ${txt(main.querySelector(".cp-plan__sentence")).slice(0, 120)}`);
+  // E1's Not quite, from the Plan's own screens: Shorter (20 min), the snack, 5 min under Worn out.
+  const diff = GE.findTarget("cp-different"); click(diff); await sleep(30);
+  ok("15c. E1's Twenty minutes: Something different today has Shorter (20 min), and it makes a 20 minute plan", !!diff && /\*\*Shorter \(20 min\)\*\*/.test(nq("E1", /Twenty/).answer || "") && txt(main.querySelector('[data-different="shorter"]')) === "Shorter (20 min)" && (click(main.querySelector('[data-different="shorter"]')), await sleep(150), lengthNow() === "20 min"), lengthNow());
+  const snackDoors = [];
+  for (const door of ["stronger", "moving"]) {
+    router.pathStart = { door }; await go("path"); await sleep(40);
+    click(row("path-where", "home")); await sleep(40); click(row("path-part", "whole")); await sleep(40);
+    click(GE.findTarget("path-trend")); await sleep(60);
+    const sn = main.querySelector('[data-guide-target="path-trends"] .path-row[data-v="snack"]');
+    if (sn && /^A 10-minute snack/.test(txt(sn)) && /Ten minutes still counts\./.test(txt(sn))) snackDoors.push(door);
+  }
+  ok("15d. E1's quick burst: A 10-minute snack is under Follow a fitness trend on Get stronger and Keep moving, and says Ten minutes still counts.", snackDoors.length === 2 && /\*\*Get stronger\*\* or \*\*Keep moving\*\*, then \*\*Follow a fitness trend\*\* › \*\*A 10-minute snack\*\*\. Ten minutes still counts\./.test(nq("E1", /quick burst/).answer || ""), snackDoors.join(","));
+
+  // E2 on the Plan, done: Move to feel better › Worn out.
+  router.pathStart = { door: "feel" }; await go("path"); await sleep(60);
+  const worn = GE.findTarget("feel-worn");
+  const wornLine = FEELINGS.worn.line;
+  ok("15e. E2: Worn out says Very gentle, short, and easy to stop, as E2's step does", !!worn && txt(worn).includes(wornLine) && GD.plainSay(steps("E2").find(s => s.target === "feel-worn")?.say || "").toLowerCase().includes(wornLine.toLowerCase()), worn ? txt(worn) : "no Worn out");
+  click(worn); await sleep(80);
+  const progs = GE.findTarget("feel-progs");
+  const mins = [...(progs?.querySelectorAll(".path-row") || [])].filter(r => r.dataset.v !== "fresh").map(r => Number((txt(r).match(/(\d+) min/) || [])[1]));
+  const lenOpts = [...main.querySelectorAll('input[name="flen"]')].map(i => i.value);
+  const gp = FEELINGS.worn.before.slice(FEELINGS.worn.before.indexOf("If you"));
+  ok("15f. Worn out's page: How long have you got? starts at 5 min, every session is 8 minutes or under, and its GP line is E2's, word for word", lenOpts[0] === "5" && mins.length > 0 && mins.every(m => m > 0 && m <= 8) && txt(main).includes(gp) && nq("E2", /for weeks/).answer === gp && /from 5 minutes/.test(GD.plainSay(steps("E2").find(s => s.target === "feel-progs")?.say || "")) && /\*\*Move to feel better\*\* starts at \*\*5 min\*\*/.test(nq("E1", /Even shorter/).answer || ""), `${lenOpts.join(",")} | ${mins.join(",")} | ${gp}`);
+  // The Plan's check-in: Running on empty, and the coach chooses very gentle and short.
+  person({ tier: "personal" }); await go("today");
+  click(GE.findTarget("coach-row")); await sleep(100); await answerCheckin("Running on empty");
+  ok("15g. the Plan's check-in, Running on empty: the coach's choice is Worn out's, very gentle and short (E2's outcome)", router.currentView === "path" && /running on empty, so this is very gentle and short/.test(txt(main)) && /shorter and gentler/.test(g("E2")?.outcome || ""), router.currentView + " " + txt(main).slice(0, 140));
+
+  // E2 on Free, done: the check-in's energy word makes Today's plan shorter.
+  const FREE_LINE = "shorter than usual with more time to settle at the end";
+  const freePlan = {};
+  for (const energy of ["Running on empty", "Low", "Okay"]) {
+    person({ tier: "free" }); await go("today");
+    click(GE.findTarget("not-sure")); await sleep(100); await answerCheckin(energy);
+    await until(() => router.currentView === "coach-proposal" && GE.findTarget("cp-length"), 3000); await sleep(150);
+    freePlan[energy] = txt(main);
+  }
+  ok("15h. E2 on Free: Running on empty or Low makes Today's plan shorter than usual, with more time to settle at the end, as E2 ends; Okay does not", freePlan["Running on empty"].includes(FREE_LINE) && freePlan["Low"].includes(FREE_LINE) && !freePlan["Okay"].includes(FREE_LINE) && (g("E2")?.end || "").includes("shorter than usual, with more time to settle at the end"), Object.entries(freePlan).map(([k, v]) => `${k}: ${v.includes(FREE_LINE)}`).join(" | "));
+  // E1 on Free, done: Length, then 10 min.
+  person({ tier: "free" }); await go("today");
+  click(GE.findTarget("not-sure")); await sleep(100); await answerCheckin("Okay");
+  await until(() => router.currentView === "coach-proposal" && GE.findTarget("cp-length"), 3000); await sleep(150);
+  const before = lengthNow();
+  click(GE.findTarget("cp-length")); await sleep(80);
+  const ten = GE.findTarget("cp-ten-min"); click(ten); await sleep(250);
+  const about = Number((txt(main.querySelector(".cp-plan__meta")).match(/About (\d+) min/) || [])[1] || 0);
+  ok("15i. E1 on Free, done: beside Length, the minutes, then 10 min: Length says 10 min, and the plan comes to about 10 minutes", before !== "10 min" && !!ten && txt(ten) === "10 min" && lengthNow() === "10 min" && /10 minutes/.test(status()) && about >= 5 && about <= 15, `${before} -> ${lengthNow()} | ${status()} | about ${about}`);
+  // E1 on Free's Not quite: Something gentler, about ten minutes.
+  person({ tier: "free" }); await go("today");
+  const gentler = [...main.querySelectorAll('[data-action="free-gentler"]')][0];
+  click(gentler); await sleep(100); await answerCheckin("Okay");
+  await until(() => router.currentView === "coach-proposal" && GE.findTarget("cp-length"), 3000); await sleep(150);
+  ok("15j. E1's Something easy (Free): Home's Something gentler gives Today's plan at 10 min", !!gentler && /Something gentler/.test(txt(gentler)) && lengthNow() === "10 min" && /\*\*Something gentler\*\*: about ten minutes/.test(nq("E1", /Something easy/).answer || ""), lengthNow());
+
+  // E4, done: Easier is one set fewer on each main exercise, Harder one more; the other puts it back.
+  person({ tier: "personal", checkedIn: true });
+  await build();
+  const s0 = setsSum();
+  click(GE.findTarget("cp-different")); await sleep(30);
+  const thisBut = GE.findTarget("cp-diff-this");
+  click(thisBut?.querySelector('[data-different="easier"]')); await sleep(150);
+  const easier = status(), s1 = setsSum();
+  click(main.querySelector('[data-different="harder"]')); await sleep(150);
+  const back = status(), s2 = setsSum();
+  click(main.querySelector('[data-different="harder"]')); await sleep(150);
+  const harder = status(), s3 = setsSum();
+  ok("15k. E4, done: Easier says One set fewer on each main exercise and the plan has fewer sets; Harder then puts the sets back as planned; Harder again is one more, as E4 says", easier === "One set fewer on each main exercise." && s1 < s0 && back === "Back to the sets as planned." && s2 === s0 && harder === "One more set on each main exercise." && s3 > s0 && /Easier is one set fewer on each main exercise; Harder is one more\./.test(g("E4")?.outcome || "") && /go back to the sets as planned/.test(g("E4")?.end || "") && /\*\*This, but\*\*/.test(steps("E4").at(-1)?.say || "") && txt(main.querySelector("#cp-diff-this")) === "This, but", `${s0} ${easier} ${s1} | ${back} ${s2} | ${harder} ${s3}`);
+  // E4's Not quite: a lighter day; a good day.
+  person({ tier: "personal", checkedIn: true });
+  const at = n => { const d = new Date(); d.setDate(d.getDate() - n); d.setHours(19, 0, 0, 0); return d.toISOString(); };
+  store.set("activityLog", [1, 2, 3].map(n => ({ id: "w" + n, status: "completed", type: "walk", durationMins: 30, completedAt: at(n), date: at(n) })));
+  await build("standard");
+  const keepBtn = main.querySelector("#cp-lighter-decline");
+  const lighterSaid = /moving a lot lately/.test(txt(main));
+  click(GE.findTarget("cp-different")); await sleep(30);
+  click(main.querySelector('[data-different="harder"]')); await sleep(200);
+  const d = new Date(), local = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  ok("15l. E4's lighter day: Today's plan offers Keep my usual plan, and Harder does the same (the lighter day goes, for today)", lighterSaid && !!keepBtn && txt(keepBtn) === "Keep my usual plan" && /Your usual plan, as you chose\./.test(status()) && store.get("lighterDayDeclinedOn") === local && /\*\*Keep my usual plan\*\*/.test(nq("E4", /lighter/).answer || "") && /\*\*Harder\*\* does the same/.test(nq("E4", /lighter/).answer || ""), `${lighterSaid} ${keepBtn ? txt(keepBtn) : "-"} ${status()}`);
+  person({ tier: "personal" }); store.set("lastCheckin", { timestamp: new Date().toISOString(), date: new Date().toDateString(), energy: 7, mood: 7, sore: [] });
+  await build();
+  ok("15m. E4's good day: with Good at the check-in, a strength plan offers One more set on each", txt(main.querySelector("#cp-offer-more")) === "One more set on each" && /\*\*Good\*\* or \*\*Full of it\*\*, a strength plan offers \*\*One more set on each\*\*/.test(nq("E4", /good today/).answer || ""), txt(main.querySelector("#cp-offer-more")) || "no offer");
+
+  // Rest counts: Change today › Rest today, as E2 says.
+  person({ tier: "personal", week: "session" }); await go("today");
+  click(GE.findTarget("change-today")); await sleep(80);
+  const restRow = [...main.querySelectorAll("button")].find(b => /^Rest today/.test(txt(b)));
+  ok("15n. E2's rest: Change today has Rest today, Rest counts; and Alongside never counts days in a row, as D1 says", !!restRow && /Rest counts/.test(txt(restRow)) && /\*\*Change today\*\*, then \*\*Rest today\*\*/.test(nq("E2", /day in my week/).answer || "") && /never counts days in a row/.test(g("D1")?.outcome || "") && /never counts days in a row/.test(nq("E2", /rather rest/).answer || ""), restRow ? txt(restRow) : "no Rest today");
+
+  // Not offered: a hard day on the Plan (no doors); Free once checked in. Each says what to do.
+  person({ tier: "personal", checkedIn: true }); store.setMyMove({ made: new Date().toISOString(), purposes: ["stronger"], goodDay: "few", hardDay: ["rest"], day: { date: store._localDay(), mode: "hard" } });
+  await go("today"); await sleep(40);
+  const hardNone = ["E1", "E2", "E4"].every(id => !GD.wayFor(g(id))) && !main.querySelector('[data-guide-target^="door-"]');
+  person({ tier: "free", checkedIn: true }); await go("today");
+  const freeNone = ["E1", "E2"].every(id => !GD.wayFor(g(id))) && !GE.findTarget("not-sure");
+  ok("15o. not offered to walk on a hard day (no doors) or on Free once checked in (no Check in); each says what to do instead", hardNone && freeNone && /\*\*Length\*\*, then \*\*10 min\*\*/.test(g("E1")?.noWay || "") && /^Rest counts/.test(g("E2")?.noWay || "") && /\*\*Easier\*\* or \*\*Harder\*\*/.test(g("E4")?.noWay || ""), `${hardNone} ${freeNone}`);
+
+  // Search, and On this screen.
+  const finds = [["tired", "E2"], ["worn out", "E2"], ["no energy", "E2"], ["10 minutes", "E1"], ["no time", "E1"], ["easier", "E4"], ["harder", "E4"]].filter(([q, id]) => !GD.searchGuides(q).some(x => x.id === id));
+  ok("15p. search: tired, worn out, no energy, 10 minutes, no time, easier and harder each find their guide", !finds.length, finds.map(f => f[0]).join(","));
+  person({ tier: "free" });
+  const freeCP = GD.guidesFor("coach-proposal").map(x => x.id), freeCI = GD.guidesFor("checkin").map(x => x.id);
+  person({ tier: "personal" });
+  const planCP = GD.guidesFor("coach-proposal").map(x => x.id), planCI = GD.guidesFor("checkin").map(x => x.id);
+  ok("15q. On this screen: Today's plan offers E1 and the check-in E2, on both tiers", freeCP.includes("E1") && planCP.includes("E1") && freeCI.includes("E2") && planCI.includes("E2"), `${freeCP} | ${planCP} | ${freeCI} | ${planCI}`);
   await go("today");
 }
 

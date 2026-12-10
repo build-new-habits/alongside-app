@@ -1,5 +1,22 @@
 /**
  * js/data/guides.js
+ * 10 Dec 2026 v13
+ *
+ * v13 - N4f HOW-TO GUIDES, Time and energy (goals E1, E2 and E4, approved
+ *   19 Nov; E3 is taken by "I want to work towards something", and E1, E2
+ *   and E4 are free, so the ids are the goals'). E1 I've only got 10
+ *   minutes (both tiers): on the Plan, Get stronger or Keep moving, Build
+ *   it for me, How long have you got? 10 min, Build my session; on Free,
+ *   Check in, then Today's plan's Length, 10 min (WHEN.freeNew: not yet
+ *   checked in today, as Home then shows Check in). E2 I'm tired (both): on
+ *   the Plan, Move to feel better › Worn out, offered while Home shows it
+ *   (WHEN.feelDoor); on Free, the check-in's energy word, Running on empty
+ *   or Low, which makes Today's plan shorter; Not quite has Rest counts,
+ *   Change today › Rest today, and Worn out's own GP line, word for word.
+ *   E4 an easier or harder day (the Plan): Build it for me, then Today's
+ *   plan's Something different today › Easier or Harder. The guides change
+ *   nothing: the person taps.
+ *
  * 09 Dec 2026 v12
  *
  * v12 - N4e HOW-TO GUIDES, Your body (goals D1 to D5, approved 19 Nov; D1
@@ -176,6 +193,10 @@ export const WHEN = Object.freeze({
   stretchDoor: () => isPremium() && (() => { try { return myMoveHome().doors.includes("stretch"); } catch { return false; } })(),
   // v12. A sore area is listed (D6): body areas only, not an everyday state.
   hasSore: () => bodyAreasOf(store.get("conditions") || []).length > 0,
+  // v13. The Plan's Home shows Move to feel better today (E2).
+  feelDoor: () => isPremium() && (() => { try { return myMoveHome().doors.includes("feel"); } catch { return false; } })(),
+  // v13. Free, not yet checked in today: Home shows Check in (E1, E2).
+  freeNew: () => !isPremium() && !store.checkedInToday(),
 });
 
 // P-39. Making my Move's own screens, for A3 however it is reached.
@@ -199,6 +220,17 @@ const A1_CHECKIN = [
   { screen: "checkin", target: "energy", label: "Okay", say: "How’s your energy? Tap the word closest to it. **Okay** is fine." },
   { screen: "checkin", target: "mood", label: "Okay", say: "And your mood? Tap the closest word." },
   { screen: "checkin", target: "sore", label: "Nothing today", say: "If nothing is sore, tap **Nothing today**. If something is, tap where." },
+];
+
+// v13. Get stronger or Keep moving, to Build it for me, for E1 and E4.
+const BUILD_STEPS = [
+  { screen: "today", alts: [
+    { target: "door-stronger", label: "Get stronger", say: "Tap **Get stronger**." },
+    { target: "door-moving", label: "Keep moving", say: "Tap **Keep moving**." },
+  ] },
+  { screen: "path", target: "path-where", label: "Home", say: "Tap where you are, for example **Home**." },
+  { screen: "path", target: "path-part", label: "Whole body", say: "Tap a part of you, for example **Whole body**." },
+  { screen: "path", target: "path-build-me", label: "Build it for me", say: "Under **How would you like it?**, tap **Build it for me**." },
 ];
 
 export const GUIDES = Object.freeze([
@@ -993,6 +1025,89 @@ export const GUIDES = Object.freeze([
     notQuite: [
       { q: "It’s sore again", answer: "Settings › **Your body** › **Sore areas**: under **Better now**, tap **Add it back**." },
       { q: "I want to add a different area", answer: "Settings › **Your body** › **Sore areas** › **Add or change areas**." },
+    ],
+  },
+  // v13. N4f, time and energy. Each walks to the screen and stops: the person taps.
+  {
+    id: "E1", cat: "life", tiers: ["free", "plan"],
+    title: "I’ve only got 10 minutes",
+    outcome: "Tell the coach how long you’ve got, and today’s plan is built for 10 minutes. Ten minutes still counts.",
+    on: ["coach-proposal", "path"],
+    keywords: ["10 minutes", "ten minutes", "minutes", "short", "shorter", "quick", "quickly", "no time", "busy", "time", "length", "how long", "snack"],
+    ways: [
+      { when: "trendDoor", parts: [{ steps: [
+        ...BUILD_STEPS,
+        { screen: "path", target: "build-len", label: "10 min", tap: false, say: "Under **How long have you got?**, choose **10 min**." },
+        { screen: "path", target: "path-build", label: "Build my session", say: "Tap **Build my session**." },
+      ] }] },
+      { when: "freeNew", parts: [{ steps: [
+        { screen: "today", target: "not-sure", label: "Check in", say: "Under **How are you today?**, tap **Check in**." },
+        ...A1_CHECKIN,
+        { screen: "coach-proposal", target: "cp-length", label: "Length", say: "This is today’s plan. Beside **Length**, tap the minutes, for example **30 min**." },
+        { screen: "coach-proposal", target: "cp-ten-min", label: "10 min", say: "Tap **10 min**." },
+      ] }] },
+    ],
+    noWay: "On Today’s plan, tap the minutes beside **Length**, then **10 min**. Today’s plan opens from Home.",
+    end: "Today’s plan is built for 10 minutes. Tap **Start** when you’re ready.",
+    notQuite: [
+      { q: "Even shorter", tiers: ["plan"], answer: "**Move to feel better** starts at **5 min**, under **How long have you got?**" },
+      { q: "A quick burst for one thing", tiers: ["plan"], answer: "**Get stronger** or **Keep moving**, then **Follow a fitness trend** › **A 10-minute snack**. Ten minutes still counts." },
+      { q: "Twenty minutes is fine", tiers: ["plan"], answer: "On Today’s plan, tap **Something different today**, then **Shorter (20 min)**." },
+      { q: "Something easy", tiers: ["free"], answer: "On Home, tap **Something gentler**: about ten minutes of easy moving." },
+      { q: "A few minutes, every day", tiers: ["plan"], guide: "B3" },
+      { q: "I’m tired, not short of time", guide: "E2" },
+    ],
+  },
+  {
+    id: "E2", cat: "life", tiers: ["free", "plan"],
+    title: "I’m tired. What can I do?",
+    outcome: "Tell the check-in your energy is low, and the coach keeps today shorter and gentler. Or rest: rest counts.",
+    on: ["checkin", "path"],
+    keywords: ["tired", "tiredness", "exhausted", "worn out", "no energy", "low energy", "energy", "drained", "knackered", "sleepy", "fatigue", "rest", "running on empty", "gentle"],
+    ways: [
+      { when: "feelDoor", parts: [{ steps: [
+        { screen: "today", target: "door-feel", label: "Move to feel better", say: "Tap **Move to feel better**." },
+        { screen: "path", target: "feel-worn", label: "Worn out", say: "Tap **Worn out**: very gentle, short, and easy to stop." },
+        { screen: "path", target: "feel-progs", label: "*", tap: false, say: "Choose how long you’ve got, from 5 minutes. Then tap one to see it, and **Start** when you’re ready." },
+      ] }] },
+      { when: "freeNew", parts: [{ steps: [
+        { screen: "today", target: "not-sure", label: "Check in", say: "Under **How are you today?**, tap **Check in**." },
+        { screen: "checkin", target: "energy", label: ["Running on empty", "Low"], say: "How’s your energy? Tap **Running on empty** or **Low**, whichever is closer." },
+        A1_CHECKIN[1],
+        A1_CHECKIN[2],
+      ] }] },
+    ],
+    noWay: "Rest counts: Alongside never counts days in a row. If you’ve checked in today, Today’s plan already fits the energy you told it.",
+    end: "Today’s plan is shorter than usual, with more time to settle at the end. Or rest: rest counts.",
+    notQuite: [
+      { q: "I’d rather rest today", answer: "Rest counts. Alongside never counts days in a row, so there’s nothing to lose." },
+      { q: "Rest on a day in my week", tiers: ["plan"], answer: "On Home, tap **Change today**, then **Rest today**. It’s a choice, not a miss." },
+      { q: "I’ve felt like this for weeks", answer: "If you've felt worn out for weeks, or it's getting worse, it's worth speaking to your GP." },
+      { q: "I only want it shorter", answer: "On Today’s plan, tap the length, for example **30 min**, and choose a shorter one." },
+      { q: "It’s more than tired", answer: "The **Wellbeing** tab has quieter things. **Still stuck?** on the Help page says who to talk to." },
+    ],
+  },
+  {
+    id: "E4", cat: "life", tiers: ["plan"],
+    title: "I want an easier, or harder, day",
+    outcome: "Today’s plan has Something different today. Easier is one set fewer on each main exercise; Harder is one more. It changes today only.",
+    on: ["coach-proposal"],
+    keywords: ["easier", "harder", "easy", "hard", "lighter", "heavier", "tougher", "more", "less", "intensity", "difficulty", "sets", "push"],
+    ways: [
+      { when: "trendDoor", parts: [{ steps: [
+        ...BUILD_STEPS,
+        { screen: "path", target: "path-build", label: "Build my session", say: "Choose how long, then tap **Build my session**." },
+        { screen: "coach-proposal", target: "cp-different", label: "Something different today", say: "On Today’s plan, tap **Something different today**." },
+        { screen: "coach-proposal", target: "cp-diff-this", label: ["Easier", "Harder"], say: "Under **This, but**, tap **Easier** or **Harder**." },
+      ] }] },
+    ],
+    noWay: "Home doesn’t show **Get stronger** or **Keep moving** today. On Today’s plan, tap **Something different today**, then **Easier** or **Harder**.",
+    end: "Today’s plan says what changed. Tap the other one to go back to the sets as planned.",
+    notQuite: [
+      { q: "Easier still", guide: "E2" },
+      { q: "It says today is lighter", answer: "Tap **Keep my usual plan** for your usual plan. On a lighter day, **Harder** does the same." },
+      { q: "I feel good today", answer: "When you tell the check-in your energy is **Good** or **Full of it**, a strength plan offers **One more set on each**." },
+      { q: "Only short of time", guide: "E1" },
     ],
   },
 
