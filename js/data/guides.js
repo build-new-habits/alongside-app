@@ -1,5 +1,26 @@
 /**
  * js/data/guides.js
+ * 10 Dec 2026 v14
+ *
+ * v14 - N4g HOW-TO GUIDES, Wellbeing, support first (goals F11, F2, F1 and
+ *   F3, approved 19 Nov; no F id was taken, so the ids are the goals'). A
+ *   new group, How you feel (goals group F). Each says what the app
+ *   offers and never that it treats anything, and each carries the support
+ *   lines, drawn from data/support-lines.js (the 16-17 version's own for
+ *   them), never restated (support: "first" or "end"; views/help.js).
+ *   F11 I need to talk to someone ⚕️ (both, read): the support lines at
+ *   once, nothing to tap through; no walk. F2 I feel low ⚕️ (both): the
+ *   support lines first, then, on the Plan, Move to feel better, where the
+ *   check-in's Suggested is; otherwise Wellbeing's Suggested now and the
+ *   Journal. F1 I feel stressed or wound up ⚕️ (both): Calmer, or Breathing
+ *   › Extended exhale. F3 I feel anxious, or my head's busy ⚕️ (both):
+ *   Grounded, or Mindful awareness, 5 minutes (Breath Awareness, then a
+ *   Short Body Scan). Every wellbeing line is the app's own, word for word
+ *   (the feelings', the breathing types', the Journal tile's). Goals F3's
+ *   Something quieter is not in the app (trust the code), so it is left
+ *   out. On this screen: support "first" guides lead. The guides change
+ *   nothing: the person taps.
+ *
  * 10 Dec 2026 v13
  *
  * v13 - N4f HOW-TO GUIDES, Time and energy (goals E1, E2 and E4, approved
@@ -161,6 +182,7 @@ export const CATEGORIES = Object.freeze([
   { id: "plans",    name: "Your exercises and plans",      kind: "amber",  icon: "list" },
   { id: "week",     name: "Your week",                     kind: "blue",   icon: "week" },
   { id: "life",     name: "When life gets in the way",     kind: "green",  icon: "rest" },
+  { id: "feel",     name: "How you feel",                  kind: "green",  icon: "breath" },
   { id: "progress", name: "Your progress and your arc",    kind: "violet", icon: "arc" },
   { id: "account",  name: "Account, privacy and the Plan", kind: "slate",  icon: "keep" },
 ]);
@@ -1110,6 +1132,104 @@ export const GUIDES = Object.freeze([
       { q: "Only short of time", guide: "E1" },
     ],
   },
+  // v14. N4g, wellbeing, support first. The support lines come from
+  // data/support-lines.js (help.js draws them); no number is written here.
+  {
+    id: "F11", cat: "feel", tiers: ["free", "plan"], readOnly: true, support: "first",
+    title: "I need to talk to someone",
+    outcome: "People you can talk to, at any time. Tap one to call or text.",
+    on: ["noticing"],
+    keywords: ["talk", "talk to someone", "someone", "speak", "support", "helpline", "help now", "crisis", "emergency", "urgent", "samaritans", "shout", "childline", "111", "999", "can't cope", "cope", "alone", "lonely", "suicide", "suicidal", "self-harm", "harm myself", "hurt myself", "unsafe", "danger"],
+    readHeading: "Good to know",
+    read: [
+      { say: "They’re also at the foot of **Wellbeing**, and under **Still stuck?** on the Help page." },
+      { say: "They’re always there. Alongside doesn’t read your check-in or your journal to decide whether to show them." },
+      { say: "We can’t answer questions about your health. Your GP or a pharmacist can." },
+    ],
+    end: "",
+    notQuite: [],
+  },
+  {
+    id: "F2", cat: "feel", tiers: ["free", "plan"], support: "first",
+    title: "I feel low",
+    outcome: "If you’d like to talk to someone, they’re first, below. If you’d like something gentle, there’s one suggested from today’s check-in. Nothing here has to be done.",
+    on: ["noticing"],
+    keywords: ["low", "feel low", "down", "sad", "fed up", "flat", "blue", "unhappy", "mood", "low mood", "heavy going", "struggling", "rough", "depressed", "miserable", "gloomy"],
+    ways: [
+      { when: "feelDoor", parts: [{ steps: [
+        { screen: "today", target: "door-feel", label: "Move to feel better", say: "Tap **Move to feel better**." },
+        { screen: "path", target: "feel-list", label: "*", say: "If you’ve checked in today, one says **Suggested**, from what you told it. Tap it, or the one closest to how you feel." },
+        { screen: "path", target: "feel-progs", label: "*", tap: false, say: "Choose how long you’ve got. Then tap one to see it, and **Start** when you’re ready." },
+      ] }] },
+      { when: "always", parts: [{ steps: [
+        { screen: "any", target: "nav:noticing", label: "Wellbeing", say: "Tap **Wellbeing** at the bottom." },
+        { screen: "noticing", target: "wb-suggest", label: "Start", tap: false, say: "**Suggested now** is one short practice. If you’ve checked in today, it’s chosen from that, and nothing else. Tap **Start** when you’re ready." },
+        { screen: "noticing", target: "wb-journal", label: "Journal", tap: false, say: "Or tap **Journal**. Write anything. Only you can read it." },
+      ] }] },
+    ],
+    end: "Go gently. **Did that work?** has people you can talk to, as well.",
+    notQuite: [
+      { q: "I’d like to talk to someone", guide: "F11" },
+      { q: "I don’t feel like moving", answer: "Rest counts. Alongside never counts days in a row, so there’s nothing to lose." },
+      { q: "I want to write it down", answer: "**Wellbeing** › **Journal**. Write anything. Only you can read it." },
+      { q: "It’s more stress than low", guide: "F1" },
+      { q: "My head’s busy", guide: "F3" },
+    ],
+  },
+  {
+    id: "F1", cat: "feel", tiers: ["free", "plan"], support: "end",
+    title: "I feel stressed or wound up",
+    outcome: "A few minutes of breathing or gentle movement, at your own pace. You choose how long, and you can stop at any time.",
+    on: ["noticing", "breathing-session"],
+    keywords: ["stress", "stressed", "wound up", "tense", "tension", "on edge", "uptight", "frazzled", "overwhelmed", "irritable", "calm", "calmer", "breathe", "breathing", "relax", "unwind"],
+    ways: [
+      { when: "feelDoor", parts: [{ steps: [
+        { screen: "today", target: "door-feel", label: "Move to feel better", say: "Tap **Move to feel better**." },
+        { screen: "path", target: "feel-calm", label: "Calmer", say: "Tap **Calmer**: rhythm and breath to take the edge off stress." },
+        { screen: "path", target: "feel-progs", label: "*", tap: false, say: "Choose how long you’ve got. Then tap one to see it, and **Start** when you’re ready." },
+      ] }] },
+      { when: "always", parts: [{ steps: [
+        { screen: "any", target: "nav:noticing", label: "Wellbeing", say: "Tap **Wellbeing** at the bottom." },
+        { screen: "noticing", target: "wb-breathe", label: "Breathing", say: "Under **Anytime**, tap **Breathing**." },
+        { screen: "breathing-session", target: "bs-type-exhale", label: "Extended exhale", say: "Tap **Extended exhale**: out for longer than in." },
+        { screen: "breathing-session", target: "bs-durations", label: "*", tap: false, say: "Choose how long, from **1 min**. It starts straight away, and **Exit** stops it at any time." },
+      ] }] },
+    ],
+    end: "Go at your own pace. You can stop at any time.",
+    notQuite: [
+      { q: "Breathing instead", tiers: ["plan"], answer: "Tap **Wellbeing** at the bottom, then **Breathing**. **Extended exhale** is out for longer than in; **Box breathing** is even and steady." },
+      { q: "Something even and steady", answer: "On **Breathing**, tap **Box breathing**: in, hold, out, hold, four each." },
+      { q: "My head’s busy", guide: "F3" },
+      { q: "I need to talk to someone", guide: "F11" },
+    ],
+  },
+  {
+    id: "F3", cat: "feel", tiers: ["free", "plan"], support: "end",
+    title: "I feel anxious, or my head’s busy",
+    outcome: "Slow, steady things to settle you: moving, breathing, or just noticing. You choose how long, and you can stop at any time.",
+    on: ["noticing"],
+    keywords: ["anxious", "anxiety", "worried", "worry", "worrying", "nervous", "panicky", "racing", "busy head", "head's busy", "mind", "thoughts", "overthinking", "restless", "settle", "grounded", "mindful", "body scan", "switch off"],
+    ways: [
+      { when: "feelDoor", parts: [{ steps: [
+        { screen: "today", target: "door-feel", label: "Move to feel better", say: "Tap **Move to feel better**." },
+        { screen: "path", target: "feel-ground", label: "Grounded", say: "Tap **Grounded**: slow, steady movement to settle you." },
+        { screen: "path", target: "feel-progs", label: "*", tap: false, say: "Choose how long you’ve got. Then tap one to see it, and **Start** when you’re ready." },
+      ] }] },
+      { when: "always", parts: [{ steps: [
+        { screen: "any", target: "nav:noticing", label: "Wellbeing", say: "Tap **Wellbeing** at the bottom." },
+        { screen: "noticing", target: "wb-mindful", label: "Mindful awareness", say: "Under **Anytime**, tap **Mindful awareness**." },
+        { screen: "quiet-session", target: "gate-ack", label: "I have read this.", optional: true, say: "The first time, read **Before you start**, then tick **I have read this.**" },
+        { screen: "quiet-session", target: "gate-start", label: "Start the session", optional: true, say: "Tap **Start the session**." },
+        { screen: "quiet-session", target: "quiet-durations", label: "*", tap: false, say: "Tap **5** for **Breath Awareness**, then a **Short Body Scan**. Then tap **Begin 5-minute session**." },
+      ] }] },
+    ],
+    end: "Go at your own pace. You can stop at any time.",
+    notQuite: [
+      { q: "Breathing instead", answer: "Tap **Wellbeing** at the bottom, then **Breathing**. **Box breathing** is even and steady." },
+      { q: "Moving instead", tiers: ["free"], answer: "On Home, tap **Something gentler**: about ten minutes of easy moving." },
+      { q: "I need to talk to someone", guide: "F11" },
+    ],
+  },
 
 ]);
 
@@ -1136,6 +1256,8 @@ export function stepsOf(way) {
 /** The guides for a screen, for this person: only what they can do. D1 first after a week away. */
 export function guidesFor(view, { tier = tierNow(), now = new Date() } = {}) {
   const list = GUIDES.filter(g => g.on.includes(view) && forTier(g, tier) && (g.readOnly || wayFor(g)));
+  // v14. Support first: the guides that lead with the support lines lead here.
+  list.sort((a, b) => (b.support === "first") - (a.support === "first"));
   if (awayAWeek(now)) list.sort((a, b) => (b.id === "D1") - (a.id === "D1"));
   return list.slice(0, 3);
 }

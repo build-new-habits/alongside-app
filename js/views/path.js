@@ -1,5 +1,12 @@
 /**
  * views/path.js
+ * 10 Dec 2026 v25
+ *
+ * v25 - N4g HOW-TO GUIDES, Wellbeing, support first. Guide markers only,
+ *   for How do I…? F1, F2 and F3: Move to feel better's list of feelings
+ *   (feel-list), Calmer (feel-calm) and Grounded (feel-ground). Nothing on
+ *   screen changes.
+ *
  * 10 Dec 2026 v24
  *
  * v24 - N4f HOW-TO GUIDES, Time and energy. Guide markers only, for How do
@@ -745,8 +752,8 @@ export function PathView(router) {
     feel() {
       const sug = st.helped || feelingToday();
       return `${bar(1, 2)}${heading("How are you feeling?")}
-        <ul class="path-list">
-          ${Object.entries(FEELINGS).map(([id, f]) => row({ v: id, t: f.label, icon: f.icon, kind: "green", tint: sug?.feeling === id, gt: id === "worn" ? "feel-worn" : "",
+        <ul class="path-list" data-guide-target="feel-list">
+          ${Object.entries(FEELINGS).map(([id, f]) => row({ v: id, t: f.label, icon: f.icon, kind: "green", tint: sug?.feeling === id, gt: { worn: "feel-worn", calm: "feel-calm", ground: "feel-ground" }[id] || "",
               badge: sug?.feeling === id ? "Suggested" : "", d: esc(f.line) + (sug?.feeling === id ? `<span class="path-why">${esc(sug.reason)}</span>` : "") })).join("")}
           ${row({ v: "surprise", t: "Surprise me", d: "I’ll pick one that fits today", icon: "sparkle", kind: "green" })}
           ${sug ? "" : row({ v: "help", t: "Help me choose", d: "One question about your energy", icon: "unsure", kind: "green", dashed: true })}

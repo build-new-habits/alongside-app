@@ -1,6 +1,14 @@
 /**
  * js/views/breathing-session.js - Guided Breathing Session
  *
+ * 10 Dec 2026 v17
+ *
+ * v17 - N4g HOW-TO GUIDES, Wellbeing, support first. Guide markers only,
+ *   for How do I…? F1: each type on the picker (bs-type-<id>, for example
+ *   bs-type-exhale; letters only, so 4-7-8 has none, as markers are
+ *   letters, colons and dashes everywhere) and the lengths (bs-durations).
+ *   Nothing on screen changes.
+ *
  * 04 Dec 2026 v16
  *
  * v16 - N0 TIMER-CLOCK. The session's time keeps true time, in the
@@ -460,7 +468,7 @@ function renderPicker() {
 
       <div style="display: flex; flex-direction: column; gap: var(--space-3);">
         ${TYPES.map(t => `
-          <button class="card bs-type-card" data-type="${t.id}"
+          <button class="card bs-type-card" data-type="${t.id}"${/^[a-z]+$/.test(t.id) ? ` data-guide-target="bs-type-${t.id}"` : ""}
                   style="display: flex; align-items: flex-start; gap: var(--space-4); text-align: left; width: 100%; cursor: pointer; background: var(--color-surface);"
                   aria-label="${t.label}: ${t.tagline}">
             ${planLook() ? `<span class="kind-tile k-green" aria-hidden="true">${lineIcon("breath")}</span>` : `<span style="font-size: 1.75rem; flex-shrink: 0; line-height: 1.2; margin-top: 2px;" aria-hidden="true">${t.icon}</span>`}
@@ -500,7 +508,7 @@ function renderDuration() {
       </p>
 
       <div style="display: flex; flex-direction: column; gap: var(--space-3);"
-           role="group" aria-label="Choose duration">
+           role="group" aria-label="Choose duration" data-guide-target="bs-durations">
         ${DURATIONS.map(d => `
           <button class="card bs-duration-btn" data-mins="${d.mins}"
                   style="display: flex; align-items: center; justify-content: space-between; text-align: left; width: 100%; cursor: pointer;"

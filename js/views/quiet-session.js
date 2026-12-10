@@ -1,6 +1,12 @@
 /**
  * quiet-session.js - Something Quieter View
  *
+ * 10 Dec 2026 v15
+ *
+ * v15 - N4g HOW-TO GUIDES, Wellbeing, support first. A guide marker only,
+ *   for How do I…? F3: Mindful awareness's lengths (quiet-durations).
+ *   Nothing on screen changes.
+ *
  * 04 Dec 2026 v14
  *
  * v14 - N0 TIMER-CLOCK. Breathing and the mindful practice keep true
@@ -604,7 +610,7 @@ function renderMindfulSelector() {
       </div>
     </div>
 
-    <div class="quiet-duration-selector" role="group" aria-label="Session length">
+    <div class="quiet-duration-selector" role="group" aria-label="Session length" data-guide-target="quiet-durations">
       ${[5, 10, 15, 20].map(mins => `
         <button class="quiet-duration-btn ${mindfulDuration === mins ? "selected" : ""}"
                 data-duration="${mins}"
