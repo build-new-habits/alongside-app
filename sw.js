@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 11 Dec 2026 v783
+ *
+ * v783 - N4i HOW-TO GUIDES, Progress (overnight queue, item N4): three How do I…? guides in Your progress and your arc (am I getting anywhere; show someone what I've done; working towards a date or an event). Nothing else on screen changes. No new files.
+ *
  * 11 Dec 2026 v782
  *
  * v782 - N4h HOW-TO GUIDES, Wellbeing (overnight queue, item N4): seven How do I…? guides in How you feel (wind down before bed; a lift in the morning; a few quiet minutes; write down how I'm doing; what is In Step; move outside, mindfully; does moving help how I feel), and Breathing opens on its types again after leaving a type's lengths. No new files.
@@ -4447,7 +4451,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v782";
+const CACHE_NAME = "alongside-v783";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4541,7 +4545,7 @@ const SHELL_HASHES = {
   "./js/views/checkin-mini.js": "c647f4da71feddde",
   "./js/views/coach-proposal.js": "2c1a1463983bb0ef",
   "./js/views/workout.js": "bdb175d02caf0523",
-  "./js/views/progress.js": "2fea4081b20f4d62",
+  "./js/views/progress.js": "69d3b3351f3dbe16",
   "./js/views/settings.js": "8a3616ca19f74118",
   "./js/views/restore-flow.js": "dc81c2e455fa472d",
   "./js/views/weekly-plan.js": "dcee06e297b402c0",
@@ -4628,7 +4632,7 @@ const SHELL_HASHES = {
   "./js/data/pdf-lite.js": "b924b197ae7f46fe",
   "./js/views/plan-share.js": "901020147b5edeee",
   "./js/guide.js": "5a0fdd80790faafe",
-  "./js/data/guides.js": "27c7686a00cec355",
+  "./js/data/guides.js": "a81c158833807a32",
   "./js/views/help.js": "ff928fdffd2b7699",
   "./css/components/help.css": "1ea3aee117dc9aee",
   "./css/components/your-week.css": "976588b9f88022e4",
@@ -4772,7 +4776,7 @@ const SHELL_HASHES = {
   "./assets/images/logo-icon-512.png": "83e03cc4171a36cc",
   "./js/data/progress-report.js": "9f12b0421f0c4adb",
   "./js/data/share-images.js": "0812f14d822387ad",
-  "./js/views/progress-share.js": "6cf56fe459d112dd",
+  "./js/views/progress-share.js": "2a747e2c0523f7a9",
   "./css/components/progress-share.css": "ec6b517162be9045",
   "./assets/fonts/newsreader-latin-500-normal.woff2": "5613e2fc8377392c",
   "./assets/fonts/newsreader-latin-400-italic.woff2": "fa9b900403949d9a",

@@ -1,6 +1,24 @@
 /**
  * js/data/guides.js
- * 11 Dec 2026 v15
+ * 11 Dec 2026 v16
+ *
+ * v16 - N4i HOW-TO GUIDES, Progress (goals G2, G4 and G5, approved 19 Nov).
+ *   G1 is taken (share my plan, PHYSIO-JOURNEY), so the next free G ids are
+ *   used: goals G2 is G2, goals G4 is G3, goals G5 is G4. G2 Am I getting
+ *   anywhere? (both tiers): Progress, how far back (Today, 7, 14 or 30
+ *   days, and 90 on the Plan), Your year; no streaks and no scores, and
+ *   why; offered once a session is done (WHEN.doneFree, WHEN.donePlan, the
+ *   same finished sessions Progress counts), else it says what Progress's
+ *   empty page says. Goals G2's Before and after and Your impact are in
+ *   Not quite (F10; Settings › Your impact, in its own words). G3 I want to
+ *   show someone what I've done (both): Share your progress, Which days,
+ *   What would you like to make? (a picture, a certificate, a report or
+ *   text), in the screen's own words; it ends on the screen's own privacy
+ *   line. G4 I'm working towards a date or an event (the Plan): an arc
+ *   with the aim Get ready for something I've signed up for (aims.js); the
+ *   arc has no date and never counts down, so the guide says so and never
+ *   promises one; a trend is in Not quite (C5). The guides change
+ *   nothing: the person taps.
  *
  * v15 - N4h HOW-TO GUIDES, Wellbeing (goals F4 to F10, approved 19 Nov; no
  *   F id was taken, so the ids are the goals'), in How you feel. Each says
@@ -214,6 +232,7 @@ export const CATEGORIES = Object.freeze([
 // The conditions a way can need. Read from the store, never guessed.
 const hasWeek = () => !!store.get("weekShape");
 const hasArc  = () => !!(store.get("arc") || {}).active;
+const hasDone = () => { try { return store.completedSessions(store.get("activityLog") || []).length > 0; } catch { return false; } };
 export const WHEN = Object.freeze({
   plan:    () => isPremium(),
   free:    () => !isPremium(),
@@ -245,6 +264,9 @@ export const WHEN = Object.freeze({
   freeNew: () => !isPremium() && !store.checkedInToday(),
   // v15. The Plan's Progress shows Before and after (F10): the pairs and window Progress itself uses.
   moodStory: () => isPremium() && (() => { try { return moodPairs(store.completedSessions(store.get("activityLog")), store.get("checkinHistory") || {}, { range: windowRange("30") }).length >= MOOD_PAIRS_MIN; } catch { return false; } })(),
+  // v16. A finished session, so Progress shows its tabs (G2); the same count Progress uses.
+  doneFree: () => !isPremium() && hasDone(),
+  donePlan: () => isPremium() && hasDone(),
 });
 
 // P-39. Making my Move's own screens, for A3 however it is reached.
@@ -1414,6 +1436,84 @@ export const GUIDES = Object.freeze([
       { q: "Where does after come from?", answer: "At the end of a session, **How do you feel now?** Your answer is kept with that session." },
       { q: "I feel low", guide: "F2" },
       { q: "I want to write it down", guide: "F7" },
+    ],
+  },
+  // v16. N4i, Progress (goals G2, G4, G5; ids G2, G3, G4).
+  {
+    id: "G2", cat: "progress", tiers: ["free", "plan"],
+    title: "Am I getting anywhere?",
+    outcome: "Progress shows what you’ve done and when, as far back as you choose. There are no streaks and no scores, so a day off never counts against you.",
+    on: ["progress"],
+    keywords: ["getting anywhere", "progress", "how am I doing", "how far", "what have I done", "history", "look back", "year", "streak", "score", "improving", "results", "working"],
+    ways: [
+      { when: "donePlan", parts: [{ steps: [
+        { screen: "any", target: "nav:progress", label: "Progress", say: "Tap **Progress** at the bottom." },
+        { screen: "progress", target: "pr-tabs", label: "*", tap: false, say: "Choose how far back: **Today**, or **7**, **14**, **30** or **90 days**. Each shows what you did, and when." },
+        { screen: "progress", target: "pr-year", label: "Your year", tap: false, say: "**Your year** shows every session since you started." },
+      ] }] },
+      { when: "doneFree", parts: [{ steps: [
+        { screen: "any", target: "nav:progress", label: "Progress", say: "Tap **Progress** at the bottom." },
+        { screen: "progress", target: "pr-tabs", label: "*", tap: false, say: "Choose how far back: **Today**, or **7**, **14** or **30 days**. Each shows what you did, and when." },
+        { screen: "progress", target: "pr-year", label: "Your year", tap: false, say: "**Your year** shows every session since you started." },
+      ] }] },
+    ],
+    noWay: "After your first session, **Progress** shows what you’ve done and when.",
+    end: "It’s what you did, nothing more.",
+    notQuite: [
+      { q: "Why no streak?", answer: "A streak counts the days you didn’t. Alongside counts what you did. Rest counts." },
+      { q: "How did I feel before and after?", guide: "F10" },
+      { q: "Where do my sessions go?", answer: "**Settings** › **Your impact**: your credits, and the causes they vote across." },
+      { q: "I want to show someone", guide: "G3" },
+    ],
+  },
+  {
+    id: "G3", cat: "progress", tiers: ["free", "plan"],
+    title: "I want to show someone what I’ve done",
+    outcome: "Share your progress makes a picture, a certificate, a report or text, from the days you choose. Your journal, your notes and your weight are never included.",
+    on: ["progress", "progress-share"],
+    keywords: ["show", "show someone", "share progress", "share what I've done", "picture", "post", "social", "story", "friends", "family", "certificate", "frame", "report", "trainer", "dietitian", "doctor", "text", "copy", "csv", "spreadsheet", "print", "ai chat"],
+    ways: [
+      { when: "always", parts: [{ steps: [
+        { screen: "any", target: "nav:progress", label: "Progress", say: "Tap **Progress** at the bottom." },
+        { screen: "progress", target: "share-progress", label: "Share your progress", say: "Tap **Share your progress**." },
+        { screen: "progress-share", target: "sh-days", label: "*", tap: false, say: "**Which days**: choose how far back." },
+        { screen: "progress-share", target: "sh-format", label: "*", tap: false, say: "**What would you like to make?** **A picture**, **A certificate**, **A report** or **Text**. Then choose **What goes on it**." },
+      ] }] },
+    ],
+    end: "Nothing leaves this phone until you choose where it goes.",
+    notQuite: [
+      { q: "It says nothing is logged", answer: "Try more days, under **Which days**." },
+      { q: "Just today, for a trainer", answer: "On **Progress**, tap **Today**. Once something is logged today, **Download today's report** is there." },
+      { q: "I want to share my plan, not what I’ve done", guide: "G1" },
+    ],
+  },
+  {
+    id: "G4", cat: "progress", tiers: ["plan"],
+    title: "I’m working towards a date or an event",
+    outcome: "Make it your arc: **Get ready for something I've signed up for**. The coach leans your sessions towards it. Your arc has no date, and never counts down.",
+    on: ["progress", "arc-setup"],
+    keywords: ["event", "date", "race", "10k", "half marathon", "marathon", "sportive", "swim", "signed up", "entered", "training for", "get ready", "countdown", "deadline"],
+    ways: [
+      { when: "noArc", parts: [{ steps: [
+        { screen: "any", target: "nav:progress", label: "Progress", say: "Tap **Progress** at the bottom." },
+        { screen: "progress", target: "arc-setup", label: "Set up your arc", say: "Under **Your arc**, tap **Set up your arc**." },
+        { screen: "arc-setup", target: "aims", label: "*", say: "Tap **Get ready for something I've signed up for**. Not there? Tap **None of these — show me everything**." },
+        { screen: "arc-setup", target: "continue", label: "Continue", say: "Tap **Continue**." },
+        { screen: "arc-setup", target: "strands", label: "*", then: { target: "continue", label: "Continue", say: "Tap **Continue**." }, say: "**What feeds it?** Pick up to 3, then tap **Continue**." },
+        { screen: "arc-setup", target: ["continue", "skip"], label: ["Continue", "Skip for now"], say: "**How would you know it was happening?** Write it in your own words and tap **Continue**, or tap **Skip for now**." },
+        { screen: "arc-setup", target: "yes-mine", label: "Yes, that’s mine", say: "**Is this yours?** If it is, tap **Yes, that’s mine**. If not, tap **Start again**." },
+      ] }] },
+      { when: "hasArc", parts: [{ steps: [
+        { screen: "any", target: "nav:progress", label: "Progress", say: "Tap **Progress**." },
+        { screen: "progress", target: "change-arc", label: "Change my arc", say: "Under **Your arc**, tap **Change my arc**." },
+        { screen: "stretch-arc", target: "arc-rows", label: "Start a fresh arc", tap: false, say: "Tap **Start a fresh arc**, then **Get ready for something I've signed up for**. It starts again from week 1." },
+      ] }] },
+    ],
+    end: "Home shows your arc under the greeting. It never counts down.",
+    notQuite: [
+      { q: "Where does the date go?", answer: "Alongside doesn’t count down. If you like, write it in your own words under **How would you know it was happening?**" },
+      { q: "I want something to follow", guide: "C5" },
+      { q: "None of the aims are mine", answer: "Tap **None of these — show me everything**." },
     ],
   },
 
