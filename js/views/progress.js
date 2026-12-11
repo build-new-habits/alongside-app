@@ -1,5 +1,10 @@
 /**
  * progress.js
+ * 11 Dec 2026 v41
+ *
+ * v41 - N4h HOW-TO GUIDES, Wellbeing. A guide marker only, for How do I…?
+ *   F10: Before and after (pr-mood, the Plan's). Nothing on screen changes.
+ *
  * 29 Nov 2026 v40
  *   MHRA-WORDING (29 Nov 2026): W4, W11. "You tend to feel better after" (was seems to help you most); the energy line describes, and claims nothing.
  *
@@ -850,7 +855,7 @@ export function ProgressView(router) {
     const bars = shown.map((p, i) => `<rect x="${i * gw}" y="${H - h(p.before)}" width="${bw}" height="${h(p.before)}" rx="3" class="path-lately__before"></rect>` +
       `<rect x="${i * gw + bw + 2}" y="${H - h(p.after)}" width="${bw}" height="${h(p.after)}" rx="3" class="path-lately__after"></rect>`).join('');
     return `
-      <section class="pr-mood" aria-labelledby="pr-mood-h">
+      <section class="pr-mood" aria-labelledby="pr-mood-h" data-guide-target="pr-mood">
         <h2 class="look-label" id="pr-mood-h">Before and after</h2>
         <div class="path-lately">
           <div class="path-lately__tile"><p class="path-lately__lbl">After moving</p>

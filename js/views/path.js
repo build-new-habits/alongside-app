@@ -1,5 +1,13 @@
 /**
  * views/path.js
+ * 11 Dec 2026 v26
+ *
+ * v26 - N4h HOW-TO GUIDES, Wellbeing. Guide markers only, for How do I…?
+ *   F4, F5 and F9: Ready for sleep (feel-sleep), Wake up (feel-wake),
+ *   Outside's What are you doing? (path-activity) and How would you like
+ *   your walk?'s Guide me and Take three with you (path-gway). Nothing on
+ *   screen changes.
+ *
  * 10 Dec 2026 v25
  *
  * v25 - N4g HOW-TO GUIDES, Wellbeing, support first. Guide markers only,
@@ -571,7 +579,7 @@ export function PathView(router) {
     },
     activity() {
       return `${bar(2, 3)}${heading("What are you doing?")}
-        <ul class="path-list">${ACTIVITIES.map(a => row({ v: a.id, t: a.label, d: a.line ? esc(a.line) : "", icon: a.icon, kind: DOOR[st.door].kind })).join("")}</ul>`;
+        <ul class="path-list" data-guide-target="path-activity">${ACTIVITIES.map(a => row({ v: a.id, t: a.label, d: a.line ? esc(a.line) : "", icon: a.icon, kind: DOOR[st.door].kind })).join("")}</ul>`;
     },
     // P-28. How would you like it? Just go, Guide me, Take three with you.
     gway() {
@@ -582,7 +590,7 @@ export function PathView(router) {
           ${row({ v: "just", t: "Just go", d: "Your own thoughts, or your music. No voice.", icon: "play", kind: DOOR[st.door].kind })}
         </ul>
         ${road ? `<p class="path-note" id="path-road">${esc(GUIDE_SESSIONS.ride.roadLine)}</p>` : ""}
-        <ul class="path-list">
+        <ul class="path-list" data-guide-target="path-gway">
           ${ss.map(s => row({ v: "guide:" + s.id, t: road ? "Guide me, indoors" : ss.length > 1 ? `Guide me: ${s.title}` : "Guide me",
               d: road ? `${esc(s.title)}, ${s.mins} minutes, on a turbo or bike at home.` : `${esc(s.title)}, ${s.mins} minutes. Put your headphones in.`, icon: "instep", kind: "orchid" })).join("")}
           ${row({ v: "three", t: "Take three with you", d: "Three things to notice, read now. No audio, so keep your music on if you like.", icon: "keep", kind: "orchid" })}
@@ -753,7 +761,7 @@ export function PathView(router) {
       const sug = st.helped || feelingToday();
       return `${bar(1, 2)}${heading("How are you feeling?")}
         <ul class="path-list" data-guide-target="feel-list">
-          ${Object.entries(FEELINGS).map(([id, f]) => row({ v: id, t: f.label, icon: f.icon, kind: "green", tint: sug?.feeling === id, gt: { worn: "feel-worn", calm: "feel-calm", ground: "feel-ground" }[id] || "",
+          ${Object.entries(FEELINGS).map(([id, f]) => row({ v: id, t: f.label, icon: f.icon, kind: "green", tint: sug?.feeling === id, gt: { worn: "feel-worn", calm: "feel-calm", ground: "feel-ground", sleep: "feel-sleep", wake: "feel-wake" }[id] || "",
               badge: sug?.feeling === id ? "Suggested" : "", d: esc(f.line) + (sug?.feeling === id ? `<span class="path-why">${esc(sug.reason)}</span>` : "") })).join("")}
           ${row({ v: "surprise", t: "Surprise me", d: "I’ll pick one that fits today", icon: "sparkle", kind: "green" })}
           ${sug ? "" : row({ v: "help", t: "Help me choose", d: "One question about your energy", icon: "unsure", kind: "green", dashed: true })}

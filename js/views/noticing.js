@@ -1,6 +1,10 @@
 /**
  * js/views/noticing.js - Wellbeing Hub Landing View
  *
+ * 11 Dec 2026 v18 - N4h HOW-TO GUIDES, Wellbeing. Guide markers only, for
+ *   How do I…? F7 and F8: This week's question (wb-week) and the In Step
+ *   tile (wb-instep). Nothing on screen changes.
+ *
  * 10 Dec 2026 v17 - N4g HOW-TO GUIDES, Wellbeing, support first. Guide
  *   markers only, for How do I…? F1, F2 and F3: Suggested now (wb-suggest),
  *   and the Breathing, Mindful awareness and Journal tiles (wb-breathe,
@@ -348,7 +352,7 @@ export function render() {
           This week
         </h2>
 
-        <div class="card wb-question" style="margin-bottom: var(--space-2);">
+        <div class="card wb-question" data-guide-target="wb-week" style="margin-bottom: var(--space-2);">
           <p class="text-xs text-muted" style="margin-bottom: var(--space-2);">This week's question</p>
           <p style="font-size: var(--text-base); line-height: 1.6;
                     margin-bottom: var(--space-4);">${weekData.prompt}</p>
@@ -390,7 +394,7 @@ export function render() {
             <span class="wb-practice__sub">Write anything. Only you can read it.</span>
           </button>
 
-          <button class="wb-practice k-orchid" id="noticing-in-step-btn">
+          <button class="wb-practice k-orchid" id="noticing-in-step-btn" data-guide-target="wb-instep">
             <span class="kind-tile">${lineIcon("instep")}</span>
             <span class="wb-practice__name">In Step</span>
             <span class="wb-practice__sub">Short moments about the people around you.</span>

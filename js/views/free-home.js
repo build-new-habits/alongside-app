@@ -1,5 +1,10 @@
 /**
  * views/free-home.js
+ * 11 Dec 2026 v5
+ *
+ * v5 - N4h HOW-TO GUIDES, Wellbeing. Guide marker only: Something gentler
+ *   (free-gentler, for F5 on Free). Nothing on screen changes.
+ *
  * 08 Dec 2026 v4
  *
  * v4 - N4c HOW-TO GUIDES. Guide marker only: Log what I did (log-what, for
@@ -109,7 +114,7 @@ export function renderFreeHome(ctx = {}) {
       ${askLaterCard(dueAskLater())}
       <h2 class="look-label" id="free-more-h">Or something else</h2>
       <ul class="path-doors" aria-labelledby="free-more-h">
-        ${door('data-action="free-gentler"', "violet", "mobility", "Something gentler", "A short, easy session")}
+        ${door('data-action="free-gentler" data-guide-target="free-gentler"', "violet", "mobility", "Something gentler", "A short, easy session")}
         ${door('data-action="free-ready"', "amber", "strength", "Ready-made sessions", "Six sessions, or a run")}
         ${door('data-route="activity-log" data-requires-checkin="false" data-guide-target="log-what"', "slate", "pencil", "Log what I did", "A walk, a swim, a class")}
         ${hasList() ? door('data-route="prescribed" data-requires-checkin="false"', "teal", "list", "Your exercises", "Your own list") : ""}

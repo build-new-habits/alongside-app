@@ -1,5 +1,30 @@
 /**
  * tools/verify-guides.mjs
+ * 11 Dec 2026 v15
+ *
+ * v15 - N4h HOW-TO GUIDES, Wellbeing: F4 wind down before bed, F5 a lift in
+ *   the morning, F6 a few quiet minutes, F7 write down how I'm doing, F8
+ *   what is In Step, F9 move outside mindfully (the Plan), F10 does moving
+ *   help how I feel (the Plan) (goals F4 to F10, approved 19 Nov). Added,
+ *   nothing loosened: each walked on the Plan in TEST 4, and F4 to F8 on
+ *   Free in TEST 17 (person() gains moods: three sessions with a mood
+ *   before and after, for F10). TEST 17 proves what they say from the real
+ *   screens: Ready for sleep's and Wake up's lines, and Ready for sleep's
+ *   own before line as F4's end, word for word; 4-7-8 on Breathing in its
+ *   own words; F4's sleep answer is the app's health line, word for word;
+ *   no word of treating, fixing, improving or sleeping better; F5 on Free
+ *   done gives Today's plan with Length and Start; Breathing has its five
+ *   types, each saying what it is, each from 1 min; This week's question
+ *   with Write about this, the Journal tile's words, Your reflections and
+ *   Delete then Delete it, as F7 says; In Step's four steps, Skip the hold
+ *   and There's no wrong answer, as F8 says; Outside › Walk or hike offers
+ *   Guide me with headphones and Take three with you, Just go's and Take
+ *   three's lines word for word, and a bike ride's road line, as F9 says;
+ *   Before and after on Progress from three pairs, not from two and not on
+ *   Free, as F10 says; walking any of them changes nothing (journal,
+ *   activity, check-in on Free) and opens nothing (Journal, In Step, Guide
+ *   me); search; On this screen on Breathing. Red on alongside-v781.
+ *
  * 10 Dec 2026 v14
  *
  * v14 - N4g HOW-TO GUIDES, Wellbeing, support first: F11 I need to talk to
@@ -264,7 +289,7 @@ export function labelOK(el, label) {
 const ex = (group, name) => ({ id: group + "-" + name, name, sets: 3, reps: "10", group, completedToday: false });
 const LISTS = [ex("Morning routine", "Cat-cow"), ex("Morning routine", "Glute bridge"), ex("Gym A", "Goblet squat"), ex("Gym A", "Lat pulldown")];
 const todayKey = WM.DAY_KEYS[(new Date().getDay() + 6) % 7];
-function person({ tier = "personal", own = false, week = null, arc = false, ackDone = false, checkedIn = false, rest = false, closed = false, sore = false } = {}) {
+function person({ tier = "personal", own = false, week = null, arc = false, ackDone = false, checkedIn = false, rest = false, closed = false, sore = false, moods = 0 } = {}) {
   GE.stopGuide({ quiet: true });
   localStorage.clear(); store.init(); agreed(store);
   store.set("onboardingComplete", true); store.set("name", "Sam"); store.set("tier", tier);
@@ -285,6 +310,16 @@ function person({ tier = "personal", own = false, week = null, arc = false, ackD
   if (arc) store.set("arc", { active: true, aimId: "sport-without-flaring", strands: ["hip-range"], startedAt: new Date(Date.now() - 14 * 864e5).toISOString() });
   if (closed) store.setMyMove({ startClosed: new Date().toISOString() });
   if (sore) store.addSoreArea("knee");   // v12: one sore area listed, as the check-in adds it
+  // v15. F10: sessions in the last few days, each with the day's check-in mood and a mood after.
+  if (moods) {
+    const log = [], hist = {};
+    for (let n = 1; n <= moods; n++) {
+      const d = new Date(); d.setDate(d.getDate() - n); d.setHours(12, 0, 0, 0);
+      log.push({ id: "m" + n, status: "completed", type: "walk", durationMins: 20, completedAt: d.toISOString(), date: d.toISOString(), moodAfter: 7 });
+      hist[d.toISOString().split("T")[0]] = { mood: 3 };
+    }
+    store.set("activityLog", log); store.set("checkinHistory", hist);
+  }
   router.history = []; router.currentView = null; router.helpFrom = null;
 }
 async function go(view) { await router.navigate(view); await sleep(80); }
@@ -445,6 +480,16 @@ const FIX = {
   "E4:trendDoor": { tier: "personal" },
   // v14. N4g, wellbeing: the Plan by Move to feel better, Free by Wellbeing (TEST 16 proves what they say).
   ...Object.fromEntries(["F1", "F2", "F3"].flatMap(id => [[id + ":feelDoor", { tier: "personal" }], [id + ":always", { tier: "free" }]])),
+  // v15. N4h, wellbeing (TEST 17 walks F4 to F8 on Free too, and proves what they say).
+  "F4:feelDoor": { tier: "personal" },
+  "F4:always": { tier: "free" },
+  "F5:feelDoor": { tier: "personal" },
+  "F5:free": { tier: "free" },
+  "F6:always": { tier: "personal" },
+  "F7:always": { tier: "personal" },
+  "F8:always": { tier: "personal" },
+  "F9:trendDoor": { tier: "personal" },
+  "F10:moodStory": { tier: "personal", moods: 3 },
 };
 const PLAN = "Morning routine\nCat-cow | 2 x 10\nGlute bridge | 3 x 12\n\nGym A\nGoblet squat | 3 x 10\nLat pulldown | 3 x 10";
 const pick = (el, label) => {
@@ -1289,6 +1334,119 @@ console.log("\nTEST 16 - N4g: wellbeing, support first, what F11, F2, F1 and F3 
   person({ tier: "free" }); await go("noticing"); router.helpFrom = "noticing"; router.helpOpen = { screen: "home" }; await go("help"); await sleep(30);
   const hereW = txt(main.querySelector("#help-here-h")?.parentElement);
   ok("16u. Help from Wellbeing: On this screen: Wellbeing, with I need to talk to someone first", /^On this screen: Wellbeing I need to talk to someone/.test(hereW), hereW.slice(0, 120));
+  await go("today");
+}
+
+console.log("\nTEST 17 - N4h: wellbeing, what F4 to F10 say, from the screens");
+{
+  const F = ["F4", "F5", "F6", "F7", "F8", "F9", "F10"];
+  const g = id => GD.guideById(id);
+  const nq = (id, re) => (g(id)?.notQuite || []).find(n => re.test(n.q)) || {};
+  const say = (id, target, way = 0) => GD.plainSay(GD.stepsOf(g(id)?.ways?.[way]).find(s => s.target === target)?.say || "");
+  const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
+  const { FEELINGS } = await import(B + "data/feel-programmes.js");
+  const { BREATHING_TYPES } = await import(B + "views/breathing-session.js");
+  const { ACK } = await import(B + "data/in-step-programme.js");
+  const { GUIDE_SESSIONS } = await import(B + "data/guide-me.js");
+  ok("17a. F4 to F10 are there, in How you feel; F4 to F8 both tiers, F9 and F10 the Plan's", F.every(id => g(id)?.cat === "feel") && ["F4", "F5", "F6", "F7", "F8"].every(id => g(id)?.tiers.join() === "free,plan") && ["F9", "F10"].every(id => g(id)?.tiers.join() === "plan"), F.filter(id => !g(id)).join(","));
+  const shown = id => JSON.stringify({ ...(g(id) || {}), keywords: [] }).replace(/\*\*/g, "");
+  const claims = F.filter(id => !g(id) || /\b(treat\w*|cure\w*|heal|heals|healing|fix\w*|reduc\w*|improv\w*|reliev\w*|therap\w*|will help|helps you|sleep better|better sleep|fall asleep|insomnia|boost\w*)\b/i.test(shown(id)));
+  ok("17b. never a claim: no treating, fixing, improving, relieving, boosting or sleeping better in any of the seven", !claims.length, claims.join(","));
+
+  // F4 and F5: Move to feel better's own lines, word for word; Ready for sleep's before line is F4's end.
+  ok("17c. F4's Ready for sleep and F5's Wake up are Move to feel better's own lines, word for word; F4 ends on Ready for sleep's own before line", say("F4", "feel-sleep") === `Tap ${FEELINGS.sleep.label}: ${lc(FEELINGS.sleep.line)}.` && say("F5", "feel-wake") === `Tap ${FEELINGS.wake.label}: ${lc(FEELINGS.wake.line)}.` && g("F4")?.end === FEELINGS.sleep.before, `${say("F4", "feel-sleep")} | ${say("F5", "feel-wake")}`);
+  person({ tier: "personal" }); router.pathStart = { door: "feel" }; await go("path"); await sleep(60);
+  const sl = GE.findTarget("feel-sleep"), wk = GE.findTarget("feel-wake");
+  click(sl); await sleep(80);
+  ok("17d. on the Plan's screens: Ready for sleep and Wake up carry F4's and F5's markers, and Ready for sleep's page says F4's end", !!sl && !!wk && txt(sl).startsWith(FEELINGS.sleep.label) && txt(wk).startsWith(FEELINGS.wake.label) && txt(main).includes(FEELINGS.sleep.before) && !!GE.findTarget("feel-progs"), `${!!sl} ${!!wk}`);
+  const t478 = BREATHING_TYPES.find(t => t.label === "4-7-8"), ex = BREATHING_TYPES.find(t => t.id === "exhale");
+  person({ tier: "free" }); await go("breathing-session"); await sleep(40);
+  const cards = [...(GE.findTarget("bs-types")?.querySelectorAll("button") || [])];
+  ok("17e. F4's 4-7-8 is on Breathing, in its own words (a long, slow out-breath); its Extended exhale step is Breathing's own", !!t478 && cards.some(c => txt(c).includes("4-7-8") && txt(c).includes(t478.tagline)) && GD.plainSay(nq("F4", /out-breath/).answer || "") === `On Breathing, tap 4-7-8: ${lc(t478.tagline)}.` && say("F4", "bs-type-exhale", 1) === `Tap ${ex.label}: ${lc(ex.tagline)}.`, cards.map(txt).join(" / ").slice(0, 200));
+  ok("17f. F4's sleep answer is the app's own health line, word for word (F11's)", nq("F4", /sleep/).answer === g("F11")?.read.at(-1).say);
+  // F6: five types, each saying what it is, each from 1 min.
+  const firstLens = [];
+  for (const t of BREATHING_TYPES) {
+    await go("noticing"); click(GE.findTarget("wb-breathe")); await sleep(60);
+    click(main.querySelector(`.bs-type-card[data-type="${t.id}"]`)); await sleep(40);
+    firstLens.push(txt(GE.findTarget("bs-durations")?.querySelector("button")));
+  }
+  // v15. Left from a type's lengths (as a walk that ends there leaves it), Breathing opens on its five types again.
+  await go("noticing"); click(GE.findTarget("wb-breathe")); await sleep(60);
+  ok("17g2. left from a type's lengths before starting, Wellbeing's Breathing opens on the five types again (so F1, F4 and F6 can walk one after another)", !!GE.findTarget("bs-types") && !GE.findTarget("bs-durations"));
+  ok("17g. F6: Breathing has five types, each card saying what it is, and every one starts at 1 min, as F6 says", cards.length === 5 && BREATHING_TYPES.length === 5 && cards.every((c, i) => txt(c).includes(BREATHING_TYPES[i].tagline)) && firstLens.every(l => /^1 min/.test(l)) && /five types, any duration/.test(say("F6", "wb-breathe")) && /from 1 min/.test(GD.plainSay(GD.stepsOf(g("F6")?.ways?.[0]).at(-1)?.say || "")), firstLens.join(","));
+  person({ tier: "free" }); await go("noticing"); await sleep(40);
+  const tileSub = id => txt(GE.findTarget(id)?.querySelector(".wb-practice__sub"));
+  ok("17h. F6's and F7's words are the tiles' own: Breathing (Five types. Any duration.), Mindful awareness, Journal; Suggested now has Start", tileSub("wb-breathe") === "Five types. Any duration." && GD.plainSay(nq("F6", /guided/).answer || "").endsWith(tileSub("wb-mindful")) && say("F7", "wb-journal").endsWith(tileSub("wb-journal")) && g("F7")?.outcome.endsWith(tileSub("wb-journal").split(". ").at(-1)) && /Start/.test(txt(GE.findTarget("wb-suggest"))), [tileSub("wb-breathe"), tileSub("wb-mindful"), tileSub("wb-journal")].join(" | "));
+  // F7: This week's question, Write about this; Your reflections; Delete, then Delete it.
+  const wq = GE.findTarget("wb-week");
+  const wqBtn = wq?.querySelector("button");
+  ok("17i. F7: This week has a question and Write about this, under This week", !!wq && /This week's question/.test(txt(wq)) && txt(wqBtn) === "Write about this" && /This week/.test(txt(main.querySelector("#this-week-heading"))));
+  store.set("journalEntries", [{ id: "j1", date: new Date().toISOString(), text: "A good walk.", tags: [] }]);
+  await go("today"); await go("noticing"); await sleep(40);
+  const refl = txt(main.querySelector("#reflections-heading"));
+  click(main.querySelector('[data-journal-delete="j1"]')); await sleep(40);
+  const askDel = txt(main.querySelector(".journal-delete"));
+  ok("17j. F7: an entry is under Your reflections, as F7 ends; Delete asks, with Delete it and It can’t be undone, as F7's Not quite says", refl === "Your reflections" && /Your reflections/.test(g("F7")?.end || "") && /Delete it/.test(askDel) && /can’t be undone/.test(askDel) && /\*\*Delete\*\* on that entry, then \*\*Delete it\*\*\. It can’t be undone\./.test(nq("F7", /Delete/).answer || ""), askDel);
+  // F8: In Step's own steps and words.
+  const IS = readFileSync(new URL("js/views/in-step.js", ROOT), "utf8");
+  const steps = JSON.parse((IS.match(/const STEPS = (\[[^\]]*\]);/) || [])[1] || "[]");
+  const instepSub = txt(GE.findTarget("wb-instep")?.querySelector(".wb-practice__sub"));
+  ok("17k. F8: In Step's four steps are Listen, Hold still, Choose and Carry it, in F8's words and order; its first line is the tile's own", steps.join() === "Listen,Hold still,Choose,Carry it" && (g("F8")?.outcome || "").includes(`${steps.slice(0, 3).join(", ")}, and ${steps[3]}`) && (g("F8")?.outcome || "").startsWith(instepSub.replace(/\.$/, "")), `${steps} | ${instepSub}`);
+  ok("17l. F8: Skip the hold is In Step's own button, and There’s no wrong answer is its own words", /id="is-skip-hold">Skip the hold</.test(IS) && /\*\*Skip the hold\*\*/.test(nq("F8", /hold/).answer || "") && norm(g("F8")?.end || "").includes(norm(ACK.text)));
+  // F5 on Free, done: Something gentler, then today's plan with Length and Start.
+  person({ tier: "free" }); await go("today");
+  const gentle = GE.findTarget("free-gentler");
+  click(gentle); await sleep(100);
+  for (let q = 0; q < 6 && router.currentView === "checkin"; q++) {
+    await until(() => GE.findTarget(["energy", "mood", "sore"]) || router.currentView !== "checkin", 3000);
+    const grp = GE.findTarget(["energy", "mood", "sore"]); if (!grp) break;
+    click(grp.querySelector("button")); await sleep(150);
+  }
+  await until(() => router.currentView === "coach-proposal" && GE.findTarget("cp-length"), 3000); await sleep(150);
+  ok("17m. F5 on Free, done: Something gentler (A short, easy session) leads to Today's plan, with Length and Start, as F5 says", !!gentle && /A short, easy session/.test(txt(gentle)) && say("F5", "free-gentler", 1).endsWith("a short, easy session.") && router.currentView === "coach-proposal" && !!GE.findTarget("cp-length") && txt(main.querySelector("#cp-preview-start")) === "Start", router.currentView);
+  // F9: Outside › Walk or hike › Guide me or Take three with you; a ride's road line.
+  person({ tier: "personal" }); router.pathStart = { door: "moving" }; await go("path"); await sleep(40);
+  click(main.querySelector('[data-guide-target="path-where"] .path-row[data-v="outside"]')); await sleep(40);
+  const acts = GE.findTarget("path-activity");
+  click(acts?.querySelector('.path-row[data-v="walk"]')); await sleep(40);
+  const gw = GE.findTarget("path-gway");
+  const gwText = txt(gw);
+  const justRow = txt(main.querySelector('.path-row[data-v="just"]')), threeRow = txt(main.querySelector('.path-row[data-v="three"]'));
+  ok("17n. F9: Outside › Walk or hike offers Guide me, each with Put your headphones in, and Take three with you; Just go's and Take three's lines are F9's Not quite, word for word", !!acts && /^Walk or hike/.test(txt(acts.querySelector('.path-row[data-v="walk"]'))) && /Guide me: Mindful walk/.test(gwText) && /Put your headphones in\./.test(gwText) && /^Take three with you/.test(threeRow) && GD.plainSay(nq("F9", /music/).answer || "") === `Tap Take three with you: ${lc(threeRow.replace(/^Take three with you/, "").trim())}` && GD.plainSay(nq("F9", /Just go/).answer || "") === `Tap Just go: ${lc(justRow.replace(/^Just go/, "").trim())}`, `${gwText.slice(0, 160)} | ${justRow}`);
+  router.pathStart = { door: "moving" }; await go("path"); await sleep(40);
+  click(main.querySelector('[data-guide-target="path-where"] .path-row[data-v="outside"]')); await sleep(40);
+  click(GE.findTarget("path-activity")?.querySelector('.path-row[data-v="bike"]')); await sleep(40);
+  ok("17o. F9: a bike ride's Guide me is indoors, with the road line F9's end names", /Guide me, indoors/.test(txt(GE.findTarget("path-gway"))) && txt(main).includes(GUIDE_SESSIONS.ride.roadLine) && (g("F9")?.end || "").includes(GUIDE_SESSIONS.ride.roadLine.split(".")[0].replace(/^On the road/, "on the road")));
+  // F10: Before and after from three pairs; not from two; never on Free.
+  const prog = async (fx) => { person(fx); await go("progress"); await sleep(60); return GE.findTarget("pr-mood"); };
+  const three = await prog({ tier: "personal", moods: 3 }), threeWay = !!GD.wayFor(g("F10"));
+  const two = await prog({ tier: "personal", moods: 2 }), twoWay = !!GD.wayFor(g("F10"));
+  const free3 = await prog({ tier: "free", moods: 3 });
+  ok("17p. F10: Before and after is on the Plan's Progress from three sessions with a mood before and after, and F10 walks to it; from two, neither, and F10 says when it shows; never on Free", !!three && /^Before and after/.test(txt(three)) && threeWay && !two && !twoWay && !free3 && /three sessions/.test(g("F10")?.noWay || "") && /How do you feel now\?/.test(g("F10")?.noWay || ""), JSON.stringify([!!three, threeWay, !!two, twoWay, !!free3]));
+  const PF = readFileSync(new URL("js/views/plan-finish.js", ROOT), "utf8");
+  ok("17q. F10 claims nothing: it says it can't tell you, only what you told it; How do you feel now? is the finish's own question", /^Alongside can’t tell you that\./.test(g("F10")?.outcome || "") && /what you told it, nothing more/.test(g("F10")?.end || "") && PF.includes(`"How do you feel now?"`));
+
+  // Walking changes nothing and opens nothing.
+  for (const [id, tier, fx] of [["F4", "free"], ["F5", "free"], ["F6", "free"], ["F7", "free"], ["F8", "free"], ["F4", "personal"], ["F6", "personal"], ["F7", "personal"], ["F8", "personal"], ["F9", "personal"], ["F10", "personal", { moods: 3 }]]) {
+    person({ tier, ...(fx || {}) }); await go("today");
+    const ci = () => (tier === "free" && id !== "F5" ? store.get("lastCheckin") || null : null);
+    const before = JSON.stringify([store.get("journalEntries") || [], store.get("activityLog") || [], ci()]);
+    let landed = "";
+    if (g(id)) {
+      const orig = GE.stopGuide; await walk(g(id), GD.wayFor(g(id)), `${tier === "free" ? "Free" : "the Plan"}, nothing changed`);
+      landed = (router._trail || []).join(">");
+    } else ok(`4. ${id}: walked`, false, "missing");
+    ok(`17r. ${id} on ${tier === "free" ? "Free" : "the Plan"}: the walk changes nothing (journal, activity${ci() !== null || (tier === "free" && id !== "F5") ? ", check-in" : ""})`, JSON.stringify([store.get("journalEntries") || [], store.get("activityLog") || [], ci()]) === before, before.slice(0, 200));
+  }
+  ok("17s. the walks open nothing: no Journal, In Step or Guide me was opened by a guide (each is pointed at, and the person taps)", F.every(id => GD.stepsOf(g(id)?.ways?.[0]).concat(GD.stepsOf(g(id)?.ways?.[1])).every(s => !["wb-journal", "wb-instep", "wb-week", "path-gway"].includes(s.target) || s.tap === false)));
+
+  // Search, and On this screen.
+  const finds = [["sleep", "F4"], ["bedtime", "F4"], ["wind down", "F4"], ["morning", "F5"], ["wake up", "F5"], ["quiet", "F6"], ["breather", "F6"], ["journal", "F7"], ["write", "F7"], ["in step", "F8"], ["outside", "F9"], ["mindful walk", "F9"], ["headphones", "F9"], ["mood", "F10"], ["before and after", "F10"]].filter(([q, id]) => !GD.searchGuides(q).some(x => x.id === id));
+  ok("17t. search: sleep, bedtime, wind down, morning, wake up, quiet, breather, journal, write, in step, outside, mindful walk, headphones, mood and before and after each find their guide", !finds.length, finds.map(f => f[0]).join(","));
+  const hereB = {};
+  for (const tier of ["free", "personal"]) { person({ tier }); hereB[tier] = GD.guidesFor("breathing-session").map(x => x.id); }
+  ok("17u. On this screen on Breathing: F1, F4 and F6, on both tiers", ["free", "personal"].every(t => hereB[t].join() === "F1,F4,F6"), JSON.stringify(hereB));
   await go("today");
 }
 
