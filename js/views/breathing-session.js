@@ -1,6 +1,17 @@
 /**
  * js/views/breathing-session.js - Guided Breathing Session
  *
+ * 11 Dec 2026 v18
+ *
+ * v18 - N4h HOW-TO GUIDES, Wellbeing. A guide marker for How do I…? F6:
+ *   the picker's list of types (bs-types). And one fix the guides found:
+ *   leaving Breathing from a type's lengths, before starting, kept that
+ *   page, so the next tap on Wellbeing's Breathing opened those lengths,
+ *   not the five types the tile names, and a guide walking to a type
+ *   (F1, F4, F6) could not find it. Leaving from the lengths now goes back
+ *   to the types. Nothing had started, so nothing is lost; a running or
+ *   finished session is untouched.
+ *
  * 10 Dec 2026 v17
  *
  * v17 - N4g HOW-TO GUIDES, Wellbeing, support first. Guide markers only,
@@ -466,7 +477,7 @@ function renderPicker() {
         </p>
       </div>
 
-      <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+      <div style="display: flex; flex-direction: column; gap: var(--space-3);" data-guide-target="bs-types">
         ${TYPES.map(t => `
           <button class="card bs-type-card" data-type="${t.id}"${/^[a-z]+$/.test(t.id) ? ` data-guide-target="bs-type-${t.id}"` : ""}
                   style="display: flex; align-items: flex-start; gap: var(--space-4); text-align: left; width: 100%; cursor: pointer; background: var(--color-surface);"
@@ -715,4 +726,6 @@ export function onMount() {
 export function onUnmount() {
   if (sessionInterval) { stopClock(sessionInterval); sessionInterval = null; }
   if (phaseInterval)   { clearInterval(phaseInterval);   phaseInterval   = null; }
+  // v18. Lengths left before starting: next time, Breathing opens on its types.
+  if (phase === "duration") { phase = "picker"; selectedType = null; selectedMins = null; }
 }

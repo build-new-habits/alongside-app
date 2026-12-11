@@ -1,5 +1,28 @@
 /**
  * js/data/guides.js
+ * 11 Dec 2026 v15
+ *
+ * v15 - N4h HOW-TO GUIDES, Wellbeing (goals F4 to F10, approved 19 Nov; no
+ *   F id was taken, so the ids are the goals'), in How you feel. Each says
+ *   what the app offers, in the app's own words, and never what it does
+ *   for anyone's health. F4 I want to wind down before bed (both): Move to
+ *   feel better › Ready for sleep, or Breathing › Extended exhale (4-7-8 in
+ *   Not quite); its end is Ready for sleep's own line; never "sleep
+ *   better". F5 I need a lift in the morning (both): Wake up, or on Free,
+ *   Home's Something gentler (WHEN.free). F6 I want to take a few quiet
+ *   minutes (both): Breathing, any type, from 1 min. F7 I want to write
+ *   down how I'm doing (both): This week's question and the Journal, which
+ *   the guide points at and never opens. F8 What is In Step? (both):
+ *   Listen, Hold still, Choose, Carry it; In Step is pointed at, never
+ *   opened. F9 I want to move outside, mindfully (the Plan; Guide me is
+ *   only on the Plan's Outside, so goals F9's "both" is the Plan's only):
+ *   Outside › Walk or hike › Guide me or Take three with you. F10 Does
+ *   moving help how I feel? (the Plan): Progress › Before and after, shown
+ *   only from three sessions with a mood before and after
+ *   (WHEN.moodStory, the same pairs and window Progress uses); it says
+ *   what you told it, nothing more. The guides change nothing: the person
+ *   taps.
+ *
  * 10 Dec 2026 v14
  *
  * v14 - N4g HOW-TO GUIDES, Wellbeing, support first (goals F11, F2, F1 and
@@ -174,6 +197,7 @@ import { store } from "../store.js";
 import { isPremium } from "../auth.js";
 import { todayState, myMoveHome } from "../views/plan-home.js";
 import { bodyAreasOf } from "./conditions.js";
+import { moodPairs, MOOD_PAIRS_MIN, windowRange } from "./progress-report.js";
 
 export const HELP_EMAIL = "hello@buildnewhabits.co.uk";
 
@@ -219,6 +243,8 @@ export const WHEN = Object.freeze({
   feelDoor: () => isPremium() && (() => { try { return myMoveHome().doors.includes("feel"); } catch { return false; } })(),
   // v13. Free, not yet checked in today: Home shows Check in (E1, E2).
   freeNew: () => !isPremium() && !store.checkedInToday(),
+  // v15. The Plan's Progress shows Before and after (F10): the pairs and window Progress itself uses.
+  moodStory: () => isPremium() && (() => { try { return moodPairs(store.completedSessions(store.get("activityLog")), store.get("checkinHistory") || {}, { range: windowRange("30") }).length >= MOOD_PAIRS_MIN; } catch { return false; } })(),
 });
 
 // P-39. Making my Move's own screens, for A3 however it is reached.
@@ -1228,6 +1254,166 @@ export const GUIDES = Object.freeze([
       { q: "Breathing instead", answer: "Tap **Wellbeing** at the bottom, then **Breathing**. **Box breathing** is even and steady." },
       { q: "Moving instead", tiers: ["free"], answer: "On Home, tap **Something gentler**: about ten minutes of easy moving." },
       { q: "I need to talk to someone", guide: "F11" },
+    ],
+  },
+
+  // v15. N4h, wellbeing (goals F4 to F10). The app's own words; no claim about health.
+  {
+    id: "F4", cat: "feel", tiers: ["free", "plan"],
+    title: "I want to wind down before bed",
+    outcome: "Slow movement or slow breathing, at the end of the day. You choose how long, and you can stop at any time.",
+    on: ["noticing", "breathing-session"],
+    keywords: ["sleep", "bed", "bedtime", "night", "evening", "wind down", "unwind", "relax", "calm down", "can't sleep", "settle", "ready for sleep", "4-7-8", "slow breathing"],
+    ways: [
+      { when: "feelDoor", parts: [{ steps: [
+        { screen: "today", target: "door-feel", label: "Move to feel better", say: "Tap **Move to feel better**." },
+        { screen: "path", target: "feel-sleep", label: "Ready for sleep", say: "Tap **Ready for sleep**: slow movement to wind down before bed." },
+        { screen: "path", target: "feel-progs", label: "*", tap: false, say: "Choose how long you’ve got. Then tap one to see it, and **Start** when you’re ready." },
+      ] }] },
+      { when: "always", parts: [{ steps: [
+        { screen: "any", target: "nav:noticing", label: "Wellbeing", say: "Tap **Wellbeing** at the bottom." },
+        { screen: "noticing", target: "wb-breathe", label: "Breathing", say: "Under **Anytime**, tap **Breathing**." },
+        { screen: "breathing-session", target: "bs-type-exhale", label: "Extended exhale", say: "Tap **Extended exhale**: out for longer than in." },
+        { screen: "breathing-session", target: "bs-durations", label: "*", tap: false, say: "Choose how long, from **1 min**. It starts straight away, and **Exit** stops it at any time." },
+      ] }] },
+    ],
+    end: "Best done close to bedtime, in comfortable clothes, with the lights low.",
+    notQuite: [
+      { q: "A long, slow out-breath", answer: "On **Breathing**, tap **4-7-8**: a long, slow out-breath." },
+      { q: "Breathing instead", tiers: ["plan"], answer: "Tap **Wellbeing** at the bottom, then **Breathing**. **Extended exhale** is out for longer than in." },
+      { q: "Just a few quiet minutes", guide: "F6" },
+      { q: "My head’s busy", guide: "F3" },
+      { q: "I often can’t sleep", answer: "We can’t answer questions about your health. Your GP or a pharmacist can." },
+    ],
+  },
+  {
+    id: "F5", cat: "feel", tiers: ["free", "plan"],
+    title: "I need a lift in the morning",
+    outcome: "Something short to get you moving at the start of the day. You choose, and you can stop at any time.",
+    on: ["noticing"],
+    keywords: ["morning", "wake up", "waking up", "lift", "get going", "start the day", "sluggish", "groggy", "energise", "energised", "energy", "boost", "early"],
+    ways: [
+      { when: "feelDoor", parts: [{ steps: [
+        { screen: "today", target: "door-feel", label: "Move to feel better", say: "Tap **Move to feel better**." },
+        { screen: "path", target: "feel-wake", label: "Wake up", say: "Tap **Wake up**: feel energised and ready for the day." },
+        { screen: "path", target: "feel-progs", label: "*", tap: false, say: "Choose how long you’ve got. Then tap one to see it, and **Start** when you’re ready." },
+      ] }] },
+      { when: "free", parts: [{ steps: [
+        { screen: "today", target: "free-gentler", label: "Something gentler", say: "On Home, tap **Something gentler**: a short, easy session." },
+        ...A1_CHECKIN,
+        { screen: "coach-proposal", target: "cp-length", label: "Length", tap: false, say: "This is today’s plan. **Length** says how long. Tap **Start** when you’re ready." },
+      ] }] },
+    ],
+    end: "Go at your own pace. You can stop at any time.",
+    notQuite: [
+      { q: "Only a few minutes", guide: "E1" },
+      { q: "Breathing instead", answer: "Tap **Wellbeing** at the bottom, then **Breathing**. **Box breathing** is even and steady." },
+      { q: "I’m tired, not slow to start", guide: "E2" },
+      { q: "A few minutes, every morning", tiers: ["plan"], guide: "B3" },
+    ],
+  },
+  {
+    id: "F6", cat: "feel", tiers: ["free", "plan"],
+    title: "I want to take a few quiet minutes",
+    outcome: "Breathing, at any length, from 1 minute. It starts when you choose, and you can stop at any time.",
+    on: ["noticing", "breathing-session"],
+    keywords: ["quiet", "a few minutes", "minutes", "pause", "break", "breather", "breathe", "breathing", "still", "stillness", "peace", "time out", "reset", "mindful", "mindfulness"],
+    ways: [
+      { when: "always", parts: [{ steps: [
+        { screen: "any", target: "nav:noticing", label: "Wellbeing", say: "Tap **Wellbeing** at the bottom." },
+        { screen: "noticing", target: "wb-breathe", label: "Breathing", say: "Under **Anytime**, tap **Breathing**: five types, any duration." },
+        { screen: "breathing-session", target: "bs-types", label: "*", say: "Tap the one you’d like. Each says what it is." },
+        { screen: "breathing-session", target: "bs-durations", label: "*", tap: false, say: "Choose how long, from **1 min**. It starts straight away, and **Exit** stops it at any time." },
+      ] }] },
+    ],
+    end: "Go at your own pace. You can stop at any time.",
+    notQuite: [
+      { q: "Choose one for me", answer: "On **Wellbeing**, **Suggested now** is one short practice. Tap **Start**." },
+      { q: "Something guided, with a timer", answer: "On **Wellbeing**, tap **Mindful awareness**: 5, 10, 15, or 20 minutes. Guided, with a timer." },
+      { q: "I’d rather move, slowly", guide: "F3" },
+      { q: "I want to write it down", guide: "F7" },
+    ],
+  },
+  {
+    id: "F7", cat: "feel", tiers: ["free", "plan"],
+    title: "I want to write down how I’m doing",
+    outcome: "The Journal. Write anything, or answer this week’s question. Only you can read it.",
+    on: ["noticing"],
+    keywords: ["write", "writing", "journal", "diary", "notes", "note", "reflect", "reflection", "how I'm doing", "thoughts", "feelings", "this week's question", "question", "prompt"],
+    ways: [
+      { when: "always", parts: [{ steps: [
+        { screen: "any", target: "nav:noticing", label: "Wellbeing", say: "Tap **Wellbeing** at the bottom." },
+        { screen: "noticing", target: "wb-week", label: "Write about this", tap: false, say: "Under **This week**, there’s a question, if you’d like one. **Write about this** opens it." },
+        { screen: "noticing", target: "wb-journal", label: "Journal", tap: false, say: "Or tap **Journal**. Write anything. Only you can read it." },
+      ] }] },
+    ],
+    end: "What you write is under **Your reflections**, on **Wellbeing**.",
+    notQuite: [
+      { q: "Delete an entry", answer: "Under **Your reflections**, tap **Delete** on that entry, then **Delete it**. It can’t be undone." },
+      { q: "Who can read it?", guide: "H7" },
+      { q: "I don’t know what to write", answer: "Under **This week**, tap **Write about this**. One question, to start you off." },
+      { q: "I feel low", guide: "F2" },
+    ],
+  },
+  {
+    id: "F8", cat: "feel", tiers: ["free", "plan"],
+    title: "What is In Step?",
+    outcome: "Short moments about the people around you. Each has four steps: Listen, Hold still, Choose, and Carry it, one small thing for today.",
+    on: ["noticing"],
+    keywords: ["in step", "instep", "people", "people around me", "others", "kindness", "listen", "hold still", "choose", "carry it", "episode", "episodes", "moments", "story"],
+    ways: [
+      { when: "always", parts: [{ steps: [
+        { screen: "any", target: "nav:noticing", label: "Wellbeing", say: "Tap **Wellbeing** at the bottom." },
+        { screen: "noticing", target: "wb-instep", label: "In Step", tap: false, say: "Under **Anytime**, tap **In Step** when you’re ready. The next one in order is at the top." },
+      ] }] },
+    ],
+    end: "In Step opens one at a time, in order. There’s no wrong answer.",
+    notQuite: [
+      { q: "Hear it, not read it", guide: "H2" },
+      { q: "I can’t hold the position", answer: "On **Hold still**, tap **Skip the hold**." },
+      { q: "Why can’t I open a later one?", answer: "The next one in order, and any you’ve done, are open. Nothing later." },
+    ],
+  },
+  {
+    id: "F9", cat: "feel", tiers: ["plan"],
+    title: "I want to move outside, mindfully",
+    outcome: "A walk, a run or a ride, with Guide me in your headphones, or three things to notice, read before you go.",
+    on: ["path"],
+    keywords: ["outside", "outdoors", "walk", "mindful walk", "run", "easy run", "ride", "bike", "cycle", "indoor ride", "turbo", "headphones", "guide me", "take three", "notice", "nature", "fresh air"],
+    ways: [
+      { when: "trendDoor", parts: [{ steps: [
+        BUILD_STEPS[0],
+        { screen: "path", target: "path-where", label: "Outside", say: "Tap **Outside**." },
+        { screen: "path", target: "path-activity", label: "Walk or hike", say: "Tap **Walk or hike**. Or **Run**, or **Bike ride**." },
+        { screen: "path", target: "path-gway", label: "*", tap: false, say: "Tap **Guide me** and put your headphones in. Or **Take three with you**: three things to notice, read now." },
+      ] }] },
+    ],
+    noWay: "Home doesn’t show **Get stronger** or **Keep moving** today. On a day it does, tap one, then **Outside**.",
+    end: "Guide me says what will happen before it starts. On a bike ride, it’s indoors only: on the road, nothing talks to you.",
+    notQuite: [
+      { q: "No voice, just my music", answer: "Tap **Take three with you**: three things to notice, read now. No audio, so keep your music on if you like." },
+      { q: "Just go", answer: "Tap **Just go**: your own thoughts, or your music. No voice." },
+      { q: "Something still, indoors", guide: "F6" },
+    ],
+  },
+  {
+    id: "F10", cat: "feel", tiers: ["plan"],
+    title: "Does moving help how I feel?",
+    outcome: "Alongside can’t tell you that. It can show what you’ve told it: how you felt at the check-in, and again after each session.",
+    on: ["progress"],
+    keywords: ["does it help", "does moving help", "mood", "feel better", "how I feel", "before and after", "difference", "worth it", "pattern", "after moving"],
+    ways: [
+      { when: "moodStory", parts: [{ steps: [
+        { screen: "any", target: "nav:progress", label: "Progress", say: "Tap **Progress** at the bottom." },
+        { screen: "progress", target: "pr-mood", label: "Before and after", tap: false, say: "**Before and after** shows how you felt before and after your sessions, in the last 30 days. It’s what you told it, nothing more." },
+      ] }] },
+    ],
+    noWay: "**Before and after** shows on **Progress** from three sessions in the last 30 days where you said how you felt at the check-in, and again at the end, under **How do you feel now?**",
+    end: "It’s what you told it, nothing more. There’s nothing to pass.",
+    notQuite: [
+      { q: "Where does after come from?", answer: "At the end of a session, **How do you feel now?** Your answer is kept with that session." },
+      { q: "I feel low", guide: "F2" },
+      { q: "I want to write it down", guide: "F7" },
     ],
   },
 
