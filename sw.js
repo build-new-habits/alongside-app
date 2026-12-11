@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 11 Dec 2026 v782
+ *
+ * v782 - N4h HOW-TO GUIDES, Wellbeing (overnight queue, item N4): seven How do I…? guides in How you feel (wind down before bed; a lift in the morning; a few quiet minutes; write down how I'm doing; what is In Step; move outside, mindfully; does moving help how I feel), and Breathing opens on its types again after leaving a type's lengths. No new files.
+ *
  * 10 Dec 2026 v781
  *
  * v781 - N4g HOW-TO GUIDES, Wellbeing, support first (overnight queue, item N4): four How do I…? guides in a new group, How you feel (I need to talk to someone; I feel low; I feel stressed or wound up; I feel anxious, or my head's busy), each with the support lines. No new files.
@@ -4443,7 +4447,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v781";
+const CACHE_NAME = "alongside-v782";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4537,7 +4541,7 @@ const SHELL_HASHES = {
   "./js/views/checkin-mini.js": "c647f4da71feddde",
   "./js/views/coach-proposal.js": "2c1a1463983bb0ef",
   "./js/views/workout.js": "bdb175d02caf0523",
-  "./js/views/progress.js": "8de368b55e8513e3",
+  "./js/views/progress.js": "2fea4081b20f4d62",
   "./js/views/settings.js": "8a3616ca19f74118",
   "./js/views/restore-flow.js": "dc81c2e455fa472d",
   "./js/views/weekly-plan.js": "dcee06e297b402c0",
@@ -4575,7 +4579,7 @@ const SHELL_HASHES = {
   "./js/data/tier-table.js": "07e78f5fe864ba96",
   "./js/views/know-what.js": "e84fee3e6d9d3af0",
   "./js/views/plan-home.js": "0dbeee85fcf71c48",
-  "./js/views/path.js": "ff3c2db2b63ce65a",
+  "./js/views/path.js": "bd41f2cc16c0fda8",
   "./js/plan-look.js": "7674d8fbf5101aa9",
   "./js/views/plan-finish.js": "d3901b6355f55542",
   "./js/data/outside.js": "3af4ea46bd898084",
@@ -4604,7 +4608,7 @@ const SHELL_HASHES = {
   "./js/views/plan-import.js": "027c3f9fc203c613",
   "./js/views/change-today.js": "b70f2fb6db2e3d6b",
   "./js/views/my-move.js": "f5cc6ef9349a3647",
-  "./js/views/free-home.js": "185bfea7d43b3339",
+  "./js/views/free-home.js": "c5bbe902e42f5b09",
   "./js/views/on-the-plan.js": "2d25cce8dfb0fc9e",
   "./js/views/onboarding/start.js": "784e0d41cad7bba6",
   "./js/data/my-move.js": "c6ec80cda14e499b",
@@ -4624,7 +4628,7 @@ const SHELL_HASHES = {
   "./js/data/pdf-lite.js": "b924b197ae7f46fe",
   "./js/views/plan-share.js": "901020147b5edeee",
   "./js/guide.js": "5a0fdd80790faafe",
-  "./js/data/guides.js": "4b3e2ebe67e0b6ab",
+  "./js/data/guides.js": "27c7686a00cec355",
   "./js/views/help.js": "ff928fdffd2b7699",
   "./css/components/help.css": "1ea3aee117dc9aee",
   "./css/components/your-week.css": "976588b9f88022e4",
@@ -4679,7 +4683,7 @@ const SHELL_HASHES = {
   "./css/components/class-player.css": "401cc57d7d39dbb1",
   "./js/views/saved-sessions.js": "0e65d1b746937619",
   "./js/views/session-builder-ui.js": "fa76c5ea1b7462aa",
-  "./js/views/noticing.js": "5810e78d5b29b31d",
+  "./js/views/noticing.js": "52c20e9033396ef3",
   "./js/views/in-step.js": "7d5cc6d285d826b2",
   "./js/data/in-step-programme.js": "02eb3e713cbf4495",
   "./js/data/in-step-offer.js": "caf27805f2f0198e",
@@ -4702,7 +4706,7 @@ const SHELL_HASHES = {
   "./js/views/prescribed.js": "73aba7cad2f2f131",
   "./js/views/prescribed-session.js": "a292ac55664a28ca",
   "./js/views/quiet-session.js": "b1306407a0008bc0",
-  "./js/views/breathing-session.js": "af35674d4b457322",
+  "./js/views/breathing-session.js": "7e26e3e6d3249d62",
   "./js/views/morning-session.js": "3524eea608bf2a87",
   "./js/views/core-session.js": "d75994073d6f9cb5",
   "./js/views/yoga-session.js": "6500c913d94a5ce5",
