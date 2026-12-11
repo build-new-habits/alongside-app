@@ -1,6 +1,25 @@
 /**
  * tools/verify-guides.mjs
- * 11 Dec 2026 v15
+ * 11 Dec 2026 v16
+ *
+ * v16 - N4i HOW-TO GUIDES, Progress: G2 am I getting anywhere (both
+ *   tiers), G3 show someone what I've done (both), G4 working towards a
+ *   date or an event (the Plan) (goals G2, G4, G5, approved 19 Nov; G1 is
+ *   taken, so ids G2 to G4). Added, nothing loosened: each walked on the
+ *   Plan in TEST 4, G2 on Free there too, G3 on Free in TEST 18. TEST 18
+ *   proves what they say from the real screens: Progress's tabs, Today
+ *   first, 7, 14, 30 and (the Plan) 90, as each tier's way names them; Your
+ *   year's own line; no streak and no score on Progress on either tier;
+ *   before the first session no tabs, so no walk, and G2 says Progress's
+ *   empty line; Rest counts and Settings › Your impact in their own words;
+ *   Share your progress's Which days, What would you like to make?, its
+ *   four formats in order, What goes on it and its privacy line, word for
+ *   word, on both tiers; Download today's report on both tiers once
+ *   something is logged today; the event aim in the list, not held, word
+ *   for word, chosen on the real arc set-up (after None of these if it is
+ *   not shown first); Start a fresh arc from week 1; no countdown and no
+ *   claim anywhere; walking changes nothing; no guide targets Share…,
+ *   Save, Print or Copy; search; On this screen. Red on alongside-v782.
  *
  * v15 - N4h HOW-TO GUIDES, Wellbeing: F4 wind down before bed, F5 a lift in
  *   the morning, F6 a few quiet minutes, F7 write down how I'm doing, F8
@@ -490,6 +509,12 @@ const FIX = {
   "F8:always": { tier: "personal" },
   "F9:trendDoor": { tier: "personal" },
   "F10:moodStory": { tier: "personal", moods: 3 },
+  // v16. N4i, progress (TEST 18 walks G3 on Free too, and proves what they say).
+  "G2:donePlan": { tier: "personal", moods: 3 },
+  "G2:doneFree": { tier: "free", moods: 3 },
+  "G3:always": { tier: "personal" },
+  "G4:noArc": { tier: "personal" },
+  "G4:hasArc": { tier: "personal", arc: true },
 };
 const PLAN = "Morning routine\nCat-cow | 2 x 10\nGlute bridge | 3 x 12\n\nGym A\nGoblet squat | 3 x 10\nLat pulldown | 3 x 10";
 const pick = (el, label) => {
@@ -1447,6 +1472,108 @@ console.log("\nTEST 17 - N4h: wellbeing, what F4 to F10 say, from the screens");
   const hereB = {};
   for (const tier of ["free", "personal"]) { person({ tier }); hereB[tier] = GD.guidesFor("breathing-session").map(x => x.id); }
   ok("17u. On this screen on Breathing: F1, F4 and F6, on both tiers", ["free", "personal"].every(t => hereB[t].join() === "F1,F4,F6"), JSON.stringify(hereB));
+  await go("today");
+}
+
+console.log("\nTEST 18 - N4i: progress, what G2, G3 and G4 say, from the screens");
+{
+  const G = ["G2", "G3", "G4"];
+  const g = id => GD.guideById(id);
+  const nq = (id, re) => (g(id)?.notQuite || []).find(n => re.test(n.q)) || {};
+  const say = (id, target, way = 0) => GD.plainSay(GD.stepsOf(g(id)?.ways?.[way]).find(s => s.target === target)?.say || "");
+  const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
+  const { AIMS, HELD_AIMS } = await import(B + "data/aims.js");
+  ok("18a. G2 and G3 are there, both tiers, G4 the Plan's, all in Your progress and your arc; G1 (share my plan) kept as it was", G.every(id => g(id)?.cat === "progress") && ["G2", "G3"].every(id => g(id)?.tiers.join() === "free,plan") && g("G4")?.tiers.join() === "plan" && g("G1")?.title === "I want to share my plan with my physio or PT", G.filter(id => !g(id)).join(","));
+  const shown = id => JSON.stringify({ ...(g(id) || {}), keywords: [] }).replace(/\*\*/g, "");
+  const claims = G.filter(id => !g(id) || /\b(treat\w*|cure\w*|heal|fix\w*|improv\w*|fitter|guarantee\w*|you will be|on track|behind|days (left|to go)|weeks (left|to go)|count(s|ing)? down to)\b/i.test(shown(id)));
+  ok("18b. never a claim or a countdown: no improving, fitter, on track, behind or days to go in any of the three", !claims.length, claims.join(","));
+
+  // G2: how far back, Your year, no streak, no score; from the screens on both tiers.
+  const tabsOf = () => [...(GE.findTarget("pr-tabs")?.querySelectorAll('[role="tab"]') || [])].map(txt);
+  person({ tier: "personal", moods: 3 }); await go("progress"); await sleep(60);
+  const tabsP = tabsOf(), wayP = GD.wayFor(g("G2"))?.when, yearSubP = txt(GE.findTarget("pr-year")?.querySelector(".pr-row__sub")), pageP = txt(main);
+  person({ tier: "free", moods: 3 }); await go("progress"); await sleep(60);
+  const tabsF = tabsOf(), wayF = GD.wayFor(g("G2"))?.when, yearSubF = txt(GE.findTarget("pr-year")?.querySelector(".pr-row__sub")), pageF = txt(main);
+  const nums = s => (s.match(/\d+/g) || []).join();
+  const tabNums = tabs => tabs.filter(x => x !== "Today").map(x => x.replace(/ days$/, "")).join();
+  ok("18c. G2: the tabs it names are Progress's own, Today first, on each tier (the Plan: 7, 14, 30, 90; Free: 7, 14, 30), and each tier gets its own way", tabsP[0] === "Today" && tabsF[0] === "Today" && tabNums(tabsP) === "7,14,30,90" && tabNums(tabsF) === "7,14,30" && wayP === "donePlan" && wayF === "doneFree" && nums(say("G2", "pr-tabs", 0)) === tabNums(tabsP) && nums(say("G2", "pr-tabs", 1)) === tabNums(tabsF) && /^Choose how far back: Today,/.test(say("G2", "pr-tabs", 1)), `${tabsP} | ${tabsF} | ${wayP} ${wayF}`);
+  ok("18d. G2: Your year is on Progress on both tiers, and G2 says its own line (Every session since you started)", yearSubP === "Every session since you started" && yearSubF === yearSubP && say("G2", "pr-year", 0) === `Your year shows ${lc(yearSubP)}.` && say("G2", "pr-year", 1) === say("G2", "pr-year", 0), yearSubP);
+  ok("18e. G2: Progress has no streak and no score on either tier, as G2 says", !/streak|score/i.test(pageP) && !/streak|score/i.test(pageF) && /no streaks and no scores/.test(g("G2")?.outcome || ""));
+  const RT = readFileSync(new URL("js/views/change-today.js", ROOT), "utf8"), ST = readFileSync(new URL("js/views/settings.js", ROOT), "utf8");
+  const impactSub = (ST.match(/label: 'Your impact', sub: '([^']+)'/) || [])[1] || "";
+  ok("18f. G2's Not quite in the app's own words: Rest counts (Change today), and Settings › Your impact's own line; Before and after is F10", /"Rest counts"/.test(RT) && /Rest counts\.$/.test(nq("G2", /streak/).answer || "") && !!impactSub && GD.plainSay(nq("G2", /sessions go/).answer || "") === `Settings › Your impact: ${lc(impactSub)}` && nq("G2", /before and after/i).guide === "F10", impactSub);
+  const emptyLine = {};
+  for (const tier of ["personal", "free"]) {
+    person({ tier }); await go("progress"); await sleep(60);
+    emptyLine[tier] = { line: txt(main.querySelector(".pr-empty__line")), way: !!GD.wayFor(g("G2")), share: !!GE.findTarget("share-progress"), tabs: !!GE.findTarget("pr-tabs") };
+  }
+  ok("18g. before the first session: no tabs, so G2 is not offered to walk, and says what Progress's own empty page says; Share your progress is still there (G3)", ["personal", "free"].every(t => !emptyLine[t].way && !emptyLine[t].tabs && emptyLine[t].share && emptyLine[t].line === GD.plainSay(g("G2")?.noWay || "").replace("Progress", "this")), JSON.stringify(emptyLine));
+
+  // G3: Share your progress, in the screen's own words, on both tiers.
+  const shareOn = {};
+  for (const tier of ["personal", "free"]) {
+    person({ tier, moods: 3 }); await go("progress"); await sleep(60);
+    const row = GE.findTarget("share-progress");
+    const rowSub = txt(row?.querySelector(".pr-row__sub"));
+    click(row); await until(() => router.currentView === "progress-share" && GE.findTarget("sh-format"), 3000); await sleep(60);
+    shareOn[tier] = {
+      rowSub, view: router.currentView,
+      days: txt(GE.findTarget("sh-days")?.querySelector("legend")),
+      make: txt(GE.findTarget("sh-format")?.querySelector("legend")),
+      titles: [...(GE.findTarget("sh-format")?.querySelectorAll(".sh-card__title") || [])].map(txt),
+      parts: [...main.querySelectorAll("legend")].map(txt).includes("What goes on it"),
+      priv: txt(main.querySelector(".sh-private")),
+    };
+  }
+  const S = shareOn.personal, F3 = shareOn.free;
+  ok("18h. G3: Share your progress opens Which days and What would you like to make?, on both tiers, as G3 walks them", ["personal", "free"].every(t => shareOn[t].view === "progress-share" && shareOn[t].days === "Which days" && shareOn[t].make === "What would you like to make?" && shareOn[t].parts) && say("G3", "sh-days").startsWith(`${S.days}:`) && say("G3", "sh-format").startsWith(S.make), JSON.stringify(shareOn).slice(0, 300));
+  ok("18i. G3: the four things to make are the screen's own (A picture, A certificate, A report, Text), in its order, the same on both tiers; its outcome is the row's own line", S.titles.join() === "A picture,A certificate,A report,Text" && F3.titles.join() === S.titles.join() && say("G3", "sh-format") === `${S.make} ${S.titles.slice(0, 3).join(", ")} or ${S.titles[3]}. Then choose What goes on it.` && (g("G3")?.outcome || "").includes(lc(S.rowSub)) && F3.rowSub === S.rowSub, S.titles.join());
+  ok("18j. G3: what is never included and Nothing leaves this phone are the screen's own words, word for word, on both tiers", S.priv === F3.priv && S.priv.endsWith(g("G3")?.end || "x") && S.priv.startsWith((g("G3")?.outcome || "").split(". ").slice(-1)[0]), S.priv);
+  const PS = readFileSync(new URL("js/views/progress-share.js", ROOT), "utf8");
+  const todayRep = {};
+  for (const tier of ["personal", "free"]) {
+    person({ tier }); store.set("activityLog", [{ id: "t1", status: "completed", type: "walk", durationMins: 20, completedAt: new Date().toISOString(), date: new Date().toISOString() }]);
+    await go("progress"); await sleep(60);
+    click(main.querySelector('[role="tab"][data-window="today"]')); await sleep(60);
+    todayRep[tier] = !!main.querySelector('[data-share-open="report"]') && /Download today's report/.test(txt(main));
+  }
+  ok("18k. G3's Not quite: Today then Download today's report, on both tiers once something is logged today; Try more days is the empty screen's own", todayRep.personal && todayRep.free && /Try more days\./.test(PS) && /Try more days/.test(nq("G3", /nothing/i).answer || "") && nq("G3", /plan/).guide === "G1", JSON.stringify(todayRep));
+
+  // G4: the event aim, set up as an arc; no date, never a countdown.
+  const aim = AIMS.list.find(a => a.id === "signed-up");
+  const AT = readFileSync(new URL("js/data/aims.js", ROOT), "utf8");
+  ok("18l. G4: Get ready for something I've signed up for is an aim in the list (not held), word for word as G4 says it; the arc has no date and never counts down", !!aim && !HELD_AIMS.some(a => a.id === "signed-up") && (g("G4")?.outcome || "").includes(`**${aim.label}**`) && say("G4", "aims").includes(aim.label) && /No date in the aim: the arc\s+\/\/\s*never counts down/.test(AT) && /never counts down/.test(g("G4")?.outcome || "") && /never counts down/.test(g("G4")?.end || ""), aim?.label);
+  person({ tier: "personal" }); await go("progress"); await sleep(40);
+  click(GE.findTarget("arc-setup")); await until(() => router.currentView === "arc-setup" && GE.findTarget("aims"), 3000); await sleep(40);
+  let aimBtn = main.querySelector('[data-aim="signed-up"]');
+  const allBtn = main.querySelector("#as-all-btn"), allWords = txt(allBtn);
+  if (!aimBtn && allBtn) { click(allBtn); await sleep(60); aimBtn = main.querySelector('[data-aim="signed-up"]'); }
+  click(aimBtn); await sleep(40);
+  aimBtn = main.querySelector('[data-aim="signed-up"]');   // the screen redraws on a tap
+  const cont = GE.findTarget("continue");
+  ok("18m. G4 on the real arc set-up: the aim is there (or after None of these — show me everything, which G4 names), and choosing it opens Continue", !!aimBtn && txt(aimBtn) === aim?.label && say("G4", "aims").includes(`Tap ${txt(aimBtn)}.`) && aimBtn.getAttribute("aria-pressed") === "true" && !!cont && !cont.disabled && say("G4", "aims").includes(allWords) && /None of these — show me everything/.test(allWords), `${!!aimBtn} ${allWords}`);
+  person({ tier: "personal", arc: true }); await go("stretch-arc"); await sleep(60);
+  const fresh = [...(GE.findTarget("arc-rows")?.querySelectorAll("button") || [])].find(b => txt(b).startsWith("Start a fresh arc"));
+  ok("18n. G4 with an arc already: Start a fresh arc is on Change my arc, from week 1, as G4 says", !!fresh && /from week 1/.test(txt(fresh)) && /from week 1/.test(say("G4", "arc-rows", 1)), txt(fresh));
+  ok("18o. G4's Not quite: something to follow is C5 (a fitness trend); the date goes in your own words, under the arc's own question", nq("G4", /follow/).guide === "C5" && /How would you know it was happening\?/.test(nq("G4", /date/).answer || "") && readFileSync(new URL("js/views/arc-setup.js", ROOT), "utf8").includes("How would you know it was happening?"));
+
+  // Walking changes nothing (G2, G3 on both tiers; G4 with an arc: pointed at, never tapped).
+  for (const [id, tier, fx] of [["G2", "free", { moods: 3 }], ["G2", "personal", { moods: 3 }], ["G3", "free", { moods: 3 }], ["G3", "personal", { moods: 3 }], ["G4", "personal", { arc: true }]]) {
+    person({ tier, ...(fx || {}) }); await go("today");
+    const before = JSON.stringify([store.get("activityLog") || [], store.get("arc") || null, store.get("journalEntries") || []]);
+    if (g(id)) await walk(g(id), GD.wayFor(g(id)), `${tier === "free" ? "Free" : "the Plan"}, nothing changed`);
+    else ok(`4. ${id}: walked`, false, "missing");
+    ok(`18p. ${id} on ${tier === "free" ? "Free" : "the Plan"}: the walk changes nothing (activity, arc, journal)`, JSON.stringify([store.get("activityLog") || [], store.get("arc") || null, store.get("journalEntries") || []]) === before);
+  }
+  ok("18q. nothing is made or sent by a guide: Share…, Save, Print and Copy are never a guide's target", !GD.GUIDES.flatMap(x => (x.ways || []).flatMap(w => GD.stepsOf(w))).some(s => [].concat(s.target).some(tg => /^sh-(share|save|print|copy)/.test(tg))));
+
+  // Search, and On this screen.
+  const finds = [["getting anywhere", "G2"], ["streak", "G2"], ["look back", "G2"], ["year", "G2"], ["show someone", "G3"], ["certificate", "G3"], ["picture", "G3"], ["dietitian", "G3"], ["event", "G4"], ["race", "G4"], ["10k", "G4"], ["signed up", "G4"], ["date", "G4"]].filter(([q, id]) => !GD.searchGuides(q).some(x => x.id === id));
+  ok("18r. search: getting anywhere, streak, look back, year, show someone, certificate, picture, dietitian, event, race, 10k, signed up and date each find their guide", !finds.length, finds.map(f => f[0]).join(","));
+  const hereS = {};
+  for (const tier of ["free", "personal"]) { person({ tier }); hereS[tier] = GD.guidesFor("progress-share").map(x => x.id); }
+  person({ tier: "personal" }); const hereA = GD.guidesFor("arc-setup").map(x => x.id);
+  ok("18s. On this screen: Share your progress offers G3 on both tiers; the arc set-up offers E3 and G4", ["free", "personal"].every(t => hereS[t].includes("G3")) && hereA.includes("E3") && hereA.includes("G4"), JSON.stringify([hereS, hereA]));
   await go("today");
 }
 

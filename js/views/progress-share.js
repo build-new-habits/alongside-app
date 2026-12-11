@@ -1,6 +1,10 @@
 /**
  * views/progress-share.js
- * 23 Nov 2026 v3
+ * 11 Dec 2026 v4
+ *
+ * v4 - N4i HOW-TO GUIDES, Progress. Guide markers only, on both tiers, for
+ *   How do I…? G3: Which days (sh-days) and What would you like to make?
+ *   (sh-format). Nothing on screen changes.
  *
  * v3 - OWN-NAMES (Graeme, 23 Nov: own exercises showed as "Px 1794424682372 14"). My exercises are named
  *   from the list (ownName), not from their ids.
@@ -130,7 +134,7 @@ export function ProgressShareView(router) {
         <h1 class="share-title" tabindex="-1">Share your progress</h1>
         <p class="pr-range">${esc(range.title)}</p>
 
-        <fieldset class="sh-group">
+        <fieldset class="sh-group" data-guide-target="sh-days">
           <legend class="sh-legend">Which days</legend>
           <div class="sh-chips">
             ${windowsFor(premium()).map(w => `
@@ -141,7 +145,7 @@ export function ProgressShareView(router) {
           </div>
         </fieldset>
 
-        <fieldset class="sh-group">
+        <fieldset class="sh-group" data-guide-target="sh-format">
           <legend class="sh-legend">What would you like to make?</legend>
           <div class="sh-cards">
             ${FORMATS.map(f => `

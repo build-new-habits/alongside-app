@@ -1,5 +1,11 @@
 /**
  * progress.js
+ * 11 Dec 2026 v42
+ *
+ * v42 - N4i HOW-TO GUIDES, Progress. Guide markers only, on both tiers, for
+ *   How do I…? G2 and G3: the window tabs (pr-tabs), Your year (pr-year)
+ *   and Share your progress (share-progress). Nothing on screen changes.
+ *
  * 11 Dec 2026 v41
  *
  * v41 - N4h HOW-TO GUIDES, Wellbeing. A guide marker only, for How do I…?
@@ -592,8 +598,8 @@ export function ProgressView(router) {
       lifts.length ? _prRow('lifts', 'Your lifts', `${lifts.length} logged, first to latest`, 'data-pr-page="lifts"') : '',
       weightOn ? _prRow('weight', 'Your weight', latest ? `${formatWeight(latest.kg, store.get('weightUnit') || 'kg')} \u00b7 ${_weightDate(latest.at)}` : 'Nothing logged yet', 'data-pr-page="weight"') : '',
       // P-27. The twelve-week programme is retired on the Plan: its row is gone.
-      _prRow('year', 'Your year', 'Every session since you started', 'id="progress-year-btn" aria-label="Your year: look back across your year"'),
-      _prRow('share', 'Share your progress', 'A picture, a certificate, a report or text', 'data-share-open'),
+      _prRow('year', 'Your year', 'Every session since you started', 'id="progress-year-btn" aria-label="Your year: look back across your year" data-guide-target="pr-year"'),
+      _prRow('share', 'Share your progress', 'A picture, a certificate, a report or text', 'data-share-open data-guide-target="share-progress"'),
       // P-33. Share your plan: the Plan's, for a physio or trainer.
       premium ? _prRow('plan', 'Share your plan', 'Your arc, your week and your lists, for a physio or trainer', 'data-plan-share data-guide-target="share-plan"') : '',
     ].filter(Boolean);
@@ -799,7 +805,7 @@ export function ProgressView(router) {
     // locked: Free is not shown a 90 it cannot open (SMOOTH-P4a: padlocked
     // tabs made the free screen a sales page).
     return `
-      <div class="progress-tabs progress-tabs--seg" role="tablist" aria-label="How far back">
+      <div class="progress-tabs progress-tabs--seg" role="tablist" aria-label="How far back" data-guide-target="pr-tabs">
         ${windowsFor(premium).map(w => {
           const on = activeWindow === w.key;
           const words = w.key === 'today'
