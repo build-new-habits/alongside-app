@@ -2,7 +2,8 @@ import { createRequire as __cr } from "node:module";
 import { N1_WORDS, n1Counts, withN1Words } from "./n1-words.mjs";
 /**
  * tools/verify-path-progress.mjs
- * 03 Dec 2026 v4
+ * 11 Dec 2026 v5
+ *   N4i HOW-TO GUIDES (overnight queue N4i), re-pointed, not loosened: TEST 5 compares Free's drawings with P-25's guide markers (data-guide-target, letters, colons and hyphens only) taken out of both, as verify-one-look (v12) and verify-path-outside (v7) do. G2 and G3 put markers on Free's Progress (the tabs, Your year, Share your progress); nothing on screen changes. Any other change is still red, and 5m checks the markers are there, so this is about them alone.
  *   N1 WORDING FIXES part 1 (overnight queue N1; Graeme's "yes, before testers", 2 Dec), re-pointed, not loosened: TEST 5 makes N1's approved changes to v686's Free Your impact (tools/n1-words.mjs: no five percent; noreferrer) to the old drawing only, after checking each was there exactly once (5n1). Any other change is still red.
  * 29 Nov 2026 v3
  *   MHRA-WORDING (29 Nov 2026), re-pointed, not loosened: "You tend to feel better after" (W4).
@@ -149,7 +150,10 @@ for (const [file, draw] of Object.entries(draws)) {
     a = withN1Words(screen, a);
   }
   store.data = JSON.parse(snap); store.save();
-  const b = draw(NOW);
+  let b = draw(NOW);
+  // v5: P-25's guide markers only, out of both drawings (as verify-one-look and verify-path-outside).
+  if (screen === "progress") ok("5m. Free progress.js now: G2's and G3's markers are there (so only they are set aside)", ["pr-tabs", "pr-year", "share-progress"].every(m => b.includes(` data-guide-target="${m}"`)));
+  a = a.replace(/ data-guide-target="[a-z:-]+"/g, ""); b = b.replace(/ data-guide-target="[a-z:-]+"/g, "");
   let at = 0; while (at < a.length && a[at] === b[at]) at++;
   ok(`5. Free ${file.split("/").pop()}: the same, byte for byte`, !!OLD && a === b && a.length > 200, `differs at ${at}: ${a.slice(at - 40, at + 40)} | ${b.slice(at - 40, at + 40)}`);
 }
