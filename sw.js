@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 12 Dec 2026 v784
+ *
+ * v784 - HEALTH-CLAIMS (Graeme, 12 Dec): the Nature walk's opening and the swim's sore lower back note lose their health claims (blood pressure, cortisol, decompressing the spine). No new files.
+ *
  * 11 Dec 2026 v783
  *
  * v783 - N4i HOW-TO GUIDES, Progress (overnight queue, item N4): three How do I…? guides in Your progress and your arc (am I getting anywhere; show someone what I've done; working towards a date or an event). Nothing else on screen changes. No new files.
@@ -4451,7 +4455,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v783";
+const CACHE_NAME = "alongside-v784";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4714,9 +4718,9 @@ const SHELL_HASHES = {
   "./js/views/morning-session.js": "3524eea608bf2a87",
   "./js/views/core-session.js": "d75994073d6f9cb5",
   "./js/views/yoga-session.js": "6500c913d94a5ce5",
-  "./js/views/walk-session.js": "2f5e710bf949eba4",
+  "./js/views/walk-session.js": "44e27a8e479da4d8",
   "./js/views/running-session.js": "3fcc750fa8c6214d",
-  "./js/views/swim-session.js": "4d8d2bf685be9a6a",
+  "./js/views/swim-session.js": "46f739c74e03e1f4",
   "./js/views/cycle-session.js": "b122a84cd9ccd294",
   "./js/views/onboarding/thread.js": "72772a5c843c20cc",
   "./js/views/onboarding/sheet-manager.js": "6263ce7527be6a0b",
