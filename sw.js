@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 12 Dec 2026 v785
+ *
+ * v785 - P-38 HOLDS (Graeme, 12 Dec): Get stronger > Holds, with four ways to do them (sitting, lying, standing with a wall or chair, standing or on the floor), ten new holds, and Steady holds (Grounded) and Seated holds (Worn out). Three new files in the precache: js/data/holds.js, js/data/exercises/hold_movements.js, js/data/figures/batch-17.js.
+ *
  * 12 Dec 2026 v784
  *
  * v784 - HEALTH-CLAIMS (Graeme, 12 Dec): the Nature walk's opening and the swim's sore lower back note lose their health claims (blood pressure, cortisol, decompressing the spine). No new files.
@@ -4455,7 +4459,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v784";
+const CACHE_NAME = "alongside-v785";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4587,7 +4591,7 @@ const SHELL_HASHES = {
   "./js/data/tier-table.js": "07e78f5fe864ba96",
   "./js/views/know-what.js": "e84fee3e6d9d3af0",
   "./js/views/plan-home.js": "0dbeee85fcf71c48",
-  "./js/views/path.js": "bd41f2cc16c0fda8",
+  "./js/views/path.js": "459ac1f91a8c8f4d",
   "./js/plan-look.js": "7674d8fbf5101aa9",
   "./js/views/plan-finish.js": "d3901b6355f55542",
   "./js/data/outside.js": "3af4ea46bd898084",
@@ -4641,7 +4645,7 @@ const SHELL_HASHES = {
   "./css/components/help.css": "1ea3aee117dc9aee",
   "./css/components/your-week.css": "976588b9f88022e4",
   "./js/figures.js": "621b376c8778dbb4",
-  "./js/data/figures/index.js": "9dd411b0802b6ff2",
+  "./js/data/figures/index.js": "3222423b312be476",
   "./js/data/figures/batch-01.js": "27f86e28fb0c9833",
   "./js/data/figures/batch-02.js": "45f4f07439ed515e",
   "./js/data/figures/batch-03.js": "2aa6d354f20f277e",
@@ -4658,6 +4662,7 @@ const SHELL_HASHES = {
   "./js/data/figures/batch-14.js": "525000f917bc99e3",
   "./js/data/figures/batch-15.js": "7dea3eafc847aea9",
   "./js/data/figures/batch-16.js": "be84786b4cf25547",
+  "./js/data/figures/batch-17.js": "64efb2a1cb2713aa",
   "./js/views/bad-day-door.js": "5910813778515c4e",
   "./js/data/chair-legs.js": "2befbb45dab79deb",
   "./js/data/general-routine.js": "30dd1899fa187d6a",
@@ -4757,9 +4762,11 @@ const SHELL_HASHES = {
   "./js/data/exercises/cardio.js": "4c5980555053cc89",
   "./js/data/exercises/mobility.js": "fc7d0f9631672a44",
   "./js/data/exercises/yoga.js": "675ab856b6de12d3",
-  "./js/data/exercises/path_movements.js": "7a627e4bc94e2d97",
+  "./js/data/exercises/path_movements.js": "b3b1305b8a0ffe74",
   "./js/data/exercises/held_movements.js": "73a0fd1503850f28",
-  "./js/data/feel-programmes.js": "ade4752f88834a40",
+  "./js/data/exercises/hold_movements.js": "23db5a18edf92ccd",
+  "./js/data/holds.js": "0e86f15486ee9208",
+  "./js/data/feel-programmes.js": "f7c4833e385d4bf9",
   "./js/data/stretch-routines.js": "5a5fa2e7598037fb",
   "./js/data/path-engine.js": "f3d03de7075fb8c3",
   "./js/data/exercises/pilates.js": "2428ed5f9e3f41cf",
@@ -5026,6 +5033,7 @@ const SHELL_URLS = [
   "./js/data/figures/batch-14.js",
   "./js/data/figures/batch-15.js",
   "./js/data/figures/batch-16.js",
+  "./js/data/figures/batch-17.js",
   "./js/views/bad-day-door.js",
   "./js/data/chair-legs.js",
   "./js/data/general-routine.js",
@@ -5136,6 +5144,8 @@ const SHELL_URLS = [
   "./js/data/exercises/yoga.js",
   "./js/data/exercises/path_movements.js",
   "./js/data/exercises/held_movements.js",
+  "./js/data/exercises/hold_movements.js",
+  "./js/data/holds.js",
   "./js/data/feel-programmes.js",
   "./js/data/stretch-routines.js",
   "./js/data/path-engine.js",
