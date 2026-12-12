@@ -43,7 +43,9 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: android-actions/setup-android@v3
+      # The Android tools are already on GitHub's build machines (ANDROID_HOME).
+      # android-actions/setup-android@v3 failed there on 12 Dec 2026 (it asks
+      # for a package that no longer exists), so it is not used.
       - name: Install the shell's tools
         working-directory: native
         run: npm ci
