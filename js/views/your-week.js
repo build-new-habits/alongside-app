@@ -1,5 +1,12 @@
 /**
  * js/views/your-week.js
+ * 12 Dec 2026 v11
+ *
+ * v11 - P-9d WEEK ROTATIONS (Graeme, 12 Dec: "Let's fill in the gaps now").
+ *   The start screen gains Or a gym week, by how many days you go: two,
+ *   three, four, five or every day (week-shape-model.js v9), each a
+ *   ready-made week, chosen and changed like the others.
+ *
  * 08 Dec 2026 v10
  *
  * v10 - PHYSIO-JOURNEY (Graeme, 8 Dec). A guide marker only on Change the
@@ -176,9 +183,18 @@ export function YourWeekView(router) {
       </button>
       <h2 class="look-label" id="yw-ready-h">Or start from a ready-made week</h2>
       <div class="yw-ready" role="group" aria-labelledby="yw-ready-h">
-        ${READY_WEEKS.map(r => `
+        ${READY_WEEKS.filter(r => r.group !== "gym").map(r => `
           <button class="yw-way" data-ready="${r.id}">
             <span class="kind-tile k-amber">${lineIcon("list")}</span>
+            <span class="yw-way__text"><span class="yw-way__name">${esc(r.name)}</span>
+              <span class="yw-way__line">${esc(r.line)}</span></span>
+          </button>`).join("")}
+      </div>
+      <h2 class="look-label" id="yw-gym-h">Or a gym week, by how many days you go</h2>
+      <div class="yw-ready" role="group" aria-labelledby="yw-gym-h" data-guide-target="yw-gym-weeks">
+        ${READY_WEEKS.filter(r => r.group === "gym").map(r => `
+          <button class="yw-way" data-ready="${r.id}">
+            <span class="kind-tile k-amber">${lineIcon("strength")}</span>
             <span class="yw-way__text"><span class="yw-way__name">${esc(r.name)}</span>
               <span class="yw-way__line">${esc(r.line)}</span></span>
           </button>`).join("")}

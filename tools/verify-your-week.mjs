@@ -1,5 +1,12 @@
 /**
  * tools/verify-your-week.mjs
+ * 12 Dec 2026 v8
+ *
+ * v8 - P-9d WEEK ROTATIONS (Graeme, 12 Dec). Re-pointed, not loosened: 2b
+ *   still requires the three ready-made weeks, now counted in their own
+ *   group (Or start from a ready-made week), since the gym weeks follow in
+ *   a second group (verify-p9d-gaps TEST 5 holds those).
+ *
  * 26 Nov 2026 v7
  *
  * v7 - P-37 S3. A day's button is now named by its own words (no
@@ -178,7 +185,7 @@ const weekTile = $('[data-guided="week"]');
 ok("2a3. and the Library's Your week is one tap on", view() === "library" && /Your week/.test(txt(weekTile)), txt(weekTile));
 await click(weekTile);
 ok("2b. it opens Plan your week: build it, or three ready-made weeks", view() === "your-week" && txt($("h1")) === "Plan your week" &&
-   !!$('[data-start="build"]') && $$("[data-ready]").length === 3, txt(main).slice(0, 200));
+   !!$('[data-start="build"]') && $$('[aria-labelledby="yw-ready-h"] [data-ready]').length === 3, txt(main).slice(0, 200));
 ok("2b2. the h1 has focus", document.activeElement === $("h1"));
 await click($('[data-ready="rotation"]'));
 let w = store.get("weekShape");

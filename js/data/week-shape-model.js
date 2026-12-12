@@ -1,5 +1,16 @@
 /**
  * js/data/week-shape-model.js
+ * 12 Dec 2026 v9
+ *
+ * v9 - P-9d WEEK ROTATIONS (ready-made draft section 3; Graeme, 24 Nov: offered
+ *   in Your week as a starting shape; 12 Dec: "Let's fill in the gaps now").
+ *   Five gym weeks, by how many days you go (two, three, four, five, every
+ *   day), each a ready-made week like the others (group: "gym"): upper and
+ *   lower focus days that still touch the whole body, never the same focus
+ *   on two days running, a cardio and core day, and recovery days for every
+ *   day. No new field: day plans as they already are (focus mix,
+ *   intensity, minutes, place, extras), so no schema change.
+ *
  * 26 Nov 2026 v8
  *
  * v8 - P-37 S2. sanitizeDaySetChoices() (Schema v1.142): the coach's
@@ -357,7 +368,34 @@ export const READY_WEEKS = [
     ],
     days: { mon: "gentle-move", tue: "gentle-walk", wed: "rest", thu: "gentle-move", fri: "gentle-walk", sat: "rest", sun: "rest" },
   },
+  // ── P-9d week rotations: gym weeks, by how many days you go ──────────
+  ...gymWeeks(),
 ];
+
+/**
+ * P-9d. The draft's rotations (section 3). Upper and lower focus days are
+ * full-body with a focus, so every group gets two turns a week; never the
+ * same focus on two days running; at least one day between strength days
+ * when there are three. Days not named are left open (null), for anything.
+ */
+function gymWeeks() {
+  const up = () => T("upper-focus", "Upper focus", [["upper", 2], ["legs", 1], ["trunk", 1]], "moderate", 40, "gym");
+  const lo = () => T("lower-focus", "Lower focus", [["legs", 2], ["upper", 1], ["trunk", 1]], "moderate", 40, "gym");
+  const cc = () => T("cardio-core", "Cardio and core", [["cardio", 2], ["trunk", 1]], "steady", 40, "gym");
+  const rec = () => T("recovery-day", "Recovery day", [["stretch", 2], ["cardio", 0]], "gentle", 30, "gym", ["swim", "hydro-pool", "sauna"]);
+  return [
+    { id: "gym-2", group: "gym", name: "Two gym days", line: "Upper focus, then lower focus. Each still works your whole body.",
+      templates: [up(), lo()], days: { mon: "upper-focus", tue: null, wed: null, thu: "lower-focus", fri: null, sat: null, sun: null } },
+    { id: "gym-3", group: "gym", name: "Three gym days", line: "Upper focus, cardio and core, lower focus, with a day between.",
+      templates: [up(), cc(), lo()], days: { mon: "upper-focus", tue: null, wed: "cardio-core", thu: null, fri: "lower-focus", sat: null, sun: null } },
+    { id: "gym-4", group: "gym", name: "Four gym days", line: "Upper, lower, a rest, then upper and lower again.",
+      templates: [up(), lo()], days: { mon: "upper-focus", tue: "lower-focus", wed: "rest", thu: "upper-focus", fri: "lower-focus", sat: null, sun: null } },
+    { id: "gym-5", group: "gym", name: "Five gym days", line: "Upper, lower, cardio and core, upper, lower. Never the same focus two days running.",
+      templates: [up(), lo(), cc()], days: { mon: "upper-focus", tue: "lower-focus", wed: "cardio-core", thu: "upper-focus", fri: "lower-focus", sat: null, sun: null } },
+    { id: "gym-7", group: "gym", name: "Every day at the gym", line: "Five days as above, and two recovery days: a stretch, a swim or the pool.",
+      templates: [up(), lo(), cc(), rec()], days: { mon: "upper-focus", tue: "lower-focus", wed: "cardio-core", thu: "upper-focus", fri: "lower-focus", sat: "recovery-day", sun: "recovery-day" } },
+  ];
+}
 
 /** A ready-made week as a weekShape, with a date. */
 export function weekFromReady(id, today = new Date()) {

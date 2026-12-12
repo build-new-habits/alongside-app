@@ -18,6 +18,9 @@
  *     hydro pool > its proposal with the water safety line > Start plays
  *     Walking in the Pool for twenty minutes in the one player.
  *
+ *  5. Week rotations in Your week: a gym week by how many days you go
+ *     (two, three, four, five, every day), as the draft's section 3.
+ *
  * Red on alongside-v786.
  */
 import { createRequire as __cr } from "node:module";
@@ -121,6 +124,30 @@ navs = []; click(main.querySelector("#path-start"));
 const gen = store.get("generatedSession")?.session;
 ok("4f. Start: the one player, Walking in the Pool for twenty minutes, from Move to feel better", navs.includes("workout") && gen?.exercises?.[0]?.id === "water-walking" && gen.exercises[0].duration === 1200 && gen.door === "feel" && gen.programmeId === "r3",
    JSON.stringify(gen && { id: gen.exercises?.[0]?.id, d: gen.exercises?.[0]?.duration, door: gen.door }));
+
+console.log("\nTEST 5 - week rotations: a gym week, by how many days you go");
+const WM = await import(B + "data/week-shape-model.js");
+const GW = WM.READY_WEEKS.filter(w => w.group === "gym");
+ok("5a. five gym weeks: two, three, four, five and every day", GW.map(w => w.id).join() === "gym-2,gym-3,gym-4,gym-5,gym-7", GW.map(w => w.id).join());
+const focusOf = (w, d) => { const id = w.days[d]; if (!id || id === "rest") return null; return w.templates.find(t => t.id === id)?.mix[0]?.focus; };
+const twoRunning = GW.filter(w => WM.DAY_KEYS.some((d, i) => i < 6 && focusOf(w, d) && ["upper", "legs"].includes(focusOf(w, d)) && focusOf(w, d) === focusOf(w, WM.DAY_KEYS[i + 1])));
+ok("5b. never the same focus on two days running", GW.length === 5 && twoRunning.length === 0, twoRunning.map(w => w.id).join());
+const g3 = GW.find(w => w.id === "gym-3");
+ok("5c. three days: a day between the two strength days", !!g3 && g3.days.mon === "upper-focus" && g3.days.fri === "lower-focus" && !g3.days.tue && !g3.days.thu);
+ok("5d. upper and lower focus days still touch the whole body (upper, legs and core in each)", GW.flatMap(w => w.templates).filter(t => /focus/.test(t.id)).every(t => ["upper", "legs", "trunk"].every(f => t.mix.some(m => m.focus === f))));
+const g7 = GW.find(w => w.id === "gym-7"), rec = g7?.templates.find(t => t.id === "recovery-day");
+ok("5e. every day: two recovery days, gentle, with a swim, the hydro pool or the sauna", g7?.days.sat === "recovery-day" && g7?.days.sun === "recovery-day" && rec?.intensity === "gentle" && ["swim", "hydro-pool", "sauna"].every(x => rec.extras.includes(x)));
+ok("5f. each is a valid week", GW.every(w => !!WM.weekFromReady(w.id)?.days.mon));
+const { YourWeekView } = await import(B + "views/your-week.js");
+const wait = ms => new Promise(r => setTimeout(r, ms));
+fixture();
+main.innerHTML = ""; let yv = null;
+try { yv = YourWeekView(fakeRouter); yv.mount(main); } catch (e) { console.log("  (Your week did not mount: " + e.message + ")"); }
+const gymH = main.querySelector("#yw-gym-h");
+ok("5g. Your week offers Or a gym week, by how many days you go, with the five", !!gymH && /by how many days you go/.test(txt(gymH)) && main.querySelectorAll('[aria-labelledby="yw-gym-h"] [data-ready]').length === 5, txt(gymH));
+click(main.querySelector('[data-ready="gym-3"]')); await wait(60);
+const ws = store.get("weekShape");
+ok("5h. choosing Three gym days makes it your week", ws?.days.mon === "upper-focus" && ws?.days.wed === "cardio-core" && ws?.days.fri === "lower-focus", JSON.stringify(ws?.days));
 
 console.log(`\n${"=".repeat(60)}\nVERIFY-P9D-GAPS: ${passes} passed, ${fails} failed\n${"=".repeat(60)}`);
 process.exit(fails ? 1 : 0);
