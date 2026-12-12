@@ -1,6 +1,12 @@
 /**
  * swim-session.js - Guided Swim Session
  *
+ * 12 Dec 2026 v12
+ *
+ * v12 - HEALTH-CLAIMS (Graeme, 12 Dec). The sore lower back note no longer
+ *   says the back benefits or that backstroke decompresses the spine.
+ *   Old words archived in BNH-Files. Gate verify-session-claims.
+ *
  * 04 Dec 2026 v11
  *
  * v11 - N0 TIMER-CLOCK. The session's time keeps true time, in the
@@ -165,7 +171,7 @@ function buildConditionNote() {
     const pain = painScores[id] || 0;
     if (pain < 3) return;
     if (id.includes("shoulder")) notes.push("With your shoulder, avoid butterfly and high-intensity freestyle. Breaststroke or backstroke are safer today.");
-    if (id.includes("lower-back")) notes.push("Your lower back benefits from swimming. Backstroke in particular decompresses the spine.");
+    if (id.includes("lower-back")) notes.push("Many people find swimming a comfortable way to move with a sore lower back. Backstroke keeps your back long, with the water holding you.");
     if (id.includes("knee")) notes.push("Avoid breaststroke kick if your knee is painful \u2014 it places stress on the medial ligament. Freestyle kick is fine.");
   });
   return notes.length > 0 ? notes.join(" ") : null;

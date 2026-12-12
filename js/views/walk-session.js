@@ -1,6 +1,14 @@
 /**
  * walk-session.js - Coached Walk Session
  *
+ * 12 Dec 2026 v14
+ *
+ * v14 - HEALTH-CLAIMS (Graeme, 12 Dec). The Nature walk's coach opening
+ *   no longer claims lower blood pressure, cortisol or quick research-backed
+ *   effects: "Walking outside can be good for you in many ways, and has
+ *   many health benefits." Old words archived in BNH-Files. Gate
+ *   verify-session-claims.
+ *
  * 04 Dec 2026 v13
  *
  * v13 - N0 TIMER-CLOCK. The session's time keeps true time, in the
@@ -179,7 +187,7 @@ const WALK_TYPES = [
     label:       "Nature walk",
     icon:        "\uD83C\uDF33",
     description: "Outdoor-aware prompts. Connecting with what's around you.",
-    coachOpening: "Being outside has measurable benefits — reduced cortisol, improved mood, lower blood pressure. The research is consistent and the effect is quick. I'll prompt you to notice what's around you as you go.",
+    coachOpening: "Walking outside can be good for you in many ways, and has many health benefits. I'll prompt you to notice what's around you as you go.",
     promptFrequency: 6,
     colour:      "#86EFAC"
   }
