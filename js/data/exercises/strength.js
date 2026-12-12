@@ -4600,8 +4600,8 @@ export const STRENGTH = [
     equipment: [],
     equipmentOptional: ["chair"],
     affectsAreas: ["quadriceps", "glutes", "hamstring"],
-    contraindications: ["knee-acute", "hip-acute"],
-    caution: ["lower-back-acute"],
+    contraindications: ["knee-acute"],
+    caution: ["hip-acute", "lower-back-acute"],
     energyRequired: 4,
     difficultyLevel: 2,
     duration: 180,
@@ -4620,15 +4620,11 @@ export const STRENGTH = [
     why: "It is the movement of sitting down and standing up, and it works the big muscles of your legs and hips that carry you up stairs and out of chairs.",
     coaching: "Let your knees travel the same way your toes point. Down only as far as your heels stay flat.",
     watchOut: [
-      "Heels lifting off the floor: go down less far, or turn your toes out a little more",
       "Knees falling inwards as you stand: push them gently out over your toes",
       "Holding your breath: breathe in on the way down and out on the way up",
+      "Heels lifting, or going down feels unsteady: go down less far, or put a chair behind you and touch it lightly with your bottom each time, a box squat",
       "Any sharp pain in the knee or hip: stop, and do the Sit to Stand with a chair today",
     ],
-    adaptations: {
-      easeOff: ["If going down feels unsteady today, put a chair behind you and touch it lightly with your bottom each time before you stand, a box squat."],
-      further: ["When ten feel steady, pause for two seconds at the bottom before you stand."],
-    },
     load: "Bodyweight. Progress by going a little lower over the weeks, or by slowing the way down.",
     credits: 45
   },
