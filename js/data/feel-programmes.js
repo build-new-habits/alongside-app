@@ -1,5 +1,13 @@
 /**
  * js/data/feel-programmes.js
+ * 12 Dec 2026 v3
+ *
+ * v3 - P-38 HOLDS (Graeme, 12 Dec: "Release them now"). Two holds
+ *   programmes (holds content draft, BNH-Files Product/
+ *   alongside_content_holds_12dec2026_v1.md section 6b): Grounded g5 Steady
+ *   holds and Worn out w5 Seated holds, each saying to breathe normally and
+ *   the blood pressure line (data/holds.js).
+ *
  * 28 Oct 2026 v2
  *
  * v2 - P-9d (Graeme, 28 Oct: "Both"): five more programmes from content
@@ -48,6 +56,9 @@ export const SLOW_LINE = "Move slowly and only as far as is comfortable. If some
 
 const WALL = "Have a wall or the back of a chair nearby to hold if you need it.";
 
+/** P-38. Said on both holds programmes, before Start. */
+const HOLDS_SAY = "Breathe normally. Never hold your breath. You choose how hard to press. If you\u2019ve been told to keep an eye on your blood pressure, or you have a heart condition, check with your GP or practice nurse before doing holds.";
+
 const P = (o) => Object.freeze({ door: "feel", ...o, steps: Object.freeze(o.steps.map(s => Object.freeze(s))) });
 
 export const PROGRAMMES = Object.freeze([
@@ -94,6 +105,16 @@ export const PROGRAMMES = Object.freeze([
       ],
       easeOff: ["If even sitting up is a lot right now, lean back in the chair for the breathing and the noticing."],
       further: [] }),
+  P({ id: "g5", feeling: "ground", style: "gentle", name: "Steady holds", minutes: 8, position: "standing", seatedRoute: true, support: `${WALL} ${HOLDS_SAY}`,
+      steps: [
+        { id: "feet-on-floor-grounding", mins: 2, note: "Notice where your feet meet the floor" },
+        { id: "supported-squat-hold", mins: 2, note: "A small bend, held. Feel the floor push back" },
+        { id: "wall-press-hold", mins: 2 },
+        { id: "supported-heel-raise-hold", mins: 1, note: "Hands on the chair" },
+        { id: "feet-on-floor-grounding", mins: 1 },
+      ],
+      easeOff: ["If standing is a lot today, do it all sitting: the Seated Knee Straighten Hold and the Seated Towel Pull in place of the squat and the wall press."],
+      further: ["When the holds feel steady, stay in each for three slow breaths longer."] }),
 
   // ── Calmer ─────────────────────────────────────────────────────────────
   P({ id: "c1", feeling: "calm", style: "gentle", name: "Breathe and sway", minutes: 10, position: "standing", seatedRoute: true, support: WALL,
@@ -177,6 +198,16 @@ export const PROGRAMMES = Object.freeze([
         { id: "qg-gathering-in", mins: 1.5 },
       ],
       easeOff: ["If lifting your arms is a lot today, keep them low and let the movements be small."],
+      further: [] }),
+  P({ id: "w5", feeling: "worn", style: "gentle", name: "Seated holds", minutes: 5, position: "seated", seatedRoute: true, support: HOLDS_SAY,
+      steps: [
+        { id: "belly-breathing", mins: 1 },
+        { id: "seated-cushion-squeeze", mins: 1 },
+        { id: "seated-towel-pull-hold", mins: 1 },
+        { id: "seated-knee-straighten-hold", mins: 1, note: "One leg at a time" },
+        { id: "feet-on-floor-grounding", mins: 1 },
+      ],
+      easeOff: ["If this is a lot today, squeeze more gently, or stop after the breathing."],
       further: [] }),
 
   // ── Wake up ────────────────────────────────────────────────────────────

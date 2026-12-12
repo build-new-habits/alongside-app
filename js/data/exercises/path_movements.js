@@ -1,5 +1,13 @@
 /**
  * js/data/exercises/path_movements.js
+ * 12 Dec 2026 v3
+ *
+ * v3 - P-38 HOLDS (Graeme, 12 Dec: "Release them now"). The ten new holds
+ *   (data/exercises/hold_movements.js) join the Plan's own movements, so they
+ *   reach the player, the card, Saved sessions and Build a session the way
+ *   these do, and stay out of EXERCISES (Free and the session builder are
+ *   unchanged).
+ *
  * 28 Oct 2026 v2
  *
  * v2 - STAGE PATH content session. Three Pilates stretches for the Stretch
@@ -45,6 +53,8 @@
  * Part 4), using the library's own ids. There is no neck id, so Looking
  * back uses upper-back-acute, as Seated Neck Side Stretch does.
  */
+
+import { HOLD_MOVEMENTS } from "./hold_movements.js";
 
 const SLOW = "Move slowly and only as far as is comfortable. If something hurts, ease off or sit down.";
 
@@ -622,4 +632,5 @@ export const PATH_MOVEMENTS = [
       easeOff: ["If kneeling is uncomfortable, put a folded blanket under your knees and lean back only a little."],
     },
   }),
+  ...HOLD_MOVEMENTS,
 ];

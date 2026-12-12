@@ -1,5 +1,13 @@
 /**
  * tools/verify-path-tags.mjs
+ * 12 Dec 2026 v4
+ *
+ * v4 - P-38 HOLDS (Graeme, 12 Dec: "Release them now"). Re-pointed, not
+ *   loosened: the ten new holds (data/exercises/hold_movements.js) join the
+ *   Plan's own movements (33), each held to the same entry standard in TEST
+ *   6, and Move to feel better gains Steady holds (g5) and Seated holds (w5),
+ *   23 programmes, each held by TEST 5 as the rest are.
+ *
  * 28 Oct 2026 v3
  *
  * v3 - NS4 approved; 9a's label says so.
@@ -78,12 +86,14 @@ const byId = new Map(ALL.map(e => [e.id, e]));
 const NEW_IDS = ["tc-opening-stance", "tc-weight-shift", "tc-wave-hands-clouds", "tc-brush-knee", "tc-push-forward", "tc-closing",
   "qg-tapping", "qg-hold-up-sky", "qg-draw-bow", "qg-separate-heaven-earth", "qg-look-back", "qg-heel-drops", "qg-pressing-earth",
   "qg-gathering-in", "qg-closing-breath", "yoga-mountain-pose", "gm-gentle-sway", "gm-reach-and-rise", "gm-knees-hug", "yoga-reclined-butterfly",
-  "pilates-saw", "pilates-side-lying-quad", "pilates-thigh-stretch"];
+  "pilates-saw", "pilates-side-lying-quad", "pilates-thigh-stretch",
+  "seated-knee-straighten-hold", "lying-thigh-tighten", "seated-cushion-squeeze", "glute-bridge-hold", "supported-squat-hold",
+  "supported-heel-raise-hold", "wall-press-hold", "seated-towel-pull-hold", "seated-chair-push-hold", "seated-tall-brace-hold"];
 
 console.log("\nTEST 0 - positive control: the libraries loaded");
 ok("0a. the library is the size it is", EXERCISES.length >= 580, EXERCISES.length);
-ok("0b. the twenty-three new movements loaded", (PATH_MOVEMENTS || []).length === 23, (PATH_MOVEMENTS || []).length);
-ok("0c. the programmes loaded", Array.isArray(FP.PROGRAMMES) && FP.PROGRAMMES.length === 21, FP.PROGRAMMES && FP.PROGRAMMES.length);
+ok("0b. the thirty-three new movements loaded (the ten holds included)", (PATH_MOVEMENTS || []).length === 33, (PATH_MOVEMENTS || []).length);
+ok("0c. the programmes loaded", Array.isArray(FP.PROGRAMMES) && FP.PROGRAMMES.length === 23, FP.PROGRAMMES && FP.PROGRAMMES.length);
 
 console.log("\nTEST 1 - every entry carries doors, feelings and style");
 const untagged = ALL.filter(e => !Array.isArray(e.doors) || !Array.isArray(e.feelings) || typeof e.style !== "string");
@@ -149,8 +159,8 @@ const classIds = new Set(CLASSES.map(c => c.id));
 const HOLDS = ["energising-breath", "alternate-nostril-breathing", "box-breathing", "box-breathing-extended", "four-seven-eight-breathing", "cold-shower-protocol", "contrast-therapy", "sauna-protocol", "napping-protocol"];
 const RANKING = /\b(easy|easier|hard|harder|beginner|advanced|intermediate|modified|regression|progression|basic|proper)\b/i;
 const TREAT = /\b(treat|treats|treatment|cure|cures|heal|heals|therapy|anxiety|depression|insomnia|disorder|symptom)/i;
-const expected = { g1: 10, g2: 12, g3: 15, g4: 6, c1: 10, c2: 15, c3: 20, c4: 10, w1: 6, w2: 8, w3: 5, w4: 6, k1: 8, k2: 10, k3: 12, k4: 10, k5: 20, s1: 10, s2: 12, s3: 10, s4: 6 };
-ok("5a. the twenty-one programmes, by id", Object.keys(expected).every(id => progs.some(p => p.id === id)), progs.map(p => p.id).join(","));
+const expected = { g1: 10, g2: 12, g3: 15, g4: 6, c1: 10, c2: 15, c3: 20, c4: 10, w1: 6, w2: 8, w3: 5, w4: 6, k1: 8, k2: 10, k3: 12, k4: 10, k5: 20, s1: 10, s2: 12, s3: 10, s4: 6, g5: 8, w5: 5 };
+ok("5a. the twenty-three programmes, by id", Object.keys(expected).every(id => progs.some(p => p.id === id)), progs.map(p => p.id).join(","));
 for (const p of progs) {
   const steps = p.steps || [];
   const missing = steps.filter(s => !byId.has(s.id)).map(s => s.id);
@@ -176,7 +186,7 @@ ok("5l. Worn out programmes can all be done seated or lying", progs.filter(p => 
 ok("5m. Worn out offers no going further (it is meant to stay easy)", progs.filter(p => p.feeling === "worn").every(p => !(p.further || []).length));
 
 console.log("\nTEST 6 - the twenty new movements, to the entry standard, kept out of Free");
-ok("6a. the twenty-three, by id", NEW_IDS.every(id => (PATH_MOVEMENTS || []).some(e => e.id === id)), NEW_IDS.filter(id => !(PATH_MOVEMENTS || []).some(e => e.id === id)).join(", "));
+ok("6a. the thirty-three, by id", NEW_IDS.every(id => (PATH_MOVEMENTS || []).some(e => e.id === id)), NEW_IDS.filter(id => !(PATH_MOVEMENTS || []).some(e => e.id === id)).join(", "));
 const SAFE = "Move slowly and only as far as is comfortable. If something hurts, ease off or sit down.";
 for (const e of PATH_MOVEMENTS || []) {
   const probs = [];
