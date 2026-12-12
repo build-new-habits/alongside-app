@@ -1,0 +1,17 @@
+{
+  "name": "alongside-native",
+  "private": true,
+  "description": "12 Dec 2026 v1. Alongside: Move, the Android shell (N6 WRAP, 13b). Capacitor wraps the web app unchanged: GitHub Actions copies it into www/ and builds a debug APK. Nothing here signs or uploads anything.",
+  "scripts": {
+    "copy-web": "node tools/copy-web.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/local-notifications": "9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  }
+}

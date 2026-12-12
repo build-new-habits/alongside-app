@@ -1,6 +1,14 @@
 /**
  * js/session-clock.js
- * 04 Dec 2026 v1
+ * 12 Dec 2026 v2
+ *
+ * v2 - N6 WRAP (13b): inside the Android shell, a running countdown books a
+ * phone notification for its true end when the page is hidden, so the end
+ * still sounds and buzzes with the screen off (js/native-shell.js). Coming
+ * back cancels it. On the web nothing changes: native-shell does nothing
+ * outside the shell. The clock itself is unchanged.
+ *
+ * v1, 04 Dec 2026
  *
  * N0 TIMER-CLOCK. One small clock for every session timer.
  *
@@ -28,8 +36,11 @@
  *
  * Honest limit: a web app can't sound a buzz or chime at the exact second
  * while another app is in front (the phone holds the page back). The time
- * on screen is right the moment the person comes back.
+ * on screen is right the moment the person comes back. In the Android shell
+ * (v2) the phone sounds the end instead, from a notification booked for it.
  */
+
+import { prepareShell, bookEnds, cancelEnds, whenShellPauses } from "./native-shell.js";
 
 const _clocks = new Map();
 
@@ -42,7 +53,7 @@ const _clocks = new Map();
  * Returns the interval's id: stop it with stopClock(id).
  */
 export function runClock(from, dir, onTick, every = 1000) {
-  const c = { from: Number(from) || 0, t0: Date.now(), ticks: 0, held: false };
+  const c = { from: Number(from) || 0, t0: Date.now(), ticks: 0, held: false, dir, every };
   const step = every / 1000;
   c.read = () => {
     if (c.held) return c.from;
@@ -53,6 +64,7 @@ export function runClock(from, dir, onTick, every = 1000) {
   c.fire = () => { if (!c.held) onTick(c.read()); };
   const id = setInterval(() => { if (c.held) return; c.ticks++; onTick(c.read()); }, every);
   _clocks.set(id, c);
+  if (dir < 0) prepareShell();   // N6: in the shell only, while the screen is on
   return id;
 }
 
@@ -61,6 +73,7 @@ export function stopClock(id) {
   if (id == null) return;
   clearInterval(id);
   _clocks.delete(id);
+  cancelEnds([id]);
 }
 
 /** Pause: the reading stays where it is. */
@@ -69,6 +82,7 @@ export function holdClock(id) {
   if (!c || c.held) return;
   c.from = c.read();
   c.held = true;
+  cancelEnds([id]);
 }
 
 /** Carry on from where holdClock left it. */
@@ -85,8 +99,27 @@ export function redrawClocks() {
   for (const c of [..._clocks.values()]) c.fire();
 }
 
+/**
+ * N6: when each running countdown truly ends (its start plus its seconds
+ * left, in ms). Paused clocks and count-ups have no end.
+ */
+export function countdownEnds() {
+  const out = [];
+  for (const [key, c] of _clocks) {
+    if (c.held || !(c.dir < 0)) continue;
+    const endsAt = c.t0 + c.from * 1000;
+    if (endsAt > Date.now()) out.push({ key, endsAt });
+  }
+  return out;
+}
+
+const _away = () => bookEnds(countdownEnds());
+const _back = () => { cancelEnds(); redrawClocks(); };
+
 if (typeof document !== "undefined" && document.addEventListener) {
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState !== "hidden") redrawClocks();
+    if (document.visibilityState !== "hidden") _back();
+    else _away();
   });
+  whenShellPauses(_away, _back);
 }

@@ -1,0 +1,14 @@
+{
+  "appId": "uk.co.buildnewhabits.alongside",
+  "appName": "Alongside: Move",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#0F172A"
+    }
+  }
+}
