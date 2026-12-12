@@ -1,6 +1,13 @@
 import { createRequire as __cr } from "node:module";
 /**
  * tools/verify-path-routes.mjs
+ * 12 Dec 2026 v13
+ *
+ * v13 - P-38 HOLDS (Graeme, 12 Dec: "Release them now"). Re-pointed, not
+ *   loosened: 1d's exact list of How would you like it? for Get stronger now
+ *   has Holds after Ready-made sessions; every other row and its order is
+ *   held as before. verify-holds holds the Holds route itself.
+ *
  * 03 Dec 2026 v12
  *
  * v12 - N1 (noreferrer on outside links). 5g also holds that each Find a
@@ -195,8 +202,8 @@ ok("1b. Home, Gym, Outside, each with what it means", rowText().join("|") === "H
 tapRow("home");
 ok("1c. Which part of you? Whole body, Upper, Lower, Core", step() === "area" && h1() === "Which part of you?" && rowText().join("|") === "Whole body|Upper body|Lower body|Core");
 tapRow("upper");
-ok("1d. How would you like it? Build it for me (set apart), Ready-made sessions, and Build my own; no Saved sessions with none kept",
-   step() === "how" && rowText().join("|") === "Build it for me|Ready-made sessions|Build my own|Make it up as I go|Follow a fitness trend" && main.querySelector('.path-row[data-v="coach"]').classList.contains("is-tint"), rowText().join("|"));
+ok("1d. How would you like it? Build it for me (set apart), Ready-made sessions, Holds, and Build my own; no Saved sessions with none kept",
+   step() === "how" && rowText().join("|") === "Build it for me|Ready-made sessions|Holds|Build my own|Make it up as I go|Follow a fitness trend" && main.querySelector('.path-row[data-v="coach"]').classList.contains("is-tint"), rowText().join("|"));
 const upperBtn = () => main.querySelector('.path-row[data-v="upper"]');
 click(main.querySelector("#path-back"));
 ok("1e. Back: one step, and focus on what opened it", step() === "area" && document.activeElement === upperBtn(), document.activeElement?.outerHTML?.slice(0, 80));

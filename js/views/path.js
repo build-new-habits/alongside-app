@@ -1,5 +1,15 @@
 /**
  * views/path.js
+ * 12 Dec 2026 v27
+ *
+ * v27 - P-38 HOLDS (Graeme, 12 Dec: "Release them now"). Get stronger's How
+ *   would you like it? gains Holds (Push or hold still. You choose how
+ *   hard.), then How would you like to do them? (sitting in a chair, lying
+ *   down, standing with a wall or chair to hold, standing or on the floor;
+ *   never assumed), with the breathing line and the blood pressure line,
+ *   then the session's proposal (data/holds.js). Home and the gym; the Plan
+ *   only. tools/verify-holds.mjs.
+ *
  * 11 Dec 2026 v26
  *
  * v26 - N4h HOW-TO GUIDES, Wellbeing. Guide markers only, for How do I…?
@@ -250,6 +260,7 @@ import { isPremium } from "../auth.js";
 import { lineIcon } from "../data/line-icons.js";
 import { renderFigure } from "../figures.js";
 import { FEELINGS, PROGRAMMES, SLOW_LINE } from "../data/feel-programmes.js";
+import { WAYS as HOLD_WAYS, HOLDS_ROW, HOLDS_QUESTION, HOLDS_LINE, HOLD_BREATH, HOLD_BP, holdsFor, holdsSession } from "../data/holds.js";
 import { AREAS, ROUTINES } from "../data/stretch-routines.js";
 import { readyFor, readySession, readyById, freeReady, SIZES as READY_SIZES } from "../data/ready-sessions.js";
 import { EXERCISES } from "../data/exercises/index.js";
@@ -532,11 +543,24 @@ export function PathView(router) {
         <ul class="path-list">
           ${row({ v: "coach", t: "Build it for me", d: "Shaped by today’s check-in and what you’ve told me", icon: "fresh", kind: DOOR[st.door].kind, tint: true, gt: "path-build-me" })}
           ${readyFor(st.door, st.place).length ? row({ v: "ready", t: "Ready-made sessions", d: `${readyFor(st.door, st.place).length} to choose from, warm-up and stretch included` }) : ""}
+          ${st.door === "stronger" && st.place !== "outside" ? row({ v: "holds", t: HOLDS_ROW.t, d: HOLDS_ROW.d, gt: "path-holds" }) : ""}
           ${row({ v: "own", t: "Build my own", d: "Choose each move, with help when you want it" })}
           ${row({ v: "asgo", t: "Make it up as I go", d: "Go to an exercise, log your sets, then choose the next" })}
           ${row({ v: "trend", t: "Follow a fitness trend", d: trendsFor(st.door).map(([, x]) => x.short).join(", "), gt: "path-trend" })}
           ${n ? row({ v: "saved", t: "Saved sessions", d: `${n} kept` }) : ""}
         </ul>`;
+    },
+    // P-38. Holds: how would you like to do them? Never assumed.
+    hway() {
+      const ways = HOLD_WAYS.map(w => ({ ...w, n: holdsFor(st.part, w.id, st.place).length }));
+      const none = ways.filter(w => !w.n);
+      const part = PARTS.find(p => p.id === st.part);
+      return `${heading(HOLDS_QUESTION, DOOR[st.door].icon, DOOR[st.door].kind)}
+        <p class="path-small">${esc(HOLDS_LINE)}</p>
+        <p class="path-coachline" id="path-hold-breath">${esc(HOLD_BREATH)}</p>
+        <p class="path-note" id="path-hold-bp">${esc(HOLD_BP)}</p>
+        <ul class="path-list" data-guide-target="path-hway">${ways.filter(w => w.n).map(w => row({ v: w.id, t: w.label, d: `${w.n} holds` })).join("")}</ul>
+        ${none.length && part ? `<p class="path-small" id="path-hold-none">${esc(`There are no ${none.map(w => w.label.toLowerCase()).join(" or ")} holds for your ${part.label.toLowerCase()} yet. Sitting in a chair is the closest.`)}</p>` : ""}`;
     },
     // P-9d. Ready-made sessions: the list, the part chosen first.
     ready() {
@@ -975,7 +999,12 @@ export function PathView(router) {
         if (v === "saved") { router.savedStart = { purpose: st.door, place: st.place }; router.navigate("saved-sessions"); return; }
         if (v === "trend") return go("trends", {});
         if (v === "ready") return go("ready", {});
+        if (v === "holds") return go("hway", {});
         return;
+      case "hway": {
+        const practice = holdsSession(st.part, v, st.place, id => BY_ID.get(id)?.holdSeconds || 5);
+        return practice ? go("prog", { practice, fresh: false, reason: practice.line, note: null, surprise: false, fromCoach: false, kept: false }) : undefined;
+      }
       case "ready": return readyById(v) ? go("msize", { rs: v, msz: "usual" }) : undefined;
       case "fready":
         if (v === "free-run") { router.navigate("running-session"); return; }   // P-46 Wave 8: a runner on Free (2.1)

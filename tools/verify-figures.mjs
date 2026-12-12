@@ -1,5 +1,12 @@
 /**
  * tools/verify-figures.mjs
+ * 12 Dec 2026 v5
+ *
+ * v5 - P-38 HOLDS. Re-pointed, not loosened: 1c counts the thirty-three
+ *   movements of the Plan's own (the ten new holds in
+ *   data/exercises/hold_movements.js join PATH_MOVEMENTS); every one
+ *   still drawn.
+ *
  * 01 Nov 2026 v4
  *
  * v4 - P-20 held entries. Re-pointed, not loosened: "a real exercise" now
@@ -75,7 +82,7 @@ const stray = Object.keys(FIGURES).filter(id => !ids.has(id) && !pathIds.has(id)
 ok(`1a. all ${ids.size} exercises are drawn`, ids.size > 500 && missing.length === 0, missing.slice(0, 20).join(", "));
 ok("1b. every figure is a real exercise", stray.length === 0, stray.join(", "));
 const pathMissing = [...pathIds].filter(id => !FG.hasFigure(id));
-ok(`1c. all ${pathIds.size} Move to feel better movements are drawn`, pathIds.size === 23 && pathMissing.length === 0, pathMissing.join(", "));
+ok(`1c. all ${pathIds.size} Move to feel better movements are drawn`, pathIds.size === 33 && pathMissing.length === 0, pathMissing.join(", "));
 const heldMissing = [...heldIds].filter(id => !FG.hasFigure(id));
 ok(`1d. all ${heldIds.size} held trend movements are drawn`, heldIds.size === 10 && heldMissing.length === 0, heldMissing.join(", "));
 
