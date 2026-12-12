@@ -1,0 +1,67 @@
+# .github/workflows/build-android.yml
+# 12 Dec 2026 v1
+#
+# N6 WRAP (13b): the Android shell. Capacitor wraps the web app, unchanged,
+# and this builds a DEBUG app (.apk) that can be installed on a phone for
+# testing. It runs on every pull request or push to main that changes the
+# app, and by hand (Actions › Build the Android app › Run workflow).
+#
+# Where to find it: the run's page › Artifacts › alongside-android-debug.
+#
+# What this never does (verify-native-shell checks it): sign a release,
+# make or store a signing key, read any secret, or upload anything to
+# Google Play. Signing keys, the Play developer account and the upload are
+# Graeme's. The debug build is signed only with the throwaway debug key the
+# Android tools make on the build machine, which is gone when the run ends.
+name: Build the Android app
+
+on:
+  pull_request:
+    paths: ["native/**", "js/**", "css/**", "assets/**", "audio/**", "index.html", "manifest.json", "messages.json", "sw.js", ".github/workflows/build-android.yml"]
+  push:
+    branches: [main]
+    paths: ["native/**", "js/**", "css/**", "assets/**", "audio/**", "index.html", "manifest.json", "messages.json", "sw.js", ".github/workflows/build-android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+      - name: Install the shell's tools
+        working-directory: native
+        run: npm ci
+      - name: Copy the web app in, unchanged
+        working-directory: native
+        run: node tools/copy-web.mjs
+      - name: Make the Android project
+        working-directory: native
+        run: |
+          npx cap add android
+          npx cap sync android
+      - name: Build the debug app
+        working-directory: native/android
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Keep the app for 14 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: alongside-android-debug
+          path: native/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
