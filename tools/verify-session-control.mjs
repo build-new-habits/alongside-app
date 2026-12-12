@@ -1,5 +1,12 @@
 /**
  * tools/verify-session-control.mjs
+ * 12 Dec 2026 v4
+ *
+ * v4 - P-38 HOLDS (Graeme, 12 Dec). Re-pointed, not loosened: 7a reads Get
+ *   stronger's How would you like it? with Holds after Ready-made sessions;
+ *   the other rows, their order and Make it up as I go's line are held as
+ *   before.
+ *
  * 24 Nov 2026 v3
  *
  * v3 - P-46 S5 PLAYER. TEST 8: Free gains Swap, Do this one later and What's
@@ -277,7 +284,7 @@ console.log("\nTEST 7 - Make it up as I go behind a door; a proposal's Swap sear
   const v = PathView(fakeRouter); v.mount(main);
   click(main.querySelector('.path-row[data-v="gym"]')); click(main.querySelector('.path-row[data-v="whole"]'));
   const rows = [...main.querySelectorAll(".path-row[data-v]")].map(r => txt(r.querySelector(".path-door__t")));
-  ok("7a. How would you like it? Build it for me, Ready-made sessions, Build my own, Make it up as I go, Follow a fitness trend", J(rows.slice(0, 5)) === J(["Build it for me", "Ready-made sessions", "Build my own", "Make it up as I go", "Follow a fitness trend"]), J(rows));
+  ok("7a. How would you like it? Build it for me, Ready-made sessions, Holds, Build my own, Make it up as I go, Follow a fitness trend", J(rows.slice(0, 6)) === J(["Build it for me", "Ready-made sessions", "Holds", "Build my own", "Make it up as I go", "Follow a fitness trend"]), J(rows));
   ok("7b. its line says what it does", txt(main.querySelector('.path-row[data-v="asgo"] .path-door__d')) === "Go to an exercise, log your sets, then choose the next");
   store.set("sessionLocation", "home");
   navs = []; click(main.querySelector('.path-row[data-v="asgo"]'));
