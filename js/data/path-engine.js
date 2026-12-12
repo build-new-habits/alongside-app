@@ -1,5 +1,11 @@
 /**
  * js/data/path-engine.js
+ * 12 Dec 2026 v7
+ *
+ * v7 - P-9d GAPS (12 Dec). applyPrefs: once two liked movements are in, a
+ *   third is not put in by chance either (E3: never more than two), unless
+ *   nothing else fits. verify-path-engine 3b, 3f, 3f2.
+ *
  * 24 Nov 2026 v6
  *
  * v6 - W7-1 (Wave 7, 24 Nov). adjustmentsFor() takes firstSession: with
@@ -160,7 +166,10 @@ export function adjustmentsFor({ checkin = null, sore = [], likedNames = [], les
  * ctx: { liked: { id: date }, recent: Set<id>, likedSoFar: number }
  */
 export function applyPrefs(pool, { liked = {}, recent = new Set(), likedSoFar = 0 } = {}) {
-  if (!Array.isArray(pool) || !liked || !Object.keys(liked).length || likedSoFar >= 2) return pool;
+  if (!Array.isArray(pool) || !liked || !Object.keys(liked).length) return pool;
+  // Two liked already: a third is not put in by chance either (E3, "never more
+  // than two"), unless nothing else fits.
+  if (likedSoFar >= 2) { const rest = pool.filter(e => e && !liked[e.id]); return rest.length ? rest : pool; }
   const loved = pool.filter(e => e && liked[e.id] && !recent.has(e.id));
   return loved.length ? loved : pool;
 }

@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 12 Dec 2026 v787
+ *
+ * v787 - P-9d GAPS, GYM RECOVERY DAYS and WEEK ROTATIONS (Graeme, 12 Dec): four new moves (Bodyweight Squat, Walking in the Pool, Ski Erg, Steady, Treadmill Run, Steady), used in two ready-made sessions; Move to feel better gains A recovery day (Stretch in the gym, Easy swim, Pool or hydro pool); Your week gains five gym weeks by how many days you go. Two new files in the precache: js/data/recovery-days.js, js/data/figures/batch-18.js.
+ *
  * 12 Dec 2026 v786
  *
  * v786 - N6 WRAP (overnight queue, midday run; Graeme, 3 Dec): the Android shell (native/, built as a debug app by GitHub Actions). Inside it, a running countdown books a phone notification for its true end when the screen goes off, so the end still sounds and buzzes; on the web nothing changes. One new file in the precache: js/native-shell.js.
@@ -4463,7 +4467,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v786";
+const CACHE_NAME = "alongside-v787";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4565,10 +4569,10 @@ const SHELL_HASHES = {
   "./js/views/reflect.js": "88231c3ae9ad6d63",
   "./js/data/empathy-transfer.js": "d4028d2c71515778",
   "./js/data/equipment-map.js": "2db6399d16987707",
-  "./js/data/exercises/gym.js": "835e777941d00fe4",
+  "./js/data/exercises/gym.js": "aaac87d218634842",
   "./js/data/exercises/seated.js": "96d05952ab9fb6cb",
   "./js/data/exercises/sport_conditioning.js": "8362edef4c0336b2",
-  "./js/data/exercises/swimming_cycling.js": "06c7dd87c9fe64e1",
+  "./js/data/exercises/swimming_cycling.js": "80ad86be02588521",
   "./js/data/morning-programme.js": "f861a22ed4209a5f",
   "./js/data/session-categories.js": "39f35cc7aab24fe6",
   "./js/data/ask-later.js": "fa5434221cfac58c",
@@ -4596,12 +4600,12 @@ const SHELL_HASHES = {
   "./js/data/tier-table.js": "07e78f5fe864ba96",
   "./js/views/know-what.js": "e84fee3e6d9d3af0",
   "./js/views/plan-home.js": "0dbeee85fcf71c48",
-  "./js/views/path.js": "459ac1f91a8c8f4d",
+  "./js/views/path.js": "ada5c76ca20c8f4e",
   "./js/plan-look.js": "7674d8fbf5101aa9",
   "./js/views/plan-finish.js": "d3901b6355f55542",
   "./js/data/outside.js": "3af4ea46bd898084",
   "./js/data/trend-recipes.js": "93f13a1611ffd6e6",
-  "./js/data/ready-sessions.js": "9e92e2c63af939a8",
+  "./js/data/ready-sessions.js": "9f5cf89e107264f0",
   "./js/data/path-context.js": "5d8018dcdcdb3f17",
   "./js/data/swap-search.js": "5f0f0e4d112f92ea",
   "./js/views/build-session.js": "763317cec8c62e83",
@@ -4617,10 +4621,10 @@ const SHELL_HASHES = {
   "./js/data/health-consent-covers.js": "6698a3e50672cbbe",
   "./js/data/kind-colours.js": "f247edabfec2fd3d",
   "./js/data/line-icons.js": "ac72317a529cf62b",
-  "./js/data/week-shape-model.js": "04363433c6f6975b",
+  "./js/data/week-shape-model.js": "297ca0a8bc2d4ac4",
   "./js/data/week-shape.js": "57cc6aa85210d710",
   "./js/data/warm-views.js": "73c268f74f004e8e",
-  "./js/views/your-week.js": "831d803c225f5e65",
+  "./js/views/your-week.js": "2bf57af116b03f55",
   "./js/data/plan-reader.js": "80b81d7cec59104f",
   "./js/views/plan-import.js": "027c3f9fc203c613",
   "./js/views/change-today.js": "b70f2fb6db2e3d6b",
@@ -4650,7 +4654,7 @@ const SHELL_HASHES = {
   "./css/components/help.css": "1ea3aee117dc9aee",
   "./css/components/your-week.css": "976588b9f88022e4",
   "./js/figures.js": "621b376c8778dbb4",
-  "./js/data/figures/index.js": "3222423b312be476",
+  "./js/data/figures/index.js": "ea921dafe103d01d",
   "./js/data/figures/batch-01.js": "27f86e28fb0c9833",
   "./js/data/figures/batch-02.js": "45f4f07439ed515e",
   "./js/data/figures/batch-03.js": "2aa6d354f20f277e",
@@ -4668,6 +4672,7 @@ const SHELL_HASHES = {
   "./js/data/figures/batch-15.js": "7dea3eafc847aea9",
   "./js/data/figures/batch-16.js": "be84786b4cf25547",
   "./js/data/figures/batch-17.js": "64efb2a1cb2713aa",
+  "./js/data/figures/batch-18.js": "e57202b115331457",
   "./js/views/bad-day-door.js": "5910813778515c4e",
   "./js/data/chair-legs.js": "2befbb45dab79deb",
   "./js/data/general-routine.js": "30dd1899fa187d6a",
@@ -4763,7 +4768,7 @@ const SHELL_HASHES = {
   "./js/data/grounding-moments.js": "ef86ce4f9e84b4f3",
   "./js/data/coach-voice.js": "92ea4a0209978619",
   "./js/data/exercises/index.js": "d9df11d43f5df8ce",
-  "./js/data/exercises/strength.js": "56a487cd793dfe1c",
+  "./js/data/exercises/strength.js": "76c0a14bac4d497c",
   "./js/data/exercises/cardio.js": "4c5980555053cc89",
   "./js/data/exercises/mobility.js": "fc7d0f9631672a44",
   "./js/data/exercises/yoga.js": "675ab856b6de12d3",
@@ -4771,9 +4776,10 @@ const SHELL_HASHES = {
   "./js/data/exercises/held_movements.js": "73a0fd1503850f28",
   "./js/data/exercises/hold_movements.js": "23db5a18edf92ccd",
   "./js/data/holds.js": "0e86f15486ee9208",
+  "./js/data/recovery-days.js": "58fb2264fb6b6040",
   "./js/data/feel-programmes.js": "f7c4833e385d4bf9",
   "./js/data/stretch-routines.js": "5a5fa2e7598037fb",
-  "./js/data/path-engine.js": "f3d03de7075fb8c3",
+  "./js/data/path-engine.js": "7061dbf180fce8e3",
   "./js/data/exercises/pilates.js": "2428ed5f9e3f41cf",
   "./js/data/exercises/running.js": "c1fc520e1eb7ee8c",
   "./js/data/exercises/rehabilitation.js": "c2b00a8513421566",
@@ -5040,6 +5046,7 @@ const SHELL_URLS = [
   "./js/data/figures/batch-15.js",
   "./js/data/figures/batch-16.js",
   "./js/data/figures/batch-17.js",
+  "./js/data/figures/batch-18.js",
   "./js/views/bad-day-door.js",
   "./js/data/chair-legs.js",
   "./js/data/general-routine.js",
@@ -5152,6 +5159,7 @@ const SHELL_URLS = [
   "./js/data/exercises/held_movements.js",
   "./js/data/exercises/hold_movements.js",
   "./js/data/holds.js",
+  "./js/data/recovery-days.js",
   "./js/data/feel-programmes.js",
   "./js/data/stretch-routines.js",
   "./js/data/path-engine.js",

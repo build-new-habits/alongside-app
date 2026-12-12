@@ -1,5 +1,14 @@
 /**
  * tools/verify-path-engine.mjs
+ * 12 Dec 2026 v5
+ *
+ * v5 - P-9d GAPS (12 Dec). Re-pointed, tightened, not loosened: 3f now holds
+ *   E3's own rule (never more than two liked movements in a session) inside
+ *   applyPrefs: once two are in, the pool comes back without a third liked
+ *   one, unless only liked ones fit (3f2, so a session is never empty).
+ *   Found when the new Bodyweight Squat became one of 3b's liked fixtures
+ *   and was picked a third time by chance (3b red).
+ *
  * 07 Nov 2026 v4
  *
  * v4 - S2 SAFE-LEFTOUT (Graeme, 07 Nov). "Left out moves that load your
@@ -189,7 +198,9 @@ ok("3d3. (E5 note) no Worn out movement that balances is seated or lying, so the
 const pref2 = safe(fn("applyPrefs"), likedIds.map(id => byId.get(id)).concat(byId.get(neverId)), { liked: ALL_LIKES, recent: new Set(), likedSoFar: 0 });
 ok("3e. applyPrefs: liked first when they fit", Array.isArray(pref2) && pref2.length === 3 && pref2.every(e => likedIds.includes(e.id)), JSON.stringify(pref2?.map?.(e => e.id) || pref2));
 const pref3 = safe(fn("applyPrefs"), likedIds.map(id => byId.get(id)).concat(byId.get(neverId)), { liked: ALL_LIKES, recent: new Set(), likedSoFar: 2 });
-ok("3f. applyPrefs: once two are in, the rest of the pool comes back", Array.isArray(pref3) && pref3.length === 4);
+ok("3f. applyPrefs: once two are in, the rest of the pool comes back, without a third liked one (E3: never more than two)", Array.isArray(pref3) && pref3.length === 1 && pref3[0].id === neverId, JSON.stringify(pref3?.map?.(e => e.id)));
+const pref4 = safe(fn("applyPrefs"), likedIds.map(id => byId.get(id)), { liked: ALL_LIKES, recent: new Set(), likedSoFar: 2 });
+ok("3f2. if only liked ones fit, the pool comes back as it is (a session is never left empty)", Array.isArray(pref4) && pref4.length === 3);
 let rnd = 0; Math.random = () => { rnd++; return realRandom(); };
 const same = safe(fn("applyPrefs"), likedIds.map(id => byId.get(id)), { liked: {}, recent: new Set(), likedSoFar: 0 });
 Math.random = realRandom;

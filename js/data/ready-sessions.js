@@ -1,5 +1,13 @@
 /**
  * data/ready-sessions.js
+ * 12 Dec 2026 v3
+ *
+ * v3 - P-9d GAPS (Graeme, 12 Dec: "Let's fill in the gaps now"). GS-H1's
+ *   squat is the new Bodyweight Squat (it used Sit to Stand until a plain
+ *   one was written); KM-G1's run is the new Treadmill Run, Steady, and
+ *   its ski erg the new Ski Erg, Steady (it borrowed the outdoor easy run
+ *   and the intervals). Gym recovery days: data/recovery-days.js.
+ *
  * 24 Nov 2026 v2
  *
  * v2 - P-46 S4 FREE HOME. FREE_READY and freeReady(place): the six Free
@@ -98,7 +106,7 @@ export const READY_SESSIONS = Object.freeze([
   { id: "rm-km-g1", door: "moving", place: "gym", part: "whole", effort: "steady", name: "Cardio and core",
     line: "A steady run on the treadmill, a short go on the ski erg, then your middle.",
     warm: [W("cross-trainer-easy-warmup", 6)],
-    main: [C("run-easy-20", 15, "Steady run on the treadmill"), C("gym-ski-erg-intervals", 4, "Ski erg, short and steady"),
+    main: [C("gym-treadmill-run", 15), C("gym-ski-erg-steady", 4),
            R("gym-cable-pallof-press", 2, "10 each side"), R("dead-bug", 2, "8 each side", 45)],
     cool: [W("treadmill-easy-walk-warmup", 5)], stretch: "l1" },
   { id: "rm-km-g2", door: "moving", place: "gym", part: "whole", effort: "steady", name: "Three machines, steady",
@@ -131,7 +139,7 @@ export const READY_SESSIONS = Object.freeze([
   { id: "rm-gs-h1", door: "stronger", place: "home", part: "whole", name: "Whole body at home",
     line: "Every major group, with nothing but you.",
     warm: [W("marching-on-spot", 3), W("squat-to-reach", 2), W("cross-body-knee-drive", 2)],
-    main: [R("sit-to-stand", 3, 10), R("press-up-incline", 3, 10), R("glute-bridge", 3, 12), R("reverse-lunge", 2, "8 each side"),
+    main: [R("bodyweight-squat", 3, 10), R("press-up-incline", 3, 10), R("glute-bridge", 3, 12), R("reverse-lunge", 2, "8 each side"),
            R("inverted-row-table", 2, 8, 90), H("plank", 2, 25), R("bird-dog", 2, "8 each side", 45)],
     cool: [], stretch: "wb1" },
   { id: "rm-gs-h2", door: "stronger", place: "home", part: "upper", name: "Upper focus at home",
