@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 12 Dec 2026 v786
+ *
+ * v786 - N6 WRAP (overnight queue, midday run; Graeme, 3 Dec): the Android shell (native/, built as a debug app by GitHub Actions). Inside it, a running countdown books a phone notification for its true end when the screen goes off, so the end still sounds and buzzes; on the web nothing changes. One new file in the precache: js/native-shell.js.
+ *
  * 12 Dec 2026 v785
  *
  * v785 - P-38 HOLDS (Graeme, 12 Dec): Get stronger > Holds, with four ways to do them (sitting, lying, standing with a wall or chair, standing or on the floor), ten new holds, and Steady holds (Grounded) and Seated holds (Worn out). Three new files in the precache: js/data/holds.js, js/data/exercises/hold_movements.js, js/data/figures/batch-17.js.
@@ -4459,7 +4463,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v785";
+const CACHE_NAME = "alongside-v786";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4540,7 +4544,8 @@ const SHELL_HASHES = {
   "./js/display-prefs.js": "f5ee472bd9f24106",
   "./js/tts.js": "acb754b56a41d53e",
   "./js/session-guard.js": "00177a846537868c",
-  "./js/session-clock.js": "3c6c55eed025ad75",
+  "./js/session-clock.js": "44290c4b59f5f7af",
+  "./js/native-shell.js": "d0b03a42bfe2a9c9",
   "./js/screen-voice.js": "56c93f187e2109e8",
   "./js/data/onboard-voice.js": "50c0940d9ce14bfb",
   "./js/session-resume.js": "6916b88c0757374f",
@@ -4886,6 +4891,7 @@ const SHELL_URLS = [
   "./js/tts.js",
   "./js/session-guard.js",
   "./js/session-clock.js",
+  "./js/native-shell.js",
   "./js/screen-voice.js",
   "./js/data/onboard-voice.js",
   "./js/session-resume.js",
