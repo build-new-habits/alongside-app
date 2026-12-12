@@ -1,5 +1,9 @@
 /**
  * data/exercises/swimming_cycling.js
+ * 12 Dec 2026 v6
+ * v6 - P-9d GAP 2 (Graeme, 12 Dec): Walking in the Pool, for the pool or
+ *   hydro pool recovery day.
+ *
  * 28 Oct 2026 v5
  * v5 - STAGE PATH P-2 and P-9b (Session 2). Every entry carries doors,
  *   feelings and style (blueprint C5; tools/verify-path-tags.mjs). Why and
@@ -904,6 +908,43 @@ export const SWIMMING_CYCLING = [
     ],
     load: 'Bodyweight. Progress by holding longer, not by pushing harder.',
     credits: 25
-  }
+  },
 
+  // P-9d GAP 2 (12 Dec 2026, Graeme: "Let's fill in the gaps now").
+  {
+    id: "water-walking",
+    name: "Walking in the Pool",
+    category: "cardio",
+    doors: ["moving"], feelings: [], style: "exercise",
+    contentType: "practice",
+    movementPattern: "locomotion",
+    position: "standing",
+    impact: false,
+    balanceDemand: false,
+    equipment: ["swimming-pool"],
+    equipmentOptional: [],
+    affectsAreas: ["full-body"],
+    contraindications: [],
+    energyRequired: 2,
+    difficultyLevel: 1,
+    duration: 1200,
+    perSide: false,
+    youtube: "water walking pool exercise",
+    instructions: [
+      "In water about waist to chest deep, in a pool or a hydro pool, stand tall near the side",
+      "Walk forwards with your normal stride, letting your arms swing through the water",
+      "Turn and walk back, keeping to the shallower part if that feels steadier",
+      "Try a few lengths walking sideways, then backwards, holding the side if you like",
+      "Keep going for about twenty minutes at an easy, chatting pace",
+    ],
+    why: "The water takes some of your weight and slows every movement down, so you can keep moving on a day when your body wants something gentle.",
+    coaching: "Walk tall, as you would on land. The water does the work of making it harder, so there is no need to rush.",
+    watchOut: [
+      "Leaning forward to push through the water: stand tall and take shorter steps",
+      "Feeling dizzy or too warm in a hydro pool: get out slowly, sit down and have a drink of water",
+      "Slipping on the pool floor: stay near the side, and wear pool shoes if the floor is slippery",
+    ],
+    load: "Easy. You should be able to chat the whole time.",
+    credits: 40
+  },
 ];

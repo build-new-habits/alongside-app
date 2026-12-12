@@ -1,5 +1,9 @@
 /**
  * data/exercises/strength.js
+ * 12 Dec 2026 v15
+ * v15 - P-9d GAP 1 (Graeme, 12 Dec: "Let's fill in the gaps now"): Bodyweight
+ *   Squat, the plain home squat the ready-made sessions lacked.
+ *
  * 28 Oct 2026 v14
  * v14 - STAGE PATH P-2 and P-9b (Session 2). Every entry carries doors,
  *   feelings and style (blueprint C5; tools/verify-path-tags.mjs). Why and
@@ -4583,5 +4587,49 @@ export const STRENGTH = [
     credits: 35
   },
 
-
+  // P-9d GAP 1 (12 Dec 2026, Graeme: "Let's fill in the gaps now").
+  {
+    id: "bodyweight-squat",
+    name: "Bodyweight Squat",
+    category: "strength",
+    doors: ["stronger"], feelings: [], style: "exercise",
+    movementPattern: "squat",
+    position: "standing",
+    impact: false,
+    balanceDemand: false,
+    equipment: [],
+    equipmentOptional: ["chair"],
+    affectsAreas: ["quadriceps", "glutes", "hamstring"],
+    contraindications: ["knee-acute", "hip-acute"],
+    caution: ["lower-back-acute"],
+    energyRequired: 4,
+    difficultyLevel: 2,
+    duration: 180,
+    perSide: false,
+    sets: 3,
+    reps: "10",
+    rest: 60,
+    youtube: "bodyweight squat technique",
+    instructions: [
+      "Stand with your feet about shoulder-width apart, toes turned out a little",
+      "Hold your arms out in front, or keep your hands at your chest",
+      "Push your hips back and bend your knees, as if sitting into a chair behind you",
+      "Go down as far as is comfortable, keeping your heels on the floor and your chest up",
+      "Push through your whole foot to stand back up tall",
+    ],
+    why: "It is the movement of sitting down and standing up, and it works the big muscles of your legs and hips that carry you up stairs and out of chairs.",
+    coaching: "Let your knees travel the same way your toes point. Down only as far as your heels stay flat.",
+    watchOut: [
+      "Heels lifting off the floor: go down less far, or turn your toes out a little more",
+      "Knees falling inwards as you stand: push them gently out over your toes",
+      "Holding your breath: breathe in on the way down and out on the way up",
+      "Any sharp pain in the knee or hip: stop, and do the Sit to Stand with a chair today",
+    ],
+    adaptations: {
+      easeOff: ["If going down feels unsteady today, put a chair behind you and touch it lightly with your bottom each time before you stand, a box squat."],
+      further: ["When ten feel steady, pause for two seconds at the bottom before you stand."],
+    },
+    load: "Bodyweight. Progress by going a little lower over the weeks, or by slowing the way down.",
+    credits: 45
+  },
 ];

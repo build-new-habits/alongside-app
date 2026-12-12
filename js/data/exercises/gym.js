@@ -1,5 +1,9 @@
 /**
  * data/exercises/gym.js
+ * 12 Dec 2026 v7
+ * v7 - P-9d GAPS 3 and 4 (Graeme, 12 Dec): Ski Erg, Steady and Treadmill Run,
+ *   Steady.
+ *
  * 28 Oct 2026 v6
  * v6 - STAGE PATH P-2 and P-9b (Session 2). Every entry carries doors,
  *   feelings and style (blueprint C5; tools/verify-path-tags.mjs). Why and
@@ -2086,4 +2090,59 @@ GYM.push(
       'Any lower back ache afterwards: reduce the weight rather than the walk'
     ],
     load: 'Start well under what feels necessary. Under ten percent of your bodyweight is plenty to begin.', credits: 65 }
+);
+
+// P-9d GAPS 3 and 4 (12 Dec 2026, Graeme: "Let's fill in the gaps now"):
+// a steady ski erg (the library had only intervals, difficulty 5) and a
+// treadmill run (KM-G1 borrowed run-easy-20, written for outdoors).
+GYM.push(
+  { id: 'gym-ski-erg-steady', name: 'Ski Erg, Steady',
+    youtube: 'ski erg technique beginners steady',
+    category: 'cardio', movementPattern: 'pull',
+    doors: ['moving'], feelings: [], style: 'exercise',
+    position: 'standing', impact: false, balanceDemand: false,
+    equipment: ['ski-erg'], equipmentOptional: [],
+    affectsAreas: ['full-body', 'upper-back', 'abdominals', 'triceps-biceps', 'shoulder'],
+    contraindications: ['shoulder-acute', 'lower-back-acute'],
+    energyRequired: 4, difficultyLevel: 2, duration: 600, perSide: false,
+    instructions: [
+      'Stand facing the machine, feet hip-width apart, and reach up to take a handle in each hand',
+      'Pull both handles down past your hips, hinging at the hips and letting your stomach help your arms',
+      'Stand back up and reach overhead again, in one smooth rhythm',
+      'Keep a steady pace you could hold while saying a sentence, for about ten minutes',
+      'Finish with a minute of gentle pulls',
+    ],
+    coaching: 'Let your hips do half the work. Smooth and steady beats hard and short today.',
+    why: 'A steady way to raise your heart rate that works your back, arms and middle as well as your legs, a change from walking, running or cycling.',
+    watchOut: [
+      'Pulling with the arms only: hinge from the hips as the handles come down',
+      'Rounding your lower back at the bottom of the pull: keep the chest open',
+      'Going harder than steady: slow down until you can say a sentence',
+    ],
+    load: 'Damper low to the middle. Steady by the talk test: you can say a sentence, not sing.', credits: 45 },
+
+  { id: 'gym-treadmill-run', name: 'Treadmill Run, Steady',
+    youtube: 'treadmill running form beginners',
+    category: 'cardio', movementPattern: 'locomotion',
+    doors: ['moving'], feelings: [], style: 'exercise',
+    position: 'standing', impact: true, balanceDemand: false,
+    equipment: ['treadmill'], equipmentOptional: [],
+    affectsAreas: ['full-body'],
+    contraindications: ['hamstring-acute', 'achilles-acute', 'shin-splints-acute'],
+    energyRequired: 5, difficultyLevel: 2, duration: 900, perSide: false,
+    instructions: [
+      'Start the belt at a walk and walk for two minutes, holding the rails if you need to',
+      'Clip the safety cord to your clothes, and raise the speed a little at a time until you are running gently',
+      'Run tall in the middle of the belt, letting go of the rails',
+      'Keep a steady pace you could hold while saying a sentence, for ten to twenty minutes',
+      'Bring the speed down to a walk for two minutes before you stop the belt',
+    ],
+    coaching: 'Set a pace, then leave the buttons alone. If you need to talk yourself through it, slow down a notch.',
+    why: 'A treadmill keeps the pace steady and the surface even, so you can run without thinking about kerbs or weather.',
+    watchOut: [
+      'Drifting to the back of the belt: run nearer the front and middle',
+      'Holding the rails while running: slow down until you can let go',
+      'Stepping off a moving belt: always slow to a walk and stop it first',
+    ],
+    load: 'Steady by the talk test: you can say a sentence, not sing. Speed is whatever gives you that today.', credits: 50 }
 );

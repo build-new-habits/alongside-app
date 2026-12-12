@@ -1,5 +1,12 @@
 /**
  * views/path.js
+ * 12 Dec 2026 v28
+ *
+ * v28 - P-9d GYM RECOVERY DAYS (Graeme, 24 Nov: in Move to feel better; 12
+ *   Dec: "Let's fill in the gaps now"). Move to feel better gains A recovery
+ *   day (Stretch in the gym, Easy swim, Pool or hydro pool), each to the
+ *   proposal and the one player (data/recovery-days.js).
+ *
  * 12 Dec 2026 v27
  *
  * v27 - P-38 HOLDS (Graeme, 12 Dec: "Release them now"). Get stronger's How
@@ -260,6 +267,7 @@ import { isPremium } from "../auth.js";
 import { lineIcon } from "../data/line-icons.js";
 import { renderFigure } from "../figures.js";
 import { FEELINGS, PROGRAMMES, SLOW_LINE } from "../data/feel-programmes.js";
+import { RECOVERY_ROW, RECOVERY_LINE, RECOVERY_DAYS, recoveryById } from "../data/recovery-days.js";
 import { WAYS as HOLD_WAYS, HOLDS_ROW, HOLDS_QUESTION, HOLDS_LINE, HOLD_BREATH, HOLD_BP, holdsFor, holdsSession } from "../data/holds.js";
 import { AREAS, ROUTINES } from "../data/stretch-routines.js";
 import { readyFor, readySession, readyById, freeReady, SIZES as READY_SIZES } from "../data/ready-sessions.js";
@@ -788,8 +796,15 @@ export function PathView(router) {
           ${Object.entries(FEELINGS).map(([id, f]) => row({ v: id, t: f.label, icon: f.icon, kind: "green", tint: sug?.feeling === id, gt: { worn: "feel-worn", calm: "feel-calm", ground: "feel-ground", sleep: "feel-sleep", wake: "feel-wake" }[id] || "",
               badge: sug?.feeling === id ? "Suggested" : "", d: esc(f.line) + (sug?.feeling === id ? `<span class="path-why">${esc(sug.reason)}</span>` : "") })).join("")}
           ${row({ v: "surprise", t: "Surprise me", d: "I’ll pick one that fits today", icon: "sparkle", kind: "green" })}
+          ${row({ v: "recovery", t: RECOVERY_ROW.t, d: RECOVERY_ROW.d, icon: "heart", kind: "green", gt: "feel-recovery" })}
           ${sug ? "" : row({ v: "help", t: "Help me choose", d: "One question about your energy", icon: "unsure", kind: "green", dashed: true })}
         </ul>`;
+    },
+    // P-9d. A recovery day: three easy ready-mades for a day off from training.
+    recov() {
+      return `${heading(RECOVERY_ROW.t, "heart", "green")}
+        <p class="path-coachline" id="path-recov-line">${esc(RECOVERY_LINE)}</p>
+        <ul class="path-list">${RECOVERY_DAYS.map(r => row({ v: r.id, t: r.name, d: `${esc(r.line)} About ${r.minutes} min \u00b7 ${esc(EFFORT.easy)}`, icon: "heart", kind: "green" })).join("")}</ul>`;
     },
     helpme() {
       return `${heading("How’s your energy?")}
@@ -1128,12 +1143,17 @@ export function PathView(router) {
       }
       case "feel":
         if (v === "help") return go("helpme", {});
+        if (v === "recovery") return go("recov", {});
         if (v === "surprise") {
           const s = pickSurprise({ checkin: checkinToday() });
           if (!s) { say("Nothing fits right now. Pick a feeling instead."); return; }
           return go("prog", { practice: s.programme, feeling: s.programme.feeling, surprise: true, fresh: false, reason: null, note: null, fromCoach: false });
         }
         return go("progs", { feeling: v, flen: null, markId: null });
+      case "recov": {
+        const practice = recoveryById(v);
+        return practice ? go("prog", { practice, feeling: null, fresh: false, reason: practice.line, note: null, surprise: false, fromCoach: false, kept: false }) : undefined;
+      }
       case "helpme": {
         const helped = suggestFeeling({ checkin: { energy: Number(v), mood: null } });
         trail.pop(); step = "feel"; st = { ...st, helped }; paint();
