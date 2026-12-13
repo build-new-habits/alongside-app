@@ -1,6 +1,11 @@
 import { createRequire as __cr } from "node:module";
 /**
  * tools/verify-my-move-learn.mjs
+ * 13 Dec 2026 v3
+ *
+ * v3 - 1b: nothing is held since 13 Dec (the weight and shape aims are
+ *   released); it still holds that every aim named is real and none held.
+ *
  * 23 Nov 2026 v2
  *
  * v2 - S5 (plan-home v15): the fixture closes Start your Plan (the arc
@@ -125,7 +130,7 @@ console.log("\nTEST 1 - the aims for each purpose");
 const all = Object.values(AIMS_FOR).flat();
 const heldIds = (HELD_AIMS || []).map(a => (a && a.id) || a);
 ok("1a. every aim named exists", all.every(id => !!aimById(id)), all.filter(id => !aimById(id)).join());
-ok("1b. none is held for the clinical read", all.every(id => !heldIds.includes(id)));
+ok("1b. none is held (nothing is held since 13 Dec)", heldIds.length === 0 && all.every(id => !heldIds.includes(id)));
 ok("1c. all eight purposes have aims", ["stronger", "moving", "stretch", "feel", "yoga", "calm", "trend", "instep"].every(p => (AIMS_FOR[p] || []).length));
 fixture(); store.setMyMove({ purposes: ["stretch"], most: "stretch" });
 ok("1d. nothing led before it is made", aimsForMost().length === 0);

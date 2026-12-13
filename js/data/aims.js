@@ -1,5 +1,14 @@
 /**
  * js/data/aims.js
+ * 13 Dec 2026 v9
+ *
+ * v9 - The weight and shape aims are released (Graeme, 13 Dec: "Don't wait
+ *   for the reviewer"), into AIMS.list, adultOnly (never in the 16-17
+ *   version), after an independent check: Change shape slowly, and be kind
+ *   to yourself along the way (was "without hating it"), with Knowing when
+ *   to stop in place of Showing up when you don't feel like it; Look and
+ *   feel stronger as approved. HELD_AIMS is empty.
+ *
  * 06 Nov 2026 v8
  *
  * v8 - P-28 FINISH. Mind strands no longer carry `movements` (the old In
@@ -520,33 +529,39 @@ export const AIMS = {
       situations: ["training", "sport", "endurance"],
       strands: ["aerobic-base", "load-tolerance", "pacing", "not-overdoing", "leg-strength"],
     },
+    // The weight and shape aims, released 13 Dec (were HELD_AIMS). They
+    // answer Lose weight, Tone up and Build muscle with no numbers and no
+    // body talk. adultOnly: never offered in the 16-17 version (CAP Code
+    // 13.3), which arc-setup.js filters. Independent check (13 Dec): the
+    // label is kind, not "without hating it", and the strand is Knowing
+    // when to stop, not Showing up when you don't feel like it (Beat: exercise
+    // driven by should, or to control weight and shape, is a warning sign).
+    {
+      id: "change-shape",
+      label: "Change shape slowly, and be kind to yourself along the way",
+      adultOnly: true,
+      situations: ["everyday", "starting", "training", "shape"],
+      strands: ["leg-strength", "upper-strength", "aerobic-base", "self-kindness", "not-overdoing"],
+    },
+    {
+      id: "look-feel-stronger",
+      label: "Look and feel stronger",
+      adultOnly: true,
+      situations: ["training", "everyday", "shape"],
+      strands: ["load-tolerance", "upper-strength", "leg-strength", "trunk-strength", "at-home-in-body"],
+    },
   ],
 };
 
 /**
- * HELD_AIMS (v7). Approved by Graeme on 31 Oct, held until the clinical
- * adviser has read them: they answer Lose weight, Tone up and Build muscle
- * with no numbers and no body talk, and the Safeguarding Policy (v14 §3,
- * §8) asks the reviewers about exactly that ground. Not in AIMS.list, so
- * aimsFor, aimById and the full list never see them. To release one, move
- * it into AIMS.list (verify-aims TEST 7 then holds it like any other).
+ * HELD_AIMS (v7) held the two weight and shape aims until the clinical
+ * read. Released 13 Dec (Graeme: "Don't wait for the reviewer. We can do
+ * that later if necessary."), after an independent check against Beat's
+ * guidance on exercise and eating disorders and the CAP Code section 13:
+ * they are in AIMS.list now (adultOnly), so nothing is held. Kept as an
+ * empty list so older checks read the same.
  */
-export const HELD_AIMS = [
-  {
-    id: "change-shape",
-    label: "Change shape slowly, without hating it",
-    heldFor: "clinical read",
-    situations: ["everyday", "starting", "training", "shape"],
-    strands: ["leg-strength", "upper-strength", "aerobic-base", "self-kindness", "showing-up"],
-  },
-  {
-    id: "look-feel-stronger",
-    label: "Look and feel stronger",
-    heldFor: "clinical read",
-    situations: ["training", "everyday", "shape"],
-    strands: ["load-tolerance", "upper-strength", "leg-strength", "trunk-strength", "at-home-in-body"],
-  },
-];
+export const HELD_AIMS = [];
 
 /**
  * The situations a person is in, from what is already stored. Nothing
