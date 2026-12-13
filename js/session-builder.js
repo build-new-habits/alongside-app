@@ -1,6 +1,12 @@
 /**
  * js/session-builder.js - Generative Session Engine
  *
+ * 13 Dec 2026 v94
+ *
+ * v94 - S3 SAFE-QUITESORE (13 Dec). The candidate filter also leaves out, at
+ *   Quite sore, the harder of the moves marked for Bad
+ *   (conditions.js quiteSoreLeavesOut).
+ *
  * 24 Nov 2026 v93
  *
  * v93 - P-46 S1. The difficulty ceiling and the impact gate read
@@ -1292,7 +1298,7 @@ import { buildRationale, tooHardRecently, worksArea } from "./data/session-ratio
 import { isSquatOrLunge } from "./data/chair-legs.js";
 import { lengthCatForToday } from "./data/session-length.js";
 import { AVAILABLE_TIME_WINDOW_MINUTES } from "./data/time-windows.js";
-import { getZoneStatus, getPainBand, getCondition, getActiveConditionIds, isSore, isAcute, isBad, soreLine, areaWords, bodyAreasOf } from "./data/conditions.js";
+import { getZoneStatus, getPainBand, getCondition, getActiveConditionIds, isSore, isAcute, isBad, soreLine, areaWords, bodyAreasOf, quiteSoreLeavesOut } from "./data/conditions.js";
 import { focusOrderedCategories } from "./data/week-focus.js";
 // BURNOUT-LIVE, 16 Sep 2026. checkin.js imports only the store, so this
 // closes no cycle.
@@ -3276,6 +3282,8 @@ function _filterCandidates(categories, section, equipSet, conditionSet, sectionR
       );
       if (acuteContraindicated) return false;
     }
+    // S3. Quite sore: the harder of the moves marked for Bad.
+    if (quiteSoreLeavesOut(ex, conditionSet)) return false;
     return true;
   });
 }

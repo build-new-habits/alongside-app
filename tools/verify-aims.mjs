@@ -1,6 +1,12 @@
 /**
  * tools/verify-aims.mjs
- * 06 Nov 2026 v4
+ * 13 Dec 2026 v5
+ *
+ * v5 - The weight and shape aims are released (Graeme, 13 Dec). Re-pointed,
+ *   not loosened: 7c holds them in the list, adultOnly, offered for Lose
+ *   weight, with the independent check's label and strand; 7d keeps every
+ *   rule it held (and adds hate/hating to the words ruled out).
+ *
  *
  * v4 - P-28 FINISH. aims.js v8 drops the mind strands' `movements` (read by
  *   nothing; the movements retired in v707). 4c: a mind strand is actionable
@@ -290,27 +296,30 @@ check("7b. a goal from getting started lifts its aim to the front", () => {
   ok(!none.includes("signed-up"), "with no such goal, Get ready for something I've signed up for is pushed ahead of others");
 });
 
-check("7c. the weight and shape aims are held: never offered, found or listed", () => {
-  ok(Array.isArray(HELD_AIMS) && HELD_AIMS.length === 2, "HELD_AIMS should hold the two weight and shape aims");
-  for (const h of HELD_AIMS) {
-    ok(h.heldFor === "clinical read", `"${h.id}" does not say what it is held for`);
-    ok(!AIMS.list.some(a => a.id === h.id), `"${h.id}" is in the list a person chooses from`);
-    ok(aimById(h.id) === null, `"${h.id}" can be found by id, so a stored arc could use it`);
+check("7c. the weight and shape aims are released (13 Dec): in the list, adults only, and offered to someone who chose Lose weight", () => {
+  const ids = ["change-shape", "look-feel-stronger"];
+  ok(Array.isArray(HELD_AIMS) && HELD_AIMS.length === 0, "HELD_AIMS should be empty: nothing is held");
+  for (const id of ids) {
+    const a = aimById(id);
+    ok(!!a && AIMS.list.some(x => x.id === id), `"${id}" is not in the list a person chooses from`);
+    ok(a && a.adultOnly === true, `"${id}" is not marked adultOnly (never in the 16-17 version: CAP Code 13.3)`);
   }
   const shaped = aimsFor(situationsFor(goalStore(["lose-weight", "tone-up", "build-muscle"])), 99).map(a => a.id);
-  ok(!HELD_AIMS.some(h => shaped.includes(h.id)), "a held aim is offered to somebody who chose Lose weight");
+  ok(ids.every(id => shaped.includes(id)), "a released aim is not offered to somebody who chose Lose weight");
   ok(situationsFor(goalStore(["lose-weight"])).includes("shape"), "Lose weight no longer marks the shape situation");
+  ok(aimById("change-shape")?.label === "Change shape slowly, and be kind to yourself along the way", "Change shape's label is not the checked one");
+  ok(!aimById("change-shape")?.strands.includes("showing-up") && aimById("change-shape")?.strands.includes("not-overdoing"), "Change shape should offer Knowing when to stop, not Showing up when you don't feel like it (Beat)");
 });
 
-check("7d. the held aims already keep every rule, and say no numbers and no body talk", () => {
+check("7d. the weight and shape aims keep every rule, and say no numbers and no body talk", () => {
   const known = new Set(SITUATIONS);
-  for (const h of HELD_AIMS) {
+  for (const h of ["change-shape", "look-feel-stronger"].map(aimById).filter(Boolean)) {
     const l = h.label.toLowerCase();
     ok(h.strands.every(s => STRANDS[s]), `"${h.id}" names a strand that does not exist`);
     ok(h.strands.some(s => STRANDS[s].kind === "mind"), `"${h.id}" has no mind strand`);
     ok(h.strands.length > AIMS.maxStrands, `"${h.id}" offers no choice of strands`);
     ok(h.situations.every(x => known.has(x)), `"${h.id}" names an unknown situation`);
-    ok(!/\d/.test(l) && !/\b(lose|losing|weight|burn|tone|toned|flat|fat|slim|lean|kg|lbs|stone|calorie)/.test(l),
+    ok(!/\d/.test(l) && !/\b(lose|losing|weight|burn|tone|toned|flat|fat|slim|lean|kg|lbs|stone|calorie|hate|hating)/.test(l),
        `"${h.label}" counts or talks about the body in the words Graeme ruled out (no numbers, no body talk)`);
   }
 });

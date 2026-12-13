@@ -1,6 +1,12 @@
 /**
  * tools/verify-guides.mjs
- * 11 Dec 2026 v16
+ * 13 Dec 2026 v17
+ *
+ * v17 - IMPACT-HIDDEN (Graeme, 13 Dec). Re-pointed, not loosened: 18f holds
+ *   G2's Not quite without Where do my sessions go? while Your impact is
+ *   hidden (data/impact-shown.js), and with it, in Settings' own words, when
+ *   shown; Rest counts and F10 are held as before.
+ *
  *
  * v16 - N4i HOW-TO GUIDES, Progress: G2 am I getting anywhere (both
  *   tiers), G3 show someone what I've done (both), G4 working towards a
@@ -1501,7 +1507,8 @@ console.log("\nTEST 18 - N4i: progress, what G2, G3 and G4 say, from the screens
   ok("18e. G2: Progress has no streak and no score on either tier, as G2 says", !/streak|score/i.test(pageP) && !/streak|score/i.test(pageF) && /no streaks and no scores/.test(g("G2")?.outcome || ""));
   const RT = readFileSync(new URL("js/views/change-today.js", ROOT), "utf8"), ST = readFileSync(new URL("js/views/settings.js", ROOT), "utf8");
   const impactSub = (ST.match(/label: 'Your impact', sub: '([^']+)'/) || [])[1] || "";
-  ok("18f. G2's Not quite in the app's own words: Rest counts (Change today), and Settings › Your impact's own line; Before and after is F10", /"Rest counts"/.test(RT) && /Rest counts\.$/.test(nq("G2", /streak/).answer || "") && !!impactSub && GD.plainSay(nq("G2", /sessions go/).answer || "") === `Settings › Your impact: ${lc(impactSub)}` && nq("G2", /before and after/i).guide === "F10", impactSub);
+  const { IMPACT_SHOWN } = await import(new URL("js/data/impact-shown.js", ROOT).href);
+  ok("18f. G2's Not quite in the app's own words: Rest counts (Change today); Settings › Your impact's own line only while it is shown; Before and after is F10", /"Rest counts"/.test(RT) && /Rest counts\.$/.test(nq("G2", /streak/).answer || "") && !!impactSub && (IMPACT_SHOWN ? GD.plainSay(nq("G2", /sessions go/)?.answer || "") === `Settings › Your impact: ${lc(impactSub)}` : !(g("G2")?.notQuite || []).some(x => /sessions go/.test(x.q))) && nq("G2", /before and after/i).guide === "F10", impactSub);
   const emptyLine = {};
   for (const tier of ["personal", "free"]) {
     person({ tier }); await go("progress"); await sleep(60);

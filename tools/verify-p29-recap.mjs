@@ -1,6 +1,13 @@
 /**
  * tools/verify-p29-recap.mjs
- * 26 Nov 2026 v2
+ * 13 Dec 2026 v3
+ *
+ * v3 - Part 4's five recaps are released (Graeme, 13 Dec: "Don't wait for the
+ *   reviewer"). Re-pointed, not loosened: 1a, 1b and 1d hold that none waits
+ *   now and every old line is retired; TEST 4 checks all 23 on the screen
+ *   (it checked the 18 of Parts 1 to 3), and 4k and 4l hold that Part 4 says
+ *   its own recap and third answer, not the old line.
+ *
  *
  * v2 - P-42 S1. Part 5 follows Part 4, so Recognition (p4e6) now has a
  *   recap (approved with Part 5, verify-p42-adult holds its words); 1c reads
@@ -130,14 +137,14 @@ await block("TEST 1", async () => {
     if (e.about !== r.about) diff.push(`${r.id} about: "${e.about}"`);
     if (e.notCame !== r.third) diff.push(`${r.id} third: "${e.notCame}"`);
     if (e.recap?.audio !== `instep-recap-${r.part}-${r.id.slice(-1)}`) diff.push(`${r.id} clip`);
-    if (!!e.recapHeld !== (r.part === 4)) diff.push(`${r.id} held`);
+    if (e.recapHeld) diff.push(`${r.id} held`);
   }
   ok("1a. each of the 23 has its approved about line, third answer and clip", diff.length === 0, diff.slice(0, 4).join(" | "));
-  ok("1b. Part 4's five wait for their read; Parts 1 to 3 ship", ROWS.filter(r => PROG.getEpisode(r.id).recapHeld).map(r => r.id).join() === "p4e1,p4e2,p4e3,p4e4,p4e5");
+  ok("1b. none waits now: every recap ships, Part 4's included (released 13 Dec)", ROWS.length === 23 && !ROWS.some(r => PROG.getEpisode(r.id).recapHeld) && !PROG.EPISODES.some(e => e.recapHeld));
   ok("1c. the last episode has no recap (nothing follows it)", PROG.EPISODES.at(-1).id === "p5e6" && !PROG.getEpisode("p5e6").about);
   const ids = PROG.EPISODES.map(e => e.id);
   const prevLeft = ids.filter(id => PROG.getEpisode(id).prev).join();
-  ok("1d. the old line is gone where the new recap replaces it, kept where it waits (p4e2 to p4e6)", prevLeft === "p4e2,p4e3,p4e4,p4e5,p4e6", prevLeft);
+  ok("1d. every old line is gone (each recap replaces it)", prevLeft === "", prevLeft);
   ok("1e. the answers' ids are unchanged; the first two say I tried it and I forgot",
     JSON.stringify(PROG.ANSWERS.map(a => a.id)) === '["did","not-yet","didnt"]' && PROG.ANSWERS[0].label === "I tried it" && PROG.ANSWERS[1].label === "I forgot");
   ok("1f. every answer five words or fewer", PROG.EPISODES.filter(e => e.notCame).every(e => words(e.notCame) <= 5) && words(PROG.HELD_THIRD || "x x x x x x") <= 5);
@@ -183,7 +190,7 @@ await block("TEST 3", async () => {
 
 await block("TEST 4", async () => {
   console.log("\nTEST 4 - the screen");
-  const shipped = ROWS.filter(r => r.part < 4);
+  const shipped = ROWS;
   const faults = [];
   let most = 0;
   for (const r of shipped) {
@@ -200,7 +207,7 @@ await block("TEST 4", async () => {
     if (btns.join(" / ") !== `I tried it / I forgot / ${e.notCame}`) faults.push(`${r.id} buttons ${btns.join(" / ")}`);
     most = Math.max(most, words(said));
   }
-  ok("4a. each of the 18: Last time, when, the title, what it was about, its Carry it word for word", !faults.some(f => /heading|said/.test(f)), faults.filter(f => /heading|said/.test(f)).slice(0, 2).join(" | "));
+  ok("4a. each of the 23: Last time, when, the title, what it was about, its Carry it word for word", !faults.some(f => /heading|said/.test(f)), faults.filter(f => /heading|said/.test(f)).slice(0, 2).join(" | "));
   ok("4b. Did you get to try it? names the three buttons (aria-labelledby)", !faults.some(f => /question/.test(f)), faults.find(f => /question/.test(f)));
   ok("4c. I tried it, I forgot, and the episode's own third answer", !faults.some(f => /buttons/.test(f)), faults.find(f => /buttons/.test(f)));
   ok("4d. no more than 60 words before the first button", most > 0 && most <= 60, String(most));
@@ -217,12 +224,11 @@ await block("TEST 4", async () => {
   mountInStep(); tap(".instep-next");
   ok("4j. control: skipped, it is asked again next time", $("h1")?.textContent.trim() === "Last time");
   await openAfter("p4e1");
-  const held = T($(".instep-said")).replace(/Speaking/g, "").trim();
-  const oldLine = id => PROG.getEpisode(id).prev.replace(/\s*Did it come up\?$/, "");
-  ok("4k. a Part 4 recap waits for its read: the line it had (asked once, by the new question), and It didn't come up", held === oldLine("p4e2") &&
-    [...main.querySelectorAll("[data-answer]")].map(b => T(b)).join(" / ") === "I tried it / I forgot / It didn't come up", held);
+  const p41 = T($(".instep-said")).replace(/Speaking|Pause the voice/g, "").trim();
+  ok("4k. Part 4 says its own recap now (released 13 Dec), with its own third answer", p41.includes(PROG.getEpisode("p4e1").about) && !/Did it come up/.test(p41) &&
+    [...main.querySelectorAll("[data-answer]")].map(b => T(b)).join(" / ") === `I tried it / I forgot / ${PROG.getEpisode("p4e1").notCame}`, p41);
   await openAfter("p4e5");
-  ok("4l. the last recap before 4.6 is held as well", T($(".instep-said")).replace(/Speaking/g, "").trim() === oldLine("p4e6"));
+  ok("4l. the last recap before 4.6 too", T($(".instep-said")).includes(PROG.getEpisode("p4e5").about));
 });
 
 await block("TEST 5", async () => {
@@ -234,7 +240,7 @@ await block("TEST 5", async () => {
   await openAfter("p2e3", { voice: "off" }); await wait(10);
   ok("5c. voice off: nothing plays, the words are on screen", audios.length === 0 && /The same worry again/.test(T()));
   await openAfter("p4e1", { voice: "on", files: true }); await wait(10);
-  ok("5d. a held recap is not voiced", !audios.some(a => /instep-recap/.test(a.src)));
+  ok("5d. a Part 4 recap is voiced now, by its own clip (released 13 Dec)", audios.some(a => /instep-recap-4-1\.mp3/.test(a.src)), audios.map(a => a.src).join(", "));
 });
 
 await block("TEST 6", async () => {

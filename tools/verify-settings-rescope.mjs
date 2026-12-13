@@ -1,5 +1,11 @@
 /**
  * tools/verify-settings-rescope.mjs
+ * 13 Dec 2026 v4
+ *
+ * v4 - IMPACT-HIDDEN (Graeme, 13 Dec). Re-pointed, not loosened: Your impact's control is
+ *   expected only while data/impact-shown.js shows it, and 3a2 holds that it is
+ *   offered exactly then.
+ *
  * 29 Nov 2026 v3
  *   MHRA-WORDING (29 Nov 2026), re-pointed, not loosened: the page heading is "Sore areas" (W7).
  *
@@ -111,7 +117,9 @@ for (const id of SECTIONS.map(s => Object.entries({you:"You",body:"Your body",se
   for (const b of [...(page?.querySelectorAll("[data-open],[data-action],[data-go],[data-toggle],[data-disp-toggle]") || [])]) found.set(keyOf(b), id);
   ok(`3.${id}b. nothing on the page outside the section`, [...el.querySelectorAll(".settings-row, [role=switch]")].every(r => r.closest(`[data-section="${id}"]`)));
 }
-const gone = INVENTORY.filter(k => !found.has(k) && !(k === "go:arc-setup" && found.has("go:stretch-arc")));
+const { IMPACT_SHOWN } = await import(B + "data/impact-shown.js");
+const gone = INVENTORY.filter(k => !found.has(k) && !(k === "go:arc-setup" && found.has("go:stretch-arc")) && !(k === "action:nav-impact" && !IMPACT_SHOWN));
+ok("3a2. Your impact is offered exactly when it is shown (hidden 13 Dec, Graeme)", found.has("action:nav-impact") === IMPACT_SHOWN);
 ok("3a. every control is in a section", gone.length === 0, gone.join(", "));
 
 // ── 4. NOTHING NESTED ───────────────────────────────────────────────────

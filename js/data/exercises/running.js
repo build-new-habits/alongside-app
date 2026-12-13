@@ -1,5 +1,9 @@
 /**
  * data/exercises/running.js
+ * 13 Dec 2026 v6
+ * v6 - Independent check (13 Dec): Easy Run, 20 Minutes is impact, so a Bad
+ *   knee or ankle and foot now leaves it out (knee-acute, ankle-foot-acute).
+ *
  * 28 Oct 2026 v5
  * v5 - STAGE PATH P-2 and P-9b (Session 2). Every entry carries doors,
  *   feelings and style (blueprint C5; tools/verify-path-tags.mjs). Why and
@@ -440,7 +444,7 @@ export const RUNNING = [
     equipment: [],
     equipmentOptional: [],
     affectsAreas: ['full-body'],
-    contraindications: ['hamstring-acute', 'achilles-acute', 'shin-splints-acute'],
+    contraindications: ['hamstring-acute', 'achilles-acute', 'shin-splints-acute', 'knee-acute', 'ankle-foot-acute'],
     energyRequired: 4,
     difficultyLevel: 2,
     duration: 1200,

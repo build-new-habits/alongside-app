@@ -1,5 +1,11 @@
 /**
  * workout.js - Workout Execution View
+ * 13 Dec 2026 v46
+ *
+ * v46 - S3 SAFE-QUITESORE (13 Dec; independent check's conditions a and b).
+ *   The halfway check for a Quite sore area says when to leave a move, and
+ *   when to treat it as Bad and get it checked (QUITE_SORE_STOP). Both tiers.
+ *
  * 04 Dec 2026 v45
  *
  * v45 - N0 TIMER-CLOCK. The countdown keeps true time, in the background too
@@ -539,6 +545,8 @@
  *   Import programmeEngine, call recordSession on completion (t2_5/t2_7).
  */
 
+/** S3 (13 Dec). Said on the Quite sore halfway check. */
+export const QUITE_SORE_STOP = "If it gets sorer during a move, leave that move for today. Soreness should settle by the next morning. If it\u2019s new and swollen, you can\u2019t put weight on it, or it\u2019s still quite sore after about two weeks, treat it as Bad and get it checked.";
 import { store }         from "../store.js";
 import { isCardioMachine, getSwapCandidates } from "../data/exercises/index.js";
 import { renderFeedbackControl, attachFeedbackEvents } from "../exercise-feedback.js";
@@ -842,6 +850,7 @@ export function render() {
       </div>
       <h1 class="exercise-name" id="wo-exercise-name" tabindex="-1">A quick check: still okay?</h1>
       <p class="coach-message-text">You said your ${areaWords(_sore)} was quite sore this morning. Halfway now: how is it?</p>
+      <p class="text-secondary text-sm" id="wo-half-stopline">${QUITE_SORE_STOP}</p>
       <div class="workout-actions">
         <button class="btn btn-primary btn-large btn-full" id="wo-half-ok">Still okay, carry on</button>
         <button class="btn btn-secondary btn-full" id="wo-half-stop">Not so good: stop here and save</button>

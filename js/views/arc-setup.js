@@ -1,5 +1,11 @@
 /**
  * js/views/arc-setup.js
+ * 13 Dec 2026 v9
+ *
+ * v9 - The weight and shape aims (adultOnly, released 13 Dec) are never
+ *   offered in the 16-17 version, in the suggestions or the full list (CAP
+ *   Code 13.3). Every other aim is shown as before.
+ *
  * 23 Nov 2026 v8
  *
  * v8 - P-39 S4. What matters most in Making my Move leads: its aims come
@@ -96,6 +102,7 @@ import { isPremium } from "../auth.js";
 import { AIMS, STRANDS, aimById, strandsForAim, situationsFor, aimsFor } from "../data/aims.js";
 import { aimsForMost, purposeById } from "../data/my-move.js";
 import { bodyAreasOf } from "../data/conditions.js";
+import { isYoung } from "../data/age-version.js";
 import { PURPOSE_LINES } from "../data/empathy-transfer.js";
 import { lineIcon } from "../data/line-icons.js";
 
@@ -167,7 +174,9 @@ export function ArcSetupView(router) {
     // band, activity level, conditions, whether they are coming back
     // from something. Nothing is asked again.
     //
-    // NOTHING IS EVER REMOVED FOR AGE OR CONDITION. "None of these"
+    // NOTHING IS EVER REMOVED FOR AGE OR CONDITION, with one exception set by
+    // law, not judgement: the weight and shape aims (adultOnly) are never shown
+    // in the 16-17 version (CAP Code 13.3; 13 Dec). "None of these"
     // opens the whole vocabulary, and it is present on every render.
     // Deciding what somebody is allowed to want is the judgement this
     // audience already gets everywhere else.
@@ -178,6 +187,8 @@ export function ArcSetupView(router) {
     const mostWord = first.length ? purposeById(store.get("myMove").most)?.short : null;
     // D-3. The aim already chosen is always there to keep.
     if (aimId && !shown.some(a => a.id === aimId) && aimById(aimId)) shown = [aimById(aimId), ...shown];
+    // 13 Dec. The weight and shape aims are for adults only (CAP Code 13.3).
+    if (isYoung()) shown = shown.filter(a => !a.adultOnly);
 
     return `
       <h1 class="as-question" tabindex="-1">What do you want to be able to do?</h1>

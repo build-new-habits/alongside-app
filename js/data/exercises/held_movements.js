@@ -1,5 +1,18 @@
 /**
  * js/data/exercises/held_movements.js
+ * 13 Dec 2026 v2
+ *
+ * v2 - RELEASED (Graeme, 13 Dec: "Don't wait for the reviewer. We can do that
+ *   later if necessary."). The ten are now ordinary library entries: in
+ *   EXERCISES (data/exercises/index.js), and trend-recipes HELD is empty, so
+ *   each recipe offers its first choice again. Checked first by an
+ *   independent read against published guidance (13 Dec); its changes:
+ *   Sled Pull steps backwards only with the space behind clear; the Walking
+ *   Lunge's sandbag rests on the top of the back, not the neck; Uphill Walk
+ *   takes care with a Bad knee (downhill and steps load it). The file keeps
+ *   its name so its history and figures stay where they were; the v1 note
+ *   below is history. The clinical reader can still read them.
+ *
  * 01 Nov 2026 v1
  *
  * P-20 TRENDS-BUILD, the held entries (master schedule v614). The ten new
@@ -39,7 +52,7 @@ export const HELD_MOVEMENTS = Object.freeze([
     category: "cardio", movementPattern: "locomotion",
     doors: ["moving"], feelings: [], style: "exercise",
     equipment: [], equipmentOptional: [],
-    affectsAreas: ["full-body"], contraindications: [], caution: ["hamstring-acute", "lower-back-acute"],
+    affectsAreas: ["full-body"], contraindications: [], caution: ["hamstring-acute", "lower-back-acute", "knee-acute"],
     energyRequired: 6, difficultyLevel: 2, duration: 1500, perSide: false, credits: 45,
     youtube: "uphill walking technique",
     instructions: [
@@ -150,7 +163,7 @@ export const HELD_MOVEMENTS = Object.freeze([
     instructions: [
       "Attach a rope or straps to the sled and walk back until the rope is straight",
       "Stand with feet hip-width apart, knees soft, and hold the rope with both hands",
-      "Pull the rope in hand over hand, or step backwards pulling with straight arms",
+      "Pull the rope in hand over hand, or, with the space behind you clear, step backwards pulling with straight arms",
       "Keep your back flat and your chest up the whole time",
       "Walk forward to the sled and repeat until the station's time is up",
     ],
@@ -167,7 +180,7 @@ export const HELD_MOVEMENTS = Object.freeze([
     id: "burpee-broad-jump", name: "Burpee Broad Jump", analogue: "burpee",
     position: "floor", impact: true, balanceDemand: false,
     category: "cardio", movementPattern: "jump",
-    doors: ["stronger"], feelings: [], style: "exercise",
+    doors: ["stronger", "moving"], feelings: [], style: "exercise",
     equipment: [], equipmentOptional: [],
     affectsAreas: ["full-body"], contraindications: ["knee-acute", "shoulder-acute", "wrist-elbow-acute", "ankle-foot-acute"], caution: ["hamstring-acute", "glutes-acute"],
     energyRequired: 9, difficultyLevel: 4, duration: 180, perSide: false, credits: 80,
@@ -199,11 +212,11 @@ export const HELD_MOVEMENTS = Object.freeze([
     sets: 1, reps: "for the station's time", rest: 60,
     youtube: "sandbag walking lunge technique",
     instructions: [
-      "Hold a sandbag across your shoulders behind your neck, hug it at your chest, or hold a dumbbell in each hand at your sides",
+      "Rest a sandbag across the top of your back (not on your neck), hug it at your chest, or hold a dumbbell in each hand at your sides",
       "Step forward into a lunge, lowering your back knee towards the floor only as far as is comfortable today",
       "Push through the front foot and bring the back foot forward into the next lunge",
       "Keep your chest up and your front knee in line with your toes",
-      "Carry on for the station's time; turn round when you run out of room",
+      "Carry on for the station's time; turn round when you reach the end of your space",
     ],
     coaching: "Steady steps, with a short pause at the bottom if that helps your balance.",
     why: "Carrying a weight while you lunge works your legs, and your middle has to hold you steady.",

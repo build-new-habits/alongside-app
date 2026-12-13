@@ -1,6 +1,16 @@
 /**
  * conditions.js — Condition definitions for onboarding and check-in
  *
+ * 13 Dec 2026 v1.15
+ *   S3 SAFE-QUITESORE (Graeme, 13 Dec: "Don't wait for the reviewer"; draft
+ *   Product/alongside_quite_sore_leave_out_draft_07nov2026_v1.md, checked
+ *   independently 13 Dec against Silbernagel 2007, Smith 2017, NICE NG59
+ *   and PEACE & LOVE). At Quite sore, an area also gets `<id>-quite`, and a
+ *   move marked to avoid for that area when Bad is left out too if it is
+ *   impact, carries an external load, is difficulty 4 or more, or energy 7
+ *   or more (quiteSoreLeavesOut). Everything else stays, with easier
+ *   options pointed out. Bad is unchanged. Both tiers.
+ *
  * 29 Nov 2026 v1.14
  *   MHRA-WORDING (29 Nov 2026): W2, W8. Area names are places on the body, not symptoms or tissues. Ids unchanged, so every leave-out still applies.
  *
@@ -412,6 +422,9 @@ export function getActiveConditionIds(conditionIds = [], painScores = {}) {
     const pain = painScores[id] ?? 0;
     if (isAcute(pain))     active.add(`${id}-acute`);
     else if (isSore(pain)) active.add(`${id}-subacute`);
+    // S3. Quite sore (not yet Bad): the rule below leaves out the harder of
+    // the moves marked for Bad.
+    if (soreLevel(pain) === 'quite-sore') active.add(`${id}-quite`);
   }
   return [...active];
 }
@@ -424,6 +437,27 @@ export function getActiveConditionIds(conditionIds = [], painScores = {}) {
 // but listed here triggers caution mode: exercise is shown but
 // deprioritised and a modification note is surfaced.
 // ─────────────────────────────────────────────────────────────
+
+/**
+ * S3 SAFE-QUITESORE (13 Dec). True when an area is Quite sore today and this
+ * move is marked to avoid for that area when Bad AND is one of: impact; an
+ * external load; difficulty 4 or more; energy 7 or more. Landing forces and
+ * loads are the hardest things to scale down mid-set, and harder moves leave
+ * least room to ease off. Gentle, bodyweight moves stay (staying active with
+ * pain kept acceptable usually helps more than resting the area completely:
+ * NICE NG59; Dubois and Esculier 2020).
+ */
+export const QUITE_LOAD_KIT = /^(dumbbells?|kettlebells?|barbell|barbell-pad|medicine-ball|sandbag|landmine|sled|weighted-vest|ankle-weights|cable-machine|ab-wheel|[a-z-]+-machine)$/;
+export function quiteSoreLeavesOut(exercise, activeConditions) {
+  const active = activeConditions instanceof Set ? [...activeConditions] : (activeConditions || []);
+  const quite = active.filter(c => typeof c === 'string' && c.endsWith('-quite')).map(c => c.slice(0, -6));
+  if (!quite.length || !exercise) return false;
+  const avoid = exercise.avoid || exercise.contraindications || [];
+  if (!quite.some(a => avoid.includes(`${a}-acute`))) return false;
+  const kit = exercise.equipment || [];
+  return exercise.impact === true || kit.some(k => QUITE_LOAD_KIT.test(k))
+    || (exercise.difficultyLevel || 0) >= 4 || (exercise.energyRequired || 0) >= 7;
+}
 
 /**
  * Returns whether an exercise should be fully blocked (avoid)
@@ -482,6 +516,8 @@ export function getExerciseSafetyTier(exercise, activeConditions) {
 
   // Hard block: any active condition matches the avoid list
   if (avoid.some(c => activeConditions.includes(c))) return 'avoid';
+  // S3. Quite sore: the harder of the moves marked for Bad.
+  if (quiteSoreLeavesOut(exercise, activeConditions)) return 'avoid';
 
   // Soft block: any active condition matches the caution list
   if (caution.some(c => activeConditions.includes(c))) return 'caution';

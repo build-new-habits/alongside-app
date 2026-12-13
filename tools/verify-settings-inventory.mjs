@@ -1,5 +1,11 @@
 /**
  * tools/verify-settings-inventory.mjs
+ * 13 Dec 2026 v12
+ *
+ * v12 - IMPACT-HIDDEN (Graeme, 13 Dec). Re-pointed, not loosened: Your impact's control is
+ *   set aside while data/impact-shown.js hides it, and 1a2 holds it is
+ *   reachable exactly when shown.
+ *
  * 29 Nov 2026 v11
  *   MHRA-WORDING (29 Nov 2026), re-pointed, not loosened: the row is "Sore areas" (W7).
  *
@@ -212,6 +218,10 @@ const RETIRED = {
   "#settings-notif-time": true,
   "#settings-water-reminder": true,
 };
+const { IMPACT_SHOWN: IMPACT_ON } = await import(B + "data/impact-shown.js");
+// IMPACT-HIDDEN (13 Dec): Your impact is hidden until voting is live; held below.
+if (!IMPACT_ON) RETIRED["data-action=nav-impact"] = true;
+ok("1a2. Your impact is reachable exactly when it is shown", reach.has("data-action=nav-impact") === IMPACT_ON);
 const missing = INV.filter(c => !/^data-action=save-/.test(c.control))
   .filter(c => !RETIRED[c.control])
   .filter(c => !reach.has(RENAMED[c.control] || c.control))

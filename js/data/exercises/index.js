@@ -136,6 +136,7 @@ import { SWIMMING_CYCLING }   from './swimming_cycling.js';
 import { SPORT_CONDITIONING } from './sport_conditioning.js';
 import { GYM }               from './gym.js';
 import { SEATED }            from './seated.js';
+import { HELD_MOVEMENTS }    from './held_movements.js';   // the ten trend movements, released 13 Dec
 
 import { getExerciseSafetyTier } from '../conditions.js';
 import { resolveEquipment, exerciseIsAvailable } from '../equipment-map.js';
@@ -154,6 +155,7 @@ export const EXERCISES = [
   ...SPORT_CONDITIONING,
   ...GYM,
   ...SEATED,
+  ...HELD_MOVEMENTS,
 ];
 
 // ─── Filter functions ─────────────────────────────────────────────────────────

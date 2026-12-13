@@ -1,5 +1,10 @@
 /**
  * data/exercises/gym.js
+ * 13 Dec 2026 v8
+ * v8 - Independent check (13 Dec): Treadmill Run, Steady clips the safety
+ *   cord on before the belt starts, and a Bad knee or ankle and foot leaves
+ *   it out.
+ *
  * 12 Dec 2026 v7
  * v7 - P-9d GAPS 3 and 4 (Graeme, 12 Dec): Ski Erg, Steady and Treadmill Run,
  *   Steady.
@@ -2128,11 +2133,11 @@ GYM.push(
     position: 'standing', impact: true, balanceDemand: false,
     equipment: ['treadmill'], equipmentOptional: [],
     affectsAreas: ['full-body'],
-    contraindications: ['hamstring-acute', 'achilles-acute', 'shin-splints-acute'],
+    contraindications: ['hamstring-acute', 'achilles-acute', 'shin-splints-acute', 'knee-acute', 'ankle-foot-acute'],
     energyRequired: 5, difficultyLevel: 2, duration: 900, perSide: false,
     instructions: [
-      'Start the belt at a walk and walk for two minutes, holding the rails if you need to',
-      'Clip the safety cord to your clothes, and raise the speed a little at a time until you are running gently',
+      'Clip the safety cord to your clothes, then start the belt at a walk and walk for two minutes, holding the rails if you need to',
+      'Raise the speed a little at a time until you are running gently',
       'Run tall in the middle of the belt, letting go of the rails',
       'Keep a steady pace you could hold while saying a sentence, for ten to twenty minutes',
       'Bring the speed down to a walk for two minutes before you stop the belt',

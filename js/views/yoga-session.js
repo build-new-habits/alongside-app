@@ -1,5 +1,10 @@
 /**
  * yoga-session.js
+ * 13 Dec 2026 v26
+ *
+ * v26 - S3 SAFE-QUITESORE (13 Dec). A pose is also left out at Quite sore
+ *   when conditions.js quiteSoreLeavesOut says so.
+ *
  * 04 Dec 2026 v25
  *
  * v25 - N0 TIMER-CLOCK. The hold and rest countdowns keep true time, in
@@ -295,7 +300,7 @@
  */
 
 import { store } from "../store.js";
-import { getActiveConditionIds, soreWord } from "../data/conditions.js";
+import { getActiveConditionIds, soreWord, quiteSoreLeavesOut } from "../data/conditions.js";
 // STRETCH-WHY, 16 Sep 2026. Both imported rather than reimplemented:
 // soreAreaLoaded() owns the >= 4 threshold and the area aliases, and
 // STRANDS is the same source today.js reads for "What it's made of".
@@ -676,7 +681,7 @@ function buildSession(focusId, durationMins, targetId) {
 
   const safe = resolved.filter(ex => {
     const contra = ex.contraindications || [];
-    return !contra.some(c => activeConditions.has(c));
+    return !contra.some(c => activeConditions.has(c)) && !quiteSoreLeavesOut(ex, activeConditions);   // S3
   });
 
   // STRETCH-FOCUS. Sort, do not filter.

@@ -1,5 +1,12 @@
 /**
  * js/data/trend-recipes.js
+ * 13 Dec 2026 v6
+ *
+ * v6 - The ten trend movements are released (Graeme, 13 Dec): HELD is empty,
+ *   so every recipe offers its first choice again (the sled pull, the
+ *   burpee broad jump, the loaded walking lunge, the wall ball, the band
+ *   footwork and feet in straps, the uphill walk and the sliders).
+ *
  * 26 Nov 2026 v5
  *
  * v5 - P-41 S2 rule 4. In the 16-17 version every hard day counts together:
@@ -81,12 +88,13 @@ function labelled(practice, byId) {
   return { ...practice, steps: practice.steps.map(s => ({ ...s, label: plainName(byId.get(s.id)?.name) || undefined })) };
 }
 
-/** The ten new entries approved 01 Nov, built later and held until the clinical read (P-18). */
-export const HELD = Object.freeze([
-  "uphill-walk", "slider-reverse-lunge", "slider-lateral-lunge", "slider-mountain-climber",
-  "sled-pull", "burpee-broad-jump", "loaded-walking-lunge", "wall-ball",
-  "band-footwork", "band-feet-in-straps",
-]);
+/**
+ * The ten new entries approved 01 Nov were held here until the clinical read
+ * (P-18). Released 13 Dec (Graeme: "Don't wait for the reviewer"): they are
+ * library entries now, so nothing is held and each recipe offers its first
+ * choice. Kept as an empty list so the recipes' checks read the same.
+ */
+export const HELD = Object.freeze([]);
 
 /** What Follow a fitness trend offers in each door, this session's formats. */
 export const TRENDS = Object.freeze({
