@@ -1,5 +1,13 @@
 /**
  * js/data/in-step-programme.js
+ * 13 Dec 2026 v5
+ *
+ * v5 - Part 4's five recaps are released (Graeme, 13 Dec: "Don't wait for the
+ *   reviewer"; an independent check found nothing to change): recapHeld is
+ *   gone, so Last time says Part 4's approved recap, as Parts 1 to 3 do, and
+ *   the old prev lines for p4e2 to p4e6 are retired (archived in BNH-Files
+ *   Archive/release_13dec2026/).
+ *
  * 26 Nov 2026 v4
  *
  * v4 - P-42 S2. One In Step player, more than one programme: PARTS and
@@ -269,7 +277,7 @@ export const EPISODES = [
       options: ["Say thank you, and mean it.", "Notice they've had a whole day before you.", "Keep it brief. That can be kind too."] },
     carry: { text: "Today, look up when you say thank you to someone serving you.", audio: "instep-p3-e6-carry" } },
   { id: "p4e1", part: 4, episode: 1, title: "The night shift",
-    about: "people whose working day happens while you sleep", notCame: "I couldn't think of one", recap: { audio: "instep-recap-4-1" }, recapHeld: true,
+    about: "people whose working day happens while you sleep", notCame: "I couldn't think of one", recap: { audio: "instep-recap-4-1" },
     listen: { text: "Right now, someone is starting their working day as yours is ending. They'll sleep while you're out. They'll eat breakfast at a time you'd call dinner. Their tired doesn't look like your tired, and their good day doesn't either. You'll pass people like this without knowing. On their way home in the morning, they'll pass you on your way out.", audio: "instep-p4-e1-listen" },
     hold: { pose: "Standing tall", how: "Feet hip-width, arms easy by your sides.",
       alt: { label: "Seated", text: "Sit tall, feet flat, hands on your thighs." },
@@ -278,8 +286,7 @@ export const EPISODES = [
       options: ["Notice how much of the world runs while you sleep.", "Wonder what their good day looks like.", "Leave it there. Some lives just run on different hours."] },
     carry: { text: "Today, notice one thing that was done for you while you were asleep.", audio: "instep-p4-e1-carry" } },
   { id: "p4e2", part: 4, episode: 2, title: "Caring for someone",
-    about: "people whose day bends, every day, around someone they care for", notCame: "No chance to ask", recap: { audio: "instep-recap-4-2" }, recapHeld: true,
-    prev: "Last time: today, notice one thing that was done for you while you were asleep. Did it come up?",
+    about: "people whose day bends, every day, around someone they care for", notCame: "No chance to ask", recap: { audio: "instep-recap-4-2" },
     listen: { text: "Someone near you plans their whole day around another person. A parent, a partner, a child who needs more than most. Their energy goes somewhere before it reaches them. When they're late, or short, or can't come, there's usually someone else's need behind it. You have days when your plan has to bend. Theirs bends every day.", audio: "instep-p4-e2-listen" },
     hold: { pose: "Holding yourself", how: "Cross your arms and rest your hands on your shoulders.",
       alt: { label: "Seated", text: "The same, sitting down." },
@@ -288,8 +295,7 @@ export const EPISODES = [
       options: ["Notice how much of their day you never see.", "Offer one small thing, without making it a favour.", "Let them be more than their caring. Ask about them."] },
     carry: { text: "If someone you know cares for another person, ask about them, not just the person they care for.", audio: "instep-p4-e2-carry" } },
   { id: "p4e3", part: 4, episode: 3, title: "A body that tires differently",
-    about: "people for whom a low-energy day is most days", notCame: "I didn't see anyone", recap: { audio: "instep-recap-4-3" }, recapHeld: true,
-    prev: "Last time: if someone you know cares for another person, ask about them, not just the person they care for. Did it come up?",
+    about: "people for whom a low-energy day is most days", notCame: "I didn't see anyone", recap: { audio: "instep-recap-4-3" },
     listen: { text: "You've had low-energy days. Days when the stairs looked longer and everything cost more. For some people, that's most days. Their body tires faster, or hurts more, or needs more rest than it shows. From the outside they might look fine. You know, a little, what's under that. Your low days have taught you something you can use.", audio: "instep-p4-e3-listen" },
     hold: { pose: "Seated, palms up", how: "Sit tall, hands resting on your thighs, palms up.",
       alt: { label: "Standing", text: "Or stand, hands open by your sides." },
@@ -298,8 +304,7 @@ export const EPISODES = [
       options: ["Remember your own low days, and how little showed.", "Slow your pace to theirs without saying why.", "Let it be theirs to mention, not yours to ask."] },
     carry: { text: "Today, if someone takes the lift or sits down, assume there's a reason you can't see.", audio: "instep-p4-e3-carry" } },
   { id: "p4e4", part: 4, episode: 4, title: "A different start",
-    about: "how everyone was shaped by a start they didn't choose", notCame: "Nobody surprised me", recap: { audio: "instep-recap-4-4" }, recapHeld: true,
-    prev: "Last time: today, if someone takes the lift or sits down, assume there's a reason you can't see. Did it come up?",
+    about: "how everyone was shaped by a start they didn't choose", notCame: "Nobody surprised me", recap: { audio: "instep-recap-4-4" },
     listen: { text: "Think about where you grew up. The people around you. What there was, and what there wasn't. Now picture starting somewhere else entirely. A different place, different people, different chances. You'd still be you, but you'd have been shaped by different things. Everyone you meet was shaped like that, by a start they didn't choose.", audio: "instep-p4-e4-listen" },
     hold: { pose: "Standing, then soften", how: "Stand tall, then let your knees soften and your arms hang.",
       alt: { label: "Seated", text: "Sit tall, then let your shoulders drop." },
@@ -308,8 +313,7 @@ export const EPISODES = [
       options: ["Wonder who you'd be if you'd started where they did.", "Notice what your own start gave you without asking.", "Let them be more than where they started."] },
     carry: { text: "Today, when someone surprises you, wonder what shaped them.", audio: "instep-p4-e4-carry" } },
   { id: "p4e5", part: 4, episode: 5, title: "Finding their way",
-    about: "being new somewhere, and how much a small kindness means then", notCame: "Nobody looked lost", recap: { audio: "instep-recap-4-5" }, recapHeld: true,
-    prev: "Last time: today, when someone surprises you, wonder what shaped them. Did it come up?",
+    about: "being new somewhere, and how much a small kindness means then", notCame: "Nobody looked lost", recap: { audio: "instep-recap-4-5" },
     listen: { text: "Someone near you is new. To the area, the job, the language, the way things are done here. Everything takes them longer, because nothing is automatic yet. You've been new somewhere. You'll remember how tiring it was, working everything out while trying to look as if you already knew. A small kindness meant a lot then.", audio: "instep-p4-e5-listen" },
     hold: { pose: "Gentle sway", how: "Stand with feet hip-width and let your weight move slowly from one foot to the other.",
       alt: { label: "Seated", text: "Seated: let your weight move slowly from one side of the chair to the other." },
@@ -319,7 +323,6 @@ export const EPISODES = [
     carry: { text: "Today, if someone looks lost, offer one sentence of help.", audio: "instep-p4-e5-carry" } },
   { id: "p4e6", part: 4, episode: 6, title: "Recognition",
     about: "recognising people whose lives look nothing like yours", notCame: "I didn't get the chance", recap: { audio: "instep-recap-4-6" },
-    prev: "Last time: today, if someone looks lost, offer one sentence of help. Did it come up?",
     listen: { text: "Over these sessions, I've met you where you were. On low days and good ones, sore days and easy ones. You've done some of that for yourself, and some of it for the people around you. Now think of someone whose life looks completely unlike yours. What would it mean to offer them the same? Not as charity. As recognition. They're working through something real, just as you are.", audio: "instep-p4-e6-listen" },
     hold: { pose: "Standing level", how: "Standing tall, arms easy, chin level.",
       alt: { label: "Seated", text: "Sit tall and let your shoulders settle." },
