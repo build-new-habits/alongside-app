@@ -1,5 +1,11 @@
 /**
  * tools/verify-session-control.mjs
+ * 13 Dec 2026 v5
+ *
+ * v5 - The ten trend movements are released (Graeme, 13 Dec). Re-pointed, not
+ *   loosened: 6e holds that nothing still held is ever found, and that the
+ *   released ones are found like any other move.
+ *
  * 12 Dec 2026 v4
  *
  * v4 - P-38 HOLDS (Graeme, 12 Dec). Re-pointed, not loosened: 7a reads Get
@@ -267,10 +273,13 @@ console.log("\nTEST 6 - the search's own rules");
   const blocked = squat.filter(e => SB.soreLevelFor(e, SB.soreScoresToday()).level === "blocked").map(e => e.id);
   ok("6d. never one today's sore answer rules out (a bad knee: the squats it blocks are gone)", blocked.length > 0 && !sore.some(id => blocked.includes(id)), `${blocked.join()} / ${sore.join()} (${knee})`);
   store.set("conditionPainScores", {});
-  const held = HELD_MOVEMENTS.map(h => h.id);
-  const words = HELD_MOVEMENTS.flatMap(h => String(h.name).toLowerCase().split(/\s+/).filter(w => w.length > 3));
-  const anyHeld = words.some(w => all(w).some(e => held.includes(e.id)));
-  ok("6e. never a held movement, whatever is searched (each held name's words)", held.length === 10 && !anyHeld);
+  // 13 Dec: the ten trend movements are released (trend-recipes HELD is empty), so
+  // search finds them like any other move; what is still held (none today) never.
+  const { HELD: STILL_HELD } = await import(B + "data/trend-recipes.js");
+  const released = HELD_MOVEMENTS.map(h => h.id);
+  const anyHeld = STILL_HELD.some(id => all(id.split("-")[0]).some(e => e.id === id));
+  const found = all("lunge").some(e => released.includes(e.id));
+  ok("6e. never a held movement; the released trend movements are found like any other (a lunge search finds one)", STILL_HELD.length === 0 && !anyHeld && found);
   ok("6f. never one already in the session", !all("squat").some(e => e.id === squat[1].id) === false && !SS.searchSwaps("squat", { place: "gym", exclude: [squat[1].id], limit: 500 }).some(e => e.id === squat[1].id));
   ok("6g. one letter searches nothing (two or more)", SS.searchSwaps("s", { place: "gym" }).length === 0 && SS.searchSwaps("sq", { place: "gym" }).length > 0);
 }

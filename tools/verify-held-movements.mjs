@@ -1,6 +1,14 @@
 /**
  * tools/verify-held-movements.mjs
- * 01 Nov 2026 v1
+ * 13 Dec 2026 v2
+ *
+ * v2 - RELEASED (Graeme, 13 Dec: "Don't wait for the reviewer"). Re-pointed
+ *   from held to released, not loosened: 1 holds the ten are in EXERCISES
+ *   once each and trend-recipes HELD is empty; 2, 3 and 6 are unchanged (the
+ *   entry standard, the approved facts and words, drawn); 4 holds that the
+ *   library imports them; 5 holds that the recipes now offer the six
+ *   waiting first choices. The independent check's three changes: 3f.
+ *
  *
  * P-20 TRENDS-BUILD, the held entries (master schedule v614; Graeme, 01 Nov:
  * "Build now, new entries held"). The ten new trend movements are written
@@ -60,11 +68,11 @@ ok("0a. the held file loads ten entries", Array.isArray(H) && H.length === 10, H
   ok("0b. a recipe offers an entry it is given that is not held (the walk's easy pool)", !!s && s.steps.some(x => x.id === first), J(s?.steps));
 }
 
-console.log("\nTEST 1 - the ten, exactly");
-ok("1a. the same ids as trend-recipes HELD", J([...heldIds].sort()) === J([...R.HELD].sort()), J([[...heldIds].sort(), [...R.HELD].sort()]));
-ok("1b. each id once", heldIds.size === H.length);
-ok("1c. none is in EXERCISES (the builder, the yoga player, the practice list and Free read it)", H.every(e => !LIB.has(e.id)), H.filter(e => LIB.has(e.id)).map(e => e.id));
-ok("1d. none is in PATH_MOVEMENTS (the Plan's programmes and swaps read it)", H.every(e => !PATH_MOVEMENTS.some(p => p.id === e.id)));
+console.log("\nTEST 1 - the ten, released");
+ok("1a. trend-recipes HELD is empty: nothing is held", Array.isArray(R.HELD) && R.HELD.length === 0, J(R.HELD));
+ok("1b. each id once", heldIds.size === H.length && H.length === 10);
+ok("1c. each is in EXERCISES exactly once (the builder, the recipes and both tiers read it)", H.every(e => EXERCISES.filter(x => x.id === e.id).length === 1), H.filter(e => EXERCISES.filter(x => x.id === e.id).length !== 1).map(e => e.id));
+ok("1d. none is in PATH_MOVEMENTS (the Plan's own movements)", H.every(e => !PATH_MOVEMENTS.some(p => p.id === e.id)));
 
 console.log("\nTEST 2 - entry standard v6");
 const known = k => new Set(EXERCISES.flatMap(e => [].concat(e[k] || [])));
@@ -108,57 +116,21 @@ ok("3d. the reformer pair is Pilates, lying, with a long band", ["band-footwork"
 const words = H.map(e => [e.name, e.why, e.coaching, e.load, ...e.instructions, ...e.watchOut].join(" ")).join(" ");
 ok("3e. no trademark, score, best, time or kilos in any word", !/hyrox|deka|personal best|\bscore|race pace|your time|\bkg\b|kilo|burns? calories/i.test(words), (words.match(/hyrox|deka|personal best|\bscore|race pace|your time|\bkg\b|kilo|burns? calories/gi) || []).join(", "));
 
-console.log("\nTEST 4 - held: nothing in the app reaches them");
-const walk = dir => fs.readdirSync(new URL(dir, ROOT), { withFileTypes: true }).flatMap(d => d.isDirectory() ? walk(`${dir}${d.name}/`) : d.name.endsWith(".js") ? [`${dir}${d.name}`] : []);
-const files = walk("js/");
-const importers = files.filter(f => /held_movements(\.js)?["']/.test(fs.readFileSync(new URL(f, ROOT), "utf8")));
-ok("4a. no js/ file imports held_movements.js", importers.length === 0, importers.join(", "));
-const ALLOWED = new Set(["js/data/exercises/held_movements.js", "js/data/figures/batch-16.js", "js/data/trend-recipes.js"]);
-const mentions = [];
-for (const f of files) {
-  if (ALLOWED.has(f)) continue;
-  const src = fs.readFileSync(new URL(f, ROOT), "utf8");
-  for (const id of heldIds) if (new RegExp(`["'\`]${id}["'\`]`).test(src)) mentions.push(`${f}: ${id}`);
-}
-ok("4b. no held id is named in any other js/ file", mentions.length === 0, mentions.join(", "));
-const rec = fs.readFileSync(new URL("js/data/trend-recipes.js", ROOT), "utf8");
-const heldBlock = rec.slice(rec.indexOf("export const HELD"), rec.indexOf("]);", rec.indexOf("export const HELD")));
-// Outside HELD, a held id may wait as the first choice of a Hybrid station or a reformer slot (the race
-// or machine version, skipped while held: TEST 5 proves it), so releasing it is one line: at most once each.
-const outside = [...heldIds].map(id => [id, (rec.split(`"${id}"`).length - 1) - (heldBlock.split(`"${id}"`).length - 1)]);
-ok("4c. in trend-recipes.js each held id is in HELD, and outside it named at most once (a waiting first choice)",
-   [...heldIds].every(id => heldBlock.includes(`"${id}"`)) && outside.every(([, n]) => n <= 1), J(outside.filter(([, n]) => n > 1)));
-const waiting = outside.filter(([, n]) => n === 1).map(([id]) => id).sort();
-ok("4d. the six waiting are exactly the station and slot first choices the drafts name", J(waiting) === J(["band-feet-in-straps", "band-footwork", "burpee-broad-jump", "loaded-walking-lunge", "sled-pull", "wall-ball"]), J(waiting));
+const byH = id => H.find(e => e.id === id) || {};
+ok("3f. the independent check's three changes (13 Dec): the sled pull steps back only with the space behind clear; the sandbag rests on the top of the back, not the neck; the uphill walk takes care with a Bad knee",
+   /with the space behind you clear, step backwards/.test(byH("sled-pull").instructions.join(" ")) && /top of your back \(not on your neck\)/.test(byH("loaded-walking-lunge").instructions.join(" ")) && !/behind your neck/.test(byH("loaded-walking-lunge").instructions.join(" ")) && byH("uphill-walk").caution.includes("knee-acute"));
 
-console.log("\nTEST 5 - held, in behaviour: handed the held entries, no recipe offers one");
-// As if a held entry were released by mistake: in the lookup, and listed first in every pool.
-const ALL = new Map([...LIB, ...H.map(e => [e.id, e])]);
-const ids = s => (s?.steps || s?.exercises || []).map(x => x.id).concat((s?.stations || []).flatMap(x => [x.id, ...(x.steps || []).map(y => y.id)]));
-const seen = [];
-const look = (label, s) => { for (const id of ids(s)) if (heldIds.has(id)) seen.push(`${label}: ${id}`); };
-const saved = {};
-const pools = [R.ZONE2_POOLS, R.SNACK_POOLS, R.HILIT_POOLS, R.DYNAMIC_POOLS].filter(Boolean);
-for (const P of pools) for (const k of Object.keys(P)) for (const kk of Object.keys(P[k] || {})) {
-  if (Array.isArray(P[k][kk])) { saved[`${k}.${kk}`] = P[k][kk]; }
-}
-const prepend = arr => [...heldIds, ...arr];
-const withHeld = obj => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, Array.isArray(v) ? prepend(v) : (v && typeof v === "object" ? withHeld(v) : v)]));
-const ZP = withHeld(R.ZONE2_POOLS);
-let ran = 0;
-for (const act of Object.keys(R.ZONE2_POOLS)) for (const kind of ["easy", "hard"]) {
-  const ordered = R.orderPool(ZP[act][kind], { byId: ALL });
-  if (ordered.some(id => heldIds.has(id))) seen.push(`orderPool zone2 ${act} ${kind}`);
-  look(`zone2 ${act} ${kind}`, R.zone2Session({ activity: act, kind, week: 9, byId: ALL })); ran++;
-}
-for (const q of Object.keys(R.SNACK_POOLS)) for (const seated of [false, true]) { look(`snack ${q}`, R.snackSession({ quality: q, seated, byId: ALL })); ran++; }
-for (const place of ["home", "gym"]) for (const week of [1, 5, 9]) { look(`hilit ${place} ${week}`, R.hilitSession({ week, place, byId: ALL })); ran++; }
-for (const full of [false, true]) for (const half of [0, 1]) { look(`hybrid ${half} ${full}`, R.hybridSession({ week: full ? 11 : 1, half, full, byId: ALL })); ran++; }
-for (const floor of [true, false]) { look(`reformer ${floor}`, R.reformerSession({ week: 5, floor, byId: ALL })); ran++; }
-look("dynamic", R.dynamicSession({ byId: ALL })); ran++;
-for (const main of R.MAIN_ACTIVITIES.map(m => m.id)) for (const o of R.crossOptions({ main, byId: ALL })) { look(`cross ${main}`, o); ran++; }
-ok("5a. orderPool drops every held id, even listed first", !seen.some(s => s.startsWith("orderPool")), seen.filter(s => s.startsWith("orderPool")).join(", "));
-ok(`5b. no recipe offers a held movement (${ran} proposals, every format, both places, early and late weeks)`, ran >= 40 && !seen.length, seen.join(", "));
+console.log("\nTEST 4 - released: the library reads them");
+const idx = fs.readFileSync(new URL("js/data/exercises/index.js", ROOT), "utf8");
+ok("4a. data/exercises/index.js imports held_movements.js and spreads it into EXERCISES", /import \{ HELD_MOVEMENTS \}\s+from '\.\/held_movements\.js'/.test(idx) && /\.\.\.HELD_MOVEMENTS,/.test(idx));
+
+console.log("\nTEST 5 - released, in behaviour: the recipes offer the waiting first choices");
+const offered = new Set();
+const grab = s => { for (const id of (s?.steps || s?.exercises || []).map(x => x.id).concat((s?.stations || []).flatMap(x => [x.id, ...(x.steps || []).map(y => y.id)]))) offered.add(id); };
+for (const full of [false, true]) for (const half of [0, 1]) for (const week of [1, 6, 11]) grab(R.hybridSession({ week, half, full, byId: LIB }));
+for (const floor of [true, false]) for (const week of [1, 5, 9]) for (const minutes of [20, 30, 40]) grab(R.reformerSession({ week, floor, minutes, byId: LIB }));
+const waiting = ["band-feet-in-straps", "band-footwork", "burpee-broad-jump", "loaded-walking-lunge", "sled-pull", "wall-ball"];
+ok("5a. Hybrid and reformer-style now offer the six first choices they waited with", waiting.every(id => offered.has(id)), waiting.filter(id => !offered.has(id)).join(", "));
 
 console.log("\nTEST 6 - drawn");
 ok("6a. each has a figure", H.every(e => FG.hasFigure(e.id)), H.filter(e => !FG.hasFigure(e.id)).map(e => e.id));
