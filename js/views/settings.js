@@ -1,5 +1,11 @@
 /**
  * settings.js
+ * 13 Dec 2026 v89
+ *
+ * v89 - IMPACT-HIDDEN (Graeme, 13 Dec: "Hide voting is not live"; he chose
+ *   to hide the whole page). Neither Your impact row nor the About link is
+ *   offered while data/impact-shown.js says it is hidden. Credits still count.
+ *
  * 09 Dec 2026 v88
  *
  * v88 - N4e HOW-TO GUIDES, Your body. Guide markers only (data-guide-
@@ -831,6 +837,7 @@
  *   role="separator". All chips minimum 44px touch target.
  */
 
+import { IMPACT_SHOWN } from '../data/impact-shown.js';
 import { AVAILABLE_TIME_WINDOW_MINUTES } from '../data/time-windows.js';
 import { INTENT_CHIPS, HARD_BEFORE_CHIPS, RETURNING_AFTER_CHIPS, ENERGY_CHIPS } from '../data/onboarding-thread-data.js';   // W3-17; GS-EDIT
 import { store }          from '../store.js';
@@ -1273,7 +1280,7 @@ export function SettingsView(router) {
         { title: 'The Plan', rows: [
           ...(accountsOn() && signedIn() ? [_row({ label: 'Your account', value: accountNow().email || '', open: 'account' })] : []),   // Row 13a
           _row({ label: 'Your plan', value: c.premium ? 'The Plan' : 'Free', open: 'about-plan', guide: 'about-plan' }),
-          _row({ label: 'Your impact', sub: 'Your credits, and the causes they vote across.', action: 'nav-impact' }),
+          ...(IMPACT_SHOWN ? [_row({ label: 'Your impact', sub: 'Your credits, and the causes they vote across.', action: 'nav-impact' })] : []),   // IMPACT-HIDDEN
         ] },
       ];
       case 'about': return [{ rows: [
@@ -2873,11 +2880,11 @@ export function SettingsView(router) {
           <p><strong>Download your data</strong> makes a file of all of it, your journal included, on this phone; you can lock it with a password that only you know. <strong>Delete my health answers</strong> removes check-ins, sore areas, what you told me about your body and how you\u2019ve been, weight, journal and session notes. <strong>Reset all data</strong> removes everything. <strong>Restore from a file</strong> brings your history to a new device from a file you downloaded; nothing goes through us.</p>
         </div>
         <div class="settings-about-links">
-          <button class="btn btn-ghost"
+          ${IMPACT_SHOWN ? `<button class="btn btn-ghost"
                   data-action="nav-impact"
                   aria-label="See your credits and where they go">
             Your impact
-          </button>
+          </button>` : ''}
           <button class="btn btn-ghost"
                   data-action="nav-activity-log"
                   aria-label="Log what I did: add something you have already done">

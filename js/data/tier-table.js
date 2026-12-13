@@ -1,5 +1,10 @@
 /**
  * js/data/tier-table.js
+ * 13 Dec 2026 v12
+ *
+ * v12 - IMPACT-HIDDEN (Graeme, 13 Dec). The Your impact row is in the table
+ *   only while Your impact is shown (data/impact-shown.js).
+ *
  * 08 Dec 2026 v11
  *
  * v11 - N4b HOW-TO GUIDES. tierTableHtml takes an optional guide marker
@@ -73,6 +78,8 @@
  * Website copy is not in this repo. When it is published, it is checked
  * against this file (the price already is: verify-price).
  */
+
+import { IMPACT_SHOWN } from "./impact-shown.js";
 
 export const TIER_TABLE = [
   {
@@ -148,6 +155,8 @@ export const TIER_TABLE = [
     says: "Leave a session part-way and carry on later, exactly where you stopped.",
     proof: "verify-plan-claims 3.coming-back, verify-home-plan",
   },
+  // IMPACT-HIDDEN (13 Dec): the line about Your impact only while it is shown.
+  ...(IMPACT_SHOWN ? [
   {
     id: "impact",
     area: "Your impact",
@@ -155,7 +164,8 @@ export const TIER_TABLE = [
     plan: "Each session you finish counts twice",
     says: "Every session you finish counts twice towards Your impact.",
     proof: "verify-plan-claims 3.impact (community-impact.js perSession)",
-  },
+  }]
+  : []),
   {
     id: "wellbeing",
     area: "Wellbeing",

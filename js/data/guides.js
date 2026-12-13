@@ -1,5 +1,11 @@
 /**
  * js/data/guides.js
+ * 13 Dec 2026 v17
+ *
+ * v17 - IMPACT-HIDDEN (Graeme, 13 Dec). G2's Not quite no longer offers
+ *   Where do my sessions go? (Settings › Your impact) while Your impact is
+ *   hidden (data/impact-shown.js).
+ *
  * 11 Dec 2026 v16
  *
  * v16 - N4i HOW-TO GUIDES, Progress (goals G2, G4 and G5, approved 19 Nov).
@@ -212,6 +218,7 @@
  * Rule-based; no AI. Nothing about using a guide is stored or sent.
  */
 import { store } from "../store.js";
+import { IMPACT_SHOWN } from "./impact-shown.js";
 import { isPremium } from "../auth.js";
 import { todayState, myMoveHome } from "../views/plan-home.js";
 import { bodyAreasOf } from "./conditions.js";
@@ -1462,7 +1469,7 @@ export const GUIDES = Object.freeze([
     notQuite: [
       { q: "Why no streak?", answer: "A streak counts the days you didn’t. Alongside counts what you did. Rest counts." },
       { q: "How did I feel before and after?", guide: "F10" },
-      { q: "Where do my sessions go?", answer: "**Settings** › **Your impact**: your credits, and the causes they vote across." },
+      ...(IMPACT_SHOWN ? [{ q: "Where do my sessions go?", answer: "**Settings** › **Your impact**: your credits, and the causes they vote across." }] : []),   // IMPACT-HIDDEN
       { q: "I want to show someone", guide: "G3" },
     ],
   },

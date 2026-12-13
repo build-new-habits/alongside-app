@@ -1,6 +1,14 @@
 /**
  * tools/verify-n1-wording.mjs
- * 03 Dec 2026 v1
+ * 13 Dec 2026 v2
+ *
+ * v2 - IMPACT-HIDDEN (Graeme, 13 Dec). Re-pointed, not loosened: while
+ *   data/impact-shown.js hides Your impact, 2c and 2e hold that the impact
+ *   row is absent from the tier table and Settings (nothing about voting is
+ *   offered); when it is shown again they hold it is there, as before. The
+ *   five percent checks are unchanged, and the Your impact page itself is
+ *   still drawn and checked below.
+ *
  *
  * N1 WORDING FIXES, PART 1 (overnight queue N1; go-to-market v2, section 7,
  * Graeme's "yes, before testers", 2 Dec 2026; Your steps, step 13, items 4,
@@ -87,13 +95,14 @@ console.log("\nTEST 2 - Settings and the tier table: no five percent");
 const { SettingsView } = await import(B + "views/settings.js");
 const T = await import(B + "data/tier-table.js");
 const tableT = txt(Object.assign(document.createElement("div"), { innerHTML: T.tierTableHtml() }));
-ok("2c. the tier table drew, with the impact row still in it (control)", /Wellbeing/.test(tableT) && T.TIER_TABLE.some(r => r.id === "impact"), tableT.slice(0, 200));
+const { IMPACT_SHOWN } = await import(B + "data/impact-shown.js");
+ok(`2c. the tier table drew (control), with the impact row ${IMPACT_SHOWN ? "in it" : "left out while Your impact is hidden"}`, /Wellbeing/.test(tableT) && T.TIER_TABLE.some(r => r.id === "impact") === IMPACT_SHOWN && /Your impact/.test(tableT) === IMPACT_SHOWN, tableT.slice(0, 200));
 ok("2d. the tier table: no five percent, in what it shows or what it says", !PERCENT.test(tableT) && T.TIER_TABLE.every(r => !PERCENT.test(JSON.stringify([r.area, r.free, r.plan, r.says || ""]))), tableT);
 for (const tier of ["free", "personal"]) {
   person(tier);
   box.innerHTML = ""; SettingsView(fakeRouter).mount(box);
   const impact = settingsFind(box, '[data-action="nav-impact"]');
-  ok(`2e. ${tier}: the Your impact row is there (control), and says no five percent`, !!impact && /Your impact/.test(txt(impact)) && !PERCENT.test(txt(impact)), txt(impact));
+  ok(`2e. ${tier}: the Your impact row ${IMPACT_SHOWN ? "is there (control), and says no five percent" : "is not offered while Your impact is hidden"}`, IMPACT_SHOWN ? (!!impact && /Your impact/.test(txt(impact)) && !PERCENT.test(txt(impact))) : (!impact && !box.querySelector('[data-action="nav-impact"]')), txt(impact));
   const planRow = settingsFind(box, '[data-open="about-plan"]');
   tap(planRow);
   const planT = txt(box);
