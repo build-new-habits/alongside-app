@@ -216,7 +216,7 @@ export const HELD_MOVEMENTS = Object.freeze([
       "Step forward into a lunge, lowering your back knee towards the floor only as far as is comfortable today",
       "Push through the front foot and bring the back foot forward into the next lunge",
       "Keep your chest up and your front knee in line with your toes",
-      "Carry on for the station's time; turn round when you run out of room",
+      "Carry on for the station's time; turn round when you reach the end of your space",
     ],
     coaching: "Steady steps, with a short pause at the bottom if that helps your balance.",
     why: "Carrying a weight while you lunge works your legs, and your middle has to hold you steady.",

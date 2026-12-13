@@ -1,6 +1,13 @@
 import { createRequire as __cr } from "node:module";
 /**
  * tools/verify-path-trends.mjs
+ * 13 Dec 2026 v5
+ *
+ * v5 - The ten trend movements are released (Graeme, 13 Dec). Re-pointed, not loosened:
+ *   9i and 10d hold the first choices the drafts wrote (the Wall Ball, the
+ *   band footwork); 9d holds the no-jump version for someone the impact gate
+ *   keeps from jumping, and 9d2 the Burpee Broad Jump for someone it allows.
+ *
  * 01 Nov 2026 v4
  *
  * v4 - P-20 session 4: reformer-style in Get stronger (1c), and TEST 10:
@@ -345,7 +352,13 @@ navs = []; click(main.querySelector("#path-start"));
 const h9 = hardOf();
 ok("9c. the first four stations, in order, each from its own column", h9.length === 4 && h9.every(e => STATION_IDS.has(e.id))
    && /1\. Ski/.test(h9[0].pathNote) && /4\. Burpee broad jump/.test(h9[3].pathNote), J(h9.map(e => [e.id, e.pathNote])));
-ok("9d. the burpee is the no-jump version, two long steps forward said", h9[3].id === "step-back-burpee" && /two long steps forward/.test(h9[3].pathNote), J(h9[3]));
+ok("9d. with no activity level said, the builder's impact gate keeps the jump out: the no-jump version, two long steps forward said", h9[3].id === "step-back-burpee" && /two long steps forward/.test(h9[3].pathNote), J(h9[3]));
+// 13 Dec: the Burpee Broad Jump is released; someone the impact gate allows (active) gets it.
+fixture({ home: [], gym: ["gym-membership"] }); store.set("fitnessLevel", "active");
+toHow("stronger", "gym"); tapRow("trend"); tapRow("hybrid"); tapRow("go");
+navs = []; click(main.querySelector("#path-start"));
+const h9s = hardOf();
+ok("9d2. someone who said they are active: the Burpee Broad Jump (released 13 Dec)", h9s[3]?.id === "burpee-broad-jump" && /4\. Burpee broad jump/.test(h9s[3]?.pathNote || ""), J(h9s.map(e => e.id)));
 ok("9e. no held movement anywhere", (practice()?.exercises || []).every(e => !R.HELD.includes(e.id)));
 ok("9f. between stations, an easy walk, not a run", (practice()?.exercises || []).filter(e => /Between/.test(e.pathNote || "")).every(e => e.id === "brisk-walk"));
 const b1run = R.hybridSession({ week: 2, between: "run", byId: BYID });
@@ -356,7 +369,7 @@ store.set("activityLog", store.get("activityLog").filter(e => Date.parse(e.compl
 path("stronger"); tapRow("gym"); tapRow("whole"); tapRow("trend"); tapRow("hybrid"); tapRow("go");
 navs = []; click(main.querySelector("#path-start"));
 ok("9h. the next day of block 1 is the second four (Row to Wall ball)", /5\. Row/.test(hardOf()[0]?.pathNote || "") && /8\. Wall ball/.test(hardOf().at(-1)?.pathNote || ""), J(hardOf().map(e => e.pathNote)));
-ok("9i. Wall ball is Medicine Ball Squat to Press at the gym (the wall ball is held)", hardOf().some(e => e.id === "medicine-ball-squat-press") && !hardOf().some(e => e.id === "wall-ball"), J(hardOf().map(e => e.id)));
+ok("9i. Wall ball is the Wall Ball at the gym now it is released (13 Dec)", hardOf().some(e => e.id === "wall-ball"), J(hardOf().map(e => e.id)));
 fixture({ home: [], gym: ["gym-membership"] });
 store.set("trends", [{ id: "hybrid", startedAt: store._localDay(new Date(Date.now() - 60 * 86400000)), activity: null }]);
 toHow("stronger", "gym"); tapRow("trend"); tapRow("hybrid");
@@ -388,7 +401,7 @@ navs = []; click(main.querySelector("#path-start"));
 const rx = (practice()?.exercises || []).slice(1);
 ok("10c. 20 minutes: footwork, bridging, arms, plank, the close, in that order, from the slots", rx.length === 5 && rx.every(e => SLOT_IDS.has(e.id))
    && J(rx.map(e => (e.pathNote || "").split(" \u00b7")[0])) === J(["Footwork", "Bridging", "Arms", "Plank", "Stretch to close"]), J(rx.map(e => [e.id, e.pathNote])));
-ok("10d. the held band movements are not used (their substitutes are)", !(practice()?.exercises || []).some(e => R.HELD.includes(e.id)) && rx[0].id === "seated-leg-extension");
+ok("10d. nothing is held now, and the band footwork leads, as the draft wrote it (released 13 Dec)", R.HELD.length === 0 && rx[0].id === "band-footwork", J(rx.map(e => e.id)));
 ok("10e. marked reformer, Steady, for the log", practice()?.trend === "reformer" && practice()?.effort === "steady");
 ok("10f. never the machine: no word says it is a reformer", !/on (a|the) reformer machine|use a reformer/i.test(JSON.stringify(practice())));
 path("stronger"); tapRow("home"); tapRow("whole"); tapRow("trend"); tapRow("reformer");

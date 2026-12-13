@@ -1,5 +1,12 @@
 /**
  * views/path.js
+ * 13 Dec 2026 v29
+ *
+ * v29 - The ten trend movements are released (13 Dec). A trend recipe offers a
+ *   jump (the Burpee Broad Jump) only when the builder's own impact gate
+ *   (personFilter) allows it for this person; otherwise the no-jump version,
+ *   as the draft said.
+ *
  * 12 Dec 2026 v28
  *
  * v28 - P-9d GYM RECOVERY DAYS (Graeme, 24 Nov: in Move to feel better; 12
@@ -285,7 +292,7 @@ import { presetLogActivity } from "./activity-log.js";
 import { GUIDE_SESSIONS, sessionsForDoor } from "../data/guide-me.js";
 import { openGuideMe } from "./guide-me.js";
 import { setTodaysLength, lengthCatForToday, todaysLengthCat } from "../data/session-length.js";
-import { equipmentForLocation } from "../session-builder.js";
+import { equipmentForLocation, personFilter } from "../session-builder.js";
 import { STIFFNESS, isStiffness, spotsFor, cleanSpots, worksPhrase, routinesForSpots, zonesForSpots, stiffPractice, minutesAt, stiffLine, EASE_IN, HURTS } from "../data/stretch-stiffness.js";
 import { resolveEquipment, exerciseIsAvailable } from "../data/equipment-map.js";
 import { TRENDS, EFFORT, HARD_SAFETY, ZONE2_ACTIVITIES, zone2Week, zone2Session, zone2HardDoneThisWeek,
@@ -890,7 +897,10 @@ export function PathView(router) {
   /** What every recipe needs: the library, the kit where they are, likes, Not again, what was done lately. */
   function recipeIn() {
     const kit = resolveEquipment(equipmentForLocation(st.place || "home").list);
-    return { byId: BY_ID, available: e => !!e && exerciseIsAvailable(e, kit), prefs: store.get("exercisePreferences") || {},
+    // 13 Dec. A jump (the released Burpee Broad Jump) only for someone the
+    // builder's own impact gate allows: otherwise the no-jump version.
+    const person = personFilter();
+    return { byId: BY_ID, available: e => !!e && exerciseIsAvailable(e, kit) && (e.movementPattern !== "jump" || person(e)), prefs: store.get("exercisePreferences") || {},
              liked: store.get("likedMovements") || {}, recent: recentTrendIds(store.get("activityLog") || []) };
   }
   /** A recipe's step swaps only within its own pool; anything else as before. */
