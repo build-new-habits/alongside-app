@@ -1,6 +1,11 @@
 /*
  * css/components/upgrade-page.css
- * 27 Nov 2026 v4
+ * 14 Dec 2026 v5
+ *
+ * v5 - N7d PAY-BUTTON: Keep the Plan's price choice (a real radio group,
+ *   each choice a whole card to tap, at least 44 px, its focus ringed), the
+ *   Before you pay box and the Google Play button's error line. Only drawn
+ *   while payments are switched on.
  *
  * v4 - Row 17 Try the Plan, S2: Keep the Plan (.upgrade-keep*), the
  *   finish's offer (.trial-offer*), Home's notice (.trial-notice*), Free
@@ -199,3 +204,15 @@
 .free-home__saved { margin-top: var(--space-3, 0.75rem); }
 .free-home__saved .path-link { display: inline; padding: 0; }
 .settings-plan-confirm:empty { display: none; }
+/* v5, N7d. Keep the Plan's choice and terms (switched on only). */
+.upgrade-keep__pay { display: grid; gap: var(--space-3, 0.75rem); }
+.upgrade-keep__choose { display: grid; gap: var(--space-3, 0.75rem); margin: 0; padding: 0; border: 0; min-width: 0; }
+.upgrade-keep__choose:focus { outline: 3px solid var(--color-border-focus); outline-offset: 4px; }
+.upgrade-keep__legend { margin-bottom: var(--space-2, 0.5rem); padding: 0; font-weight: var(--font-semibold, 600); color: var(--color-text); }
+.upgrade-keep__option { display: flex; align-items: flex-start; gap: var(--space-3, 0.75rem); min-height: 44px; cursor: pointer; }
+.upgrade-keep__option input { width: 24px; height: 24px; margin: 2px 0 0; flex: none; accent-color: var(--color-primary); }
+.upgrade-keep__option:has(input:focus-visible) { outline: 3px solid var(--color-border-focus); outline-offset: 2px; }
+.upgrade-keep__option > span > span { display: block; }
+.upgrade-keep__terms .upgrade-keeps { margin-top: var(--space-2, 0.5rem); }
+.upgrade-keep__how { display: grid; gap: var(--space-2, 0.5rem); }
+#keep-pay-error:empty, #keep-pay-status:empty, #upgrade-paid-status:empty { display: none; }
