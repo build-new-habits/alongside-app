@@ -1,5 +1,15 @@
 /**
  * tools/verify-outbound.mjs
+ * 14 Dec 2026 v8
+ *
+ * v8 - N7b PLAY-BILLING. A fourth file may send: js/data/play-billing.js,
+ *   only inside check(), only while Play is ready (switched on, the Android
+ *   app, an adult version, and the account service's Supabase https address
+ *   and key), only to its one /functions/v1/play-purchase address, with no
+ *   cookies or referrer, and only the purchase token and product id (4m-4p).
+ *   4b re-pointed to name it; nothing else may send. Payments start
+ *   switched off (4p). What it sends is driven in verify-play-billing.
+ *
  * 28 Nov 2026 v7
  *
  * v7 - Row 13a ACCOUNTS, S1. A third file may send: js/data/account-client.js,
@@ -172,7 +182,7 @@ for (const p of js) {
 }
 ok("4a. no fetch, XMLHttpRequest, sendBeacon or WebSocket to a web address", calls.length === 0, calls.join(", "));
 const posts = js.filter(p => /method:\s*["']POST["']/.test(read(p).replace(/\/\*[\s\S]*?\*\//g, "")));
-ok("4b. two files in the app can send anything: evidence.js and (v6, P-45) live-link.js", posts.length === 2 && posts.some(f => /data\/evidence\.js$/.test(f)) && posts.some(f => /data\/live-link\.js$/.test(f)), posts.join(", "));
+ok("4b. three files in the app can send anything: evidence.js, (v6, P-45) live-link.js and (v8, N7b) play-billing.js", posts.length === 3 && posts.some(f => /data\/evidence\.js$/.test(f)) && posts.some(f => /data\/live-link\.js$/.test(f)) && posts.some(f => /data\/play-billing\.js$/.test(f)), posts.join(", "));
 const ev = read("js/data/evidence.js");
 const fnBody = ev.slice(ev.indexOf("export async function sendEvidence"), ev.indexOf("export function researchMessages"));
 ok("4c. only inside sendEvidence, and only while the receiver is set", /if \(!enabled\(\)/.test(fnBody) && /method: "POST"/.test(fnBody));
@@ -190,6 +200,14 @@ ok("4j. ... with no cookies or referrer, and never a body field it may not send"
 ok("4k. the account service starts empty: nothing is sent until it is set", /export const ACCOUNTS = Object\.freeze\(\{ url: "", anonKey: "" \}\);/.test(read("js/data/account-config.js")));
 const fetchFiles = js.filter(p => /fetch(Impl)?\(/.test(read(p).replace(/\/\*[\s\S]*?\*\//g, "").split("\n").filter(l => !/^\s*\/\//.test(l)).join("\n")) && /data\/account/.test(p));
 ok("4l. of the account files, only account-client.js calls the web", fetchFiles.length === 1 && /account-client\.js$/.test(fetchFiles[0]), fetchFiles.join(", "));
+
+// v8, N7b: Google Play purchases to our server's check.
+const pbRaw = read("js/data/play-billing.js").replace(/\/\*[\s\S]*?\*\//g, "").split("\n").filter(l => !/^\s*\/\//.test(l)).join("\n");
+const checkBody = pbRaw.slice(pbRaw.indexOf("async function check("), pbRaw.indexOf("\n}\n", pbRaw.indexOf("async function check(")));
+ok("4m. play-billing.js: one fetch call, one POST, only inside check()", (pbRaw.match(/\bf\(`/g) || []).length === 1 && (pbRaw.match(/method:\s*"POST"/g) || []).length === 1 && /method: "POST"/.test(checkBody) && /await f\(`\$\{serverUrl\(\)\}\$\{PLAY\.serverPath\}`/.test(checkBody));
+ok("4n. ... only after playReady() (switched on, the Android app, adult, a Supabase https address)", /if \(!playReady\(\)\) return \{ ok: false, reason: "off" \}/.test(pbRaw) && /if \(!playReady\(\)\) return "off"/.test(pbRaw) && /const SERVER_RE = \/\^https:\\\/\\\/\[a-z0-9-\]\+\\\.supabase\\\.co\$\//.test(pbRaw) && /serverPath: "\/functions\/v1\/play-purchase"/.test(read("js/data/payments-config.js")));
+ok("4o. ... with no cookies or referrer, and only the purchase token and product id", /credentials: "omit"/.test(checkBody) && /referrerPolicy: "no-referrer"/.test(checkBody) && /const body = \{ purchaseToken, productId: PLAY\.product \};/.test(checkBody) && /body: JSON\.stringify\(body\)/.test(checkBody));
+ok("4p. payments start switched off: nothing is sent until Graeme switches them on", /export const PAYMENTS = Object\.freeze\(\{ on: false \}\);/.test(read("js/data/payments-config.js")));
 
 console.log(`\n${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);

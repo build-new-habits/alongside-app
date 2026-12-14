@@ -13,7 +13,8 @@
  *   C  During a trial (Graeme's B, 13 Dec): 3+ days left no button and
  *      "You can pay from"; the last two days both buttons and "no gap"
  *   D  On the web (not the Android app): nothing, even switched on
- *   E  A purchase, switched on in the shell: the offer Play allows, never
+ *   E  A purchase, switched on in the shell: the offer Play allows (the
+ *      testers' only for a known tester), never
  *      acknowledged on the phone, only the token and product to our server,
  *      and only the server's yes turns the Plan on
  *   F  Everything that can go wrong changes nothing
@@ -195,7 +196,7 @@ await block("E", async () => {
   const gp = play.calls.find(c => c[0] === "getProducts")?.[1];
   ok("E2. Play was asked for the Plan's subscription", JSON.stringify(gp) === JSON.stringify({ productIdentifiers: ["alongside_plan"], productType: "subs" }), JSON.stringify(gp));
   const pu = play.calls.find(c => c[0] === "purchaseProduct")?.[1] || {};
-  ok("E3. Google's sheet for alongside_plan, base plan yearly, the testers' offer Play allowed", pu.productIdentifier === "alongside_plan" && pu.planIdentifier === "yearly" && pu.offerToken === "tok-yearly-testers" && pu.productType === "subs", JSON.stringify(pu));
+  ok("E3. Google's sheet for alongside_plan, base plan yearly, the early offer (the testers' one is listed, but this isn't a known tester)", pu.productIdentifier === "alongside_plan" && pu.planIdentifier === "yearly" && pu.offerToken === "tok-yearly-early" && pu.productType === "subs", JSON.stringify(pu));
   ok("E4. never acknowledged on the phone (the server does it, after checking)", pu.autoAcknowledgePurchases === false);
   const s = srv.seen[0] || {};
   ok("E5. sent to our server's play-purchase address only", srv.seen.length === 1 && s.url === SERVER.url + "/functions/v1/play-purchase" && s.init.method === "POST", s.url);
@@ -206,6 +207,11 @@ await block("E", async () => {
   ok("E9. the server's yes: the Plan on", store.get("tier") === "personal");
   ok("E10. planPayment kept: Google Play, yearly, testers, paid to 14 Dec 2027, renewing", k.via === "play" && k.period === "yearly" && k.offer === "testers" && k.until === "2027-12-14" && k.renewing === true && k.checkedAt === now.toISOString(), JSON.stringify(k));
   ok("E11. no token kept anywhere on the phone", !JSON.stringify(localStorage).includes("play-token-"));
+  // The testers' offer only for a known tester (Play can't limit it to testers; it is "developer determined").
+  person(); const p1 = fakePlay(); shellOn(p1); arm({ fetchImpl: fakeServer() });
+  await P.buyOnPlay("yearly", now, { tester: true });
+  ok("E3b. a known tester: the testers' offer", p1.calls.find(c => c[0] === "purchaseProduct")?.[1].offerToken === "tok-yearly-testers");
+  ok("E3c. tester must be exactly true: anything else is the early price", P.pickOffer([{ identifier: "yearly", offerId: "testers", offerToken: "t" }, { identifier: "yearly", offerId: "early", offerToken: "e" }], "yearly", { tester: "yes" })?.offerToken === "e");
   // The offers Play allows decide the price.
   person(); const p2 = fakePlay({ offers: ["early", null] }); shellOn(p2); arm({ fetchImpl: fakeServer() });
   await P.buyOnPlay("yearly", now);

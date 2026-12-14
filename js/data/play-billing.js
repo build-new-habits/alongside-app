@@ -13,8 +13,11 @@
  *
  * HOW A PURCHASE GOES (once switched on):
  *   1. Google Play's own sheet, for the base plan chosen (monthly or yearly),
- *      with the best yearly offer Play says this person may have (testers,
- *      then early, then the standard price). Play decides who sees an offer.
+ *      with the yearly offer Play says this person may have: early, then the
+ *      standard price. The testers' offer is chosen only for someone the app
+ *      knows is a closed-test tester (Play can't limit an offer to testers
+ *      itself; how the app knows is Graeme's question, for N7d or N8), so
+ *      until then it is never chosen.
  *   2. The purchase is NOT acknowledged on the phone. Its token goes to our
  *      server (docs/payments/play-purchase.ts), which asks Google whether it
  *      is real and paid, acknowledges it there, and, for a signed-in account,
@@ -30,8 +33,8 @@
  * open, checkPlayPlan() asks Play for this phone's purchases again.
  *
  *   playReady()                   switched on, in the Android app, server set up
- *   pickOffer(products, period)   which of Play's offers to buy (pure)
- *   buyOnPlay(period, now)        { ok } or { ok: false, reason: off | choose |
+ *   pickOffer(products, period, { tester })   which of Play's offers to buy (pure)
+ *   buyOnPlay(period, now, { tester })        { ok } or { ok: false, reason: off | choose |
  *                                 unavailable | cancelled | pending | failed |
  *                                 offline | notPaid }
  *   checkPlayPlan(now)            on every open: Play's purchases, checked again
@@ -81,13 +84,13 @@ export function playReady() {
 /**
  * Which of Play's entries to buy. Play returns one entry per offer this person
  * may have (identifier = base plan, offerId = the offer, or none for the
- * standard price). Yearly: testers, then early, then standard. Monthly: the
- * standard price only.
+ * standard price). Yearly: testers (only for a known tester), then early,
+ * then standard. Monthly: the standard price only.
  */
-export function pickOffer(products, period) {
+export function pickOffer(products, period, { tester = false } = {}) {
   const list = Array.isArray(products) ? products.filter(p => p && p.identifier === PLAY.basePlans[period] && (!p.planIdentifier || p.planIdentifier === PLAY.product) && typeof p.offerToken === "string" && p.offerToken) : [];
   const byOffer = id => list.find(p => (p.offerId || null) === id);
-  if (period === "yearly") return byOffer(PLAY.offers.testers) || byOffer(PLAY.offers.early) || byOffer(null) || null;
+  if (period === "yearly") return (tester === true && byOffer(PLAY.offers.testers)) || byOffer(PLAY.offers.early) || byOffer(null) || null;
   if (period === "monthly") return byOffer(null) || null;
   return null;
 }
@@ -123,7 +126,7 @@ function keep(data, now) {
   return true;
 }
 
-export async function buyOnPlay(period, now = new Date()) {
+export async function buyOnPlay(period, now = new Date(), { tester = false } = {}) {
   if (!playReady()) return { ok: false, reason: "off" };
   if (!PERIODS.includes(period)) return { ok: false, reason: "choose" };
   if (offline()) return { ok: false, reason: "offline" };
@@ -131,7 +134,7 @@ export async function buyOnPlay(period, now = new Date()) {
   let offer;
   try {
     const { products } = await p.getProducts({ productIdentifiers: [PLAY.product], productType: "subs" });
-    offer = pickOffer(products, period);
+    offer = pickOffer(products, period, { tester });
   } catch { return { ok: false, reason: "unavailable" }; }
   if (!offer) return { ok: false, reason: "unavailable" };
 
