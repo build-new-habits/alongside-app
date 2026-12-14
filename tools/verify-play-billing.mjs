@@ -1,6 +1,12 @@
 /**
  * tools/verify-play-billing.mjs
- * 14 Dec 2026 v1
+ * 14 Dec 2026 v2
+ *
+ * v2 - N7d PAY-BUTTON. M1 re-pointed: N7d now draws the button, so the
+ *   screens that may use play-billing are exactly Keep the Plan
+ *   (upgrade.js) and Settings › Your plan (settings.js), and no other.
+ *   That switched off they show exactly what they did is verify-pay-button's
+ *   A and G. Nothing loosened: any other screen using it is still red.
  *
  * N7b PLAY-BILLING (queue N7b, master schedule row 14, route B; spec BNH-Files
  * Product/alongside_pay_screens_spec_13dec2026_v2.md, parts 2, 3 and 5).
@@ -441,8 +447,8 @@ await block("L", async () => {
 await block("M", async () => {
   console.log("\nM. Nothing on screen yet; the testers' price");
   const views = fs.readdirSync(new URL("js/views/", ROOT), { recursive: true }).filter(f => f.endsWith(".js"));
-  const using = views.filter(f => /play-billing\.js|pay-buttons\.js|buyOnPlay/.test(read("js/views/" + f)));
-  ok("M1. no screen uses it yet (N7d draws the buttons): Keep the Plan still says Not open yet", using.length === 0, using.join(", "));
+  const using = views.filter(f => /play-billing\.js|pay-buttons\.js|buyOnPlay/.test(read("js/views/" + f))).sort();
+  ok("M1. (v2, N7d) only Keep the Plan and Settings › Your plan use it (off, unchanged: verify-pay-button A and G)", using.join(",") === "settings.js,upgrade.js", using.join(", "));
   ok("M2. the testers' price is £44.99, in pricing.js", PRICING.PRICE_TESTERS_ANNUAL === "£44.99");
   const words = views.filter(f => /PRICE_TESTERS_ANNUAL|44\.99/.test(read("js/views/" + f)));
   ok("M3. and no screen shows it yet", words.length === 0, words.join(", "));
