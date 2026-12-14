@@ -1,5 +1,12 @@
 /**
  * tools/verify-trial-rules.mjs
+ * 14 Dec 2026 v3
+ *
+ * v3 - N7b PLAY-BILLING. 6a: app.js's Google Play check (checkPlayPlan, off
+ *   until payments are switched on) may follow the account's on the same
+ *   open; like the account's, it never holds up the first screen. The trial
+ *   is still checked after the store loads and before the router starts.
+ *
  * 28 Nov 2026 v2
  *
  * v2 - Row 13a ACCOUNTS, S1. 6a: app.js's account check may follow the trial's
@@ -144,7 +151,7 @@ await block("TEST 5", async () => {
 await block("TEST 6", async () => {
   console.log("\nTEST 6 - The open");
   const app = read("js/app.js");
-  ok("6a. app.js checks the trial after the store loads and before the first screen", /store\.init\(\);\s*checkTrial\(\);[^\n]*\n(\s*checkAccount\(\)[^\n]*\n)?\s*router\.init\(\);/.test(app));
+  ok("6a. app.js checks the trial after the store loads and before the first screen", /store\.init\(\);\s*checkTrial\(\);[^\n]*\n(\s*checkAccount\(\)[^\n]*\n)?(\s*checkPlayPlan\(\)\.catch\(\(\) => \{\}\);[^\n]*\n)?\s*router\.init\(\);/.test(app));
   ok("6b. plan-trial.js is the only writer of planTrial (and, v2, account.js mirroring the server's)", fs.readdirSync(new URL("../js/", import.meta.url), { recursive: true }).filter(f => /\.js$/.test(f) && !/data\/(plan-trial|account)\.js$/.test(f)).every(f => !/store\.set\(\s*["']planTrial/.test(read("js/" + f))));
 });
 

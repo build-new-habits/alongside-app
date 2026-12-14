@@ -1,5 +1,12 @@
 /**
  * js/data/plan-trial.js
+ * 14 Dec 2026 v3
+ *
+ * v3 - N7b PLAY-BILLING. A trial that ends while the Plan is paid for
+ *   (planPayment, Schema v1.147) leaves the tier on the Plan: paying in a
+ *   trial's last two days carries the Plan on with no gap (Graeme's B,
+ *   13 Dec). Unpaid, it goes back to Free exactly as before.
+ *
  * 27 Nov 2026 v2
  *
  * v2 - S2. The developer panel's controls live here, so this stays the only
@@ -29,6 +36,7 @@
 import { store } from "../store.js";
 import { canBuy } from "./age-version.js";
 import { dayContext, localDay } from "./in-step-offer.js";
+import { paymentActive } from "./plan-payment-model.js";
 
 export const TRIAL_DAYS = 14;
 export const NOTICE_DAYS_LEFT = 2;
@@ -75,7 +83,7 @@ export function endTrial(now = new Date(), how = "ended") {
   const t = trial();
   if (!trialActive(t)) return false;
   store.set("planTrial", { ...t, endedAt: now.toISOString(), endedHow: how === "stopped" ? "stopped" : "ended" });
-  store.set("tier", "free");
+  store.set("tier", paymentActive(store.get("planPayment"), localDay(now)) ? "personal" : "free");   // v3: paid stays on the Plan
   return true;
 }
 

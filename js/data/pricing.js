@@ -1,5 +1,13 @@
 /**
  * js/data/pricing.js
+ * 14 Dec 2026 v3
+ *
+ * v3 - N7b PLAY-BILLING (row 14). The closed-test testers' price, named as
+ *   an offer beside the others: PRICE_TESTERS_ANNUAL, £44.99 a year, kept
+ *   while they stay (Graeme, 27 Nov). Google Play decides who may see it
+ *   (Play Console's offer "testers" on the yearly base plan). Not shown on
+ *   any screen yet: Keep the Plan's buttons come with N7d.
+ *
  * 27 Nov 2026 v2
  *
  * v2 - Row 17 / row 14 (prices decided by Graeme 27 Nov: "Yes. Happy
@@ -48,3 +56,6 @@ export const PRICE_ANNUAL  = "\u00A359.99";
 /** v2 (row 14, 27 Nov). The early price: an offer, beside the standard prices, never instead of them. */
 export const PRICE_EARLY_ANNUAL = "\u00A349.99";
 export const PRICE_EARLY_MONTHLY_EQUIV = "\u00A34.17";
+
+/** v3 (N7b, 14 Dec). The closed-test testers' price: an offer, beside the standard prices. */
+export const PRICE_TESTERS_ANNUAL = "\u00A344.99";

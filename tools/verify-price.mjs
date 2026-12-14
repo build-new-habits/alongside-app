@@ -1,5 +1,12 @@
 /**
  * tools/verify-price.mjs
+ * 14 Dec 2026 v3
+ *
+ * v3 - N7b PLAY-BILLING (row 14: "verify-price learns them then"). Check 2b
+ *   now also holds the named offers, the early and the testers' yearly
+ *   prices, to pricing.js: no other file may declare its own. Stronger,
+ *   nothing loosened.
+ *
  * 01 Oct 2026 v2
  *
  * v2 - DOCS-MOVE. Documents/ left this public repository for the private
@@ -135,7 +142,7 @@ for (const file of walk(root)) {
 // number for weeks and only a price CHANGE revealed it.
 const declarers = walk(path.join(root, 'js'))
   .filter(f => !f.endsWith('data/pricing.js'))
-  .filter(f => /const PRICE_(MONTHLY|ANNUAL)\s*=/.test(fs.readFileSync(_gatePath(f), 'utf8')))
+  .filter(f => /const PRICE_(MONTHLY|ANNUAL|EARLY_ANNUAL|TESTERS_ANNUAL)\s*=/.test(fs.readFileSync(_gatePath(f), 'utf8')))
   .map(f => path.relative(root, f));
 check('2b no view declares its own price constant',
   declarers.length === 0, declarers.join(', '));

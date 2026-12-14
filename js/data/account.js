@@ -1,5 +1,11 @@
 /**
  * js/data/account.js
+ * 14 Dec 2026 v3
+ *
+ * v3 - N7b PLAY-BILLING. checkAccount's mirror keeps the Plan on while this
+ *   phone's own Google Play payment (planPayment) is paid up, so an account
+ *   the Play check didn't reach can't turn a paid Plan back to Free.
+ *
  * 28 Nov 2026 v2
  *
  * v2 - Row 13a ACCOUNTS, S2. The guard (after the age and agreement guards):
@@ -41,6 +47,7 @@ import { ACCOUNTS } from "./account-config.js";
 import { accountClient } from "./account-client.js";
 import { SESSION_KEY, sanitizeAccount, sanitizeSession, sanitizeServerTrial, isEmail, cleanEmail } from "./account-model.js";
 import { sanitizePlanTrial } from "./plan-trial-model.js";
+import { paymentActive } from "./plan-payment-model.js";
 import { trial, trialActive, canStartTrial, startTrial, endTrial } from "./plan-trial.js";
 import { canBuy } from "./age-version.js";
 import { localDay } from "./in-step-offer.js";
@@ -208,7 +215,7 @@ function mirror(row, now) {
   if (local.offeredAt) keep.offeredAt = local.offeredAt;
   if (local.noticedAt && local.startedAt === t.startedAt) keep.noticedAt = local.noticedAt;
   store.set("planTrial", sanitizePlanTrial({ ...keep, ...t }));
-  store.set("tier", paid || (t.startedAt && !t.endedAt) ? "personal" : "free");
+  store.set("tier", paid || (t.startedAt && !t.endedAt) || paymentActive(store.get("planPayment"), today) ? "personal" : "free");
 }
 
 /** "off" | "signedOut" | "offline" | "checked" */
@@ -307,7 +314,7 @@ export async function deleteAccount(now = new Date()) {
   clearSession();
   setAccount({});
   if (trialActive()) endTrial(now, "stopped");
-  else if (store.get("tier") === "personal") store.set("tier", "free");
+  else if (store.get("tier") === "personal" && !paymentActive(store.get("planPayment"), localDay(now))) store.set("tier", "free");   // v3: a Play payment is Google's, not the account's
   return { ok: true };
 }
 
