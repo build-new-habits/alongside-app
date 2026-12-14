@@ -1,6 +1,12 @@
 /**
  * js/data/play-billing.js
- * 14 Dec 2026 v1
+ * 14 Dec 2026 v2
+ *
+ * v2 - N7d PAY-BUTTON (Graeme, 14 Dec: Google Play only for launch, "Yes
+ *   please"). payChoice(now): Keep the Plan's question, which buttons, put
+ *   to pay-buttons.js with this phone's real answers (accounts off: no
+ *   website button). buyOnPlay says "noSignal" when the phone is offline
+ *   before anything is bought, so the screen never says "you've paid" then.
  *
  * N7b PLAY-BILLING (row 14, route B; spec BNH-Files Product/
  * alongside_pay_screens_spec_13dec2026_v2.md). Paying for the Plan with
@@ -40,6 +46,7 @@
  *   checkPlayPlan(now)            on every open: Play's purchases, checked again
  *                                 "off" | "checked" | "none" | "offline"
  *   playPayment(), paidNow(now)
+ *   payChoice(now)                v2: { play, web, line, payFrom } for Keep the Plan
  */
 
 import { store } from "../store.js";
@@ -51,6 +58,7 @@ import { trialActive, endTrial } from "./plan-trial.js";
 import { canBuy } from "./age-version.js";
 import { localDay } from "./in-step-offer.js";
 import { inShell } from "../native-shell.js";
+import { payButtons } from "./pay-buttons.js";
 
 let _payments = PAYMENTS;
 let _config = ACCOUNTS;
@@ -75,6 +83,18 @@ function play() {
 
 export const playPayment = () => sanitizePlanPayment(store.get("planPayment"));
 export const paidNow = (now = new Date()) => paymentActive(store.get("planPayment"), localDay(now));
+
+/**
+ * v2, N7d. Keep the Plan's buttons, from this phone's real answers. The
+ * website button stays off: paying on the website is set aside (Graeme,
+ * 14 Dec), so accountsOn is false here whatever the accounts' setting.
+ */
+export function payChoice(now = new Date()) {
+  return payButtons({
+    paymentsOn: _payments?.on === true, inShell: inShell(), serverReady: serverReady() && !!play(),
+    accountsOn: false, young: !canBuy(), trial: store.get("planTrial") || {}, today: localDay(now),
+  });
+}
 
 /** Switched on, in the Android app, an adult version, and the server set up. */
 export function playReady() {
@@ -129,7 +149,7 @@ function keep(data, now) {
 export async function buyOnPlay(period, now = new Date(), { tester = false } = {}) {
   if (!playReady()) return { ok: false, reason: "off" };
   if (!PERIODS.includes(period)) return { ok: false, reason: "choose" };
-  if (offline()) return { ok: false, reason: "offline" };
+  if (offline()) return { ok: false, reason: "noSignal" };   // v2: nothing bought yet
   const p = play();
   let offer;
   try {

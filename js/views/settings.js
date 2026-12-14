@@ -1,6 +1,12 @@
 /**
  * settings.js
- * 13 Dec 2026 v89
+ * 14 Dec 2026 v90
+ *
+ * v90 - N7d PAY-BUTTON (row 14; Graeme, 14 Dec: Google Play only). Your
+ *   plan, once the Plan is paid through Google Play: what it is, when it
+ *   renews or ends, and Manage in Google Play (cancel or change the card
+ *   there). Never shown while payments are switched off (nothing is ever
+ *   paid then), so Your plan is otherwise exactly as before.
  *
  * v89 - IMPACT-HIDDEN (Graeme, 13 Dec: "Hide voting is not live"; he chose
  *   to hide the whole page). Neither Your impact row nor the About link is
@@ -873,6 +879,8 @@ import { visibleMessages, hasUnread, markAllRead, dismissMessage, updateNavDot }
 import { trialActive, trialEnded, canStartTrial, endsOnWords, startTrial, endTrial, trial as planTrialNow, TRIAL_DAYS, devForgetTrial, devTwoDaysLeft } from '../data/plan-trial.js';
 import { accountsOn, signedIn, account as accountNow, changeEmail, confirmEmailChange, signOut as accountSignOut, deleteAccount, backToFree, demoOn, setDemo, devPretendSignedIn, devSignOut } from '../data/account.js';
 import { SESSION_KEY } from '../data/account-model.js';
+import { playPayment } from '../data/play-billing.js';
+import { WORDS as PAY_WORDS, MANAGE_PLAY_URL, paidLines } from '../data/pay-words.js';
 import { SURVEY, CANT_FIND, NOT_SENT, figuresPayload, surveyPayload, sendEvidence, researchPrivacyLine, wasAnswered, noServerCopy } from '../data/evidence.js';
 import { conditionReadback, shortDate } from '../data/arc-readback.js';
 
@@ -2727,6 +2735,8 @@ export function SettingsView(router) {
     const tier      = store.get('tier') || 'free';
     const isPaid    = tier !== 'free';
     const onTrial   = isPaid && trialActive();
+    const _pp       = playPayment();
+    const playPaid  = _pp.via === 'play' ? paidLines(_pp) : null;   // v90, N7d: only once paid through Google Play
     const tierLabel = onTrial ? 'The Plan, on a free trial' : isPaid ? 'Plan' : 'Free';
 
     return `
@@ -2753,6 +2763,15 @@ export function SettingsView(router) {
             <button class="btn btn-ghost" data-action="trial-stop">Go back to Free now</button>
           </div>
           <p class="settings-plan-confirm" id="settings-trial-status" role="status" aria-live="polite"></p>
+        ` : isPaid && playPaid ? `
+          <div class="settings-plan-block" id="settings-play-paid">
+            <p><strong>${_esc(playPaid.what)}</strong> ${_esc(playPaid.when)}</p>
+            <p>${_esc(PAY_WORDS.paidVia)}</p>
+          </div>
+          <div class="settings-actions">
+            <a class="btn btn-secondary" id="settings-manage-play" href="${MANAGE_PLAY_URL}" target="_blank" rel="noopener noreferrer">${_esc(PAY_WORDS.managePlay)}</a>
+          </div>
+          <p class="text-sm text-muted">${_esc(PAY_WORDS.managePlayNote)}</p>
         ` : isPaid ? `
           <div class="settings-plan-block">
             <p>In the beta you pay nothing.</p>

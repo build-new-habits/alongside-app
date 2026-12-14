@@ -1,6 +1,17 @@
 /**
  * upgrade.js - Upgrade / Membership view
- * 03 Dec 2026 v28
+ * 14 Dec 2026 v29
+ *
+ * v29 - N7d PAY-BUTTON (row 14; Graeme, 14 Dec: Google Play only for
+ *   launch, "Yes please"). SWITCHED OFF: while payments are off
+ *   (data/payments-config.js), in a browser, or without the server, Keep
+ *   the Plan is exactly as before (Not open yet). Switched on, in the
+ *   Android app: the price as a choice (yearly first, nothing ticked), the
+ *   Before you pay box, and Pay with Google Play (data/play-billing.js),
+ *   only in a trial's last two days (Graeme's B, 13 Dec) and with You can
+ *   pay from before then; the under-18 line instead of any button. After
+ *   paying, You have a Plan says what it is, until when, and links to
+ *   Google Play. Words: data/pay-words.js. Gate: verify-pay-button.
  *
  * v28 - N1 WORDING FIXES (Graeme's "yes, before testers", 2 Dec; step 13
  *   items 4 and 5). "Free during the beta" and the thirty days before
@@ -279,6 +290,8 @@ import { tryThePlan } from "../data/account.js";
 import { PLAN_ADDS, FREE_KEEPS } from "../data/tier-table.js";
 import { PURPOSE_LINES } from "../data/empathy-transfer.js";
 import { lineIcon } from "../data/line-icons.js";
+import { payChoice, buyOnPlay, playPayment } from "../data/play-billing.js";
+import { WORDS, TERMS_URL, MANAGE_PLAY_URL, payFromLine, noGapLine, paidLines } from "../data/pay-words.js";
 
 export const centered = false;
 
@@ -348,8 +361,73 @@ const STATEMENTS = PLAN_ADDS;
   // personal-reads.js, which is waiting on the same thing.
 
 
+/** N7d. Keep the Plan, switched on: the choice, the terms, Pay with Google Play. */
+function renderKeepPay(b) {
+  const t = store.get("planTrial") || {};
+  const header = `
+      <div class="view-header">
+        <button class="btn btn-ghost" data-action="keep-back" aria-label="Go back">&larr; Back</button>
+      </div>
+      <header class="upgrade-block">
+        <p class="upgrade-eyebrow">Early price</p>
+        <h1 class="upgrade-heading" tabindex="-1">Keep the Plan</h1>
+      </header>`;
+  if (b.line === "young") {
+    return `
+    <div class="view upgrade-view upgrade-keep">${header}
+      <p class="upgrade-body" id="upgrade-young">${BUY_YOUNG_LINE}</p>
+      <div class="upgrade-actions">
+        <button class="btn btn-secondary btn-full" data-action="keep-home">${WORDS.backHome}</button>
+      </div>
+    </div>`;
+  }
+  const waiting = b.line === "payFrom";
+  return `
+    <div class="view upgrade-view upgrade-keep">${header}
+      <form class="upgrade-block upgrade-keep__pay" id="keep-pay-form" novalidate>
+        <fieldset class="upgrade-keep__choose" id="keep-choose" tabindex="-1">
+          <legend class="upgrade-keep__legend">${WORDS.chooseLegend}</legend>
+          <label class="card upgrade-keep__card upgrade-keep__option">
+            <input type="radio" name="keep-period" value="yearly">
+            <span><span class="upgrade-keep__price">${PRICE_EARLY_ANNUAL} a year</span>
+            <span class="upgrade-body">About ${PRICE_EARLY_MONTHLY_EQUIV} a month. The early price, for anyone who joins in the first three months. It stays yours while you keep the Plan.</span></span>
+          </label>
+          <label class="card upgrade-keep__card upgrade-keep__option">
+            <input type="radio" name="keep-period" value="monthly">
+            <span><span class="upgrade-keep__price">${PRICE_MONTHLY} a month</span>
+            <span class="upgrade-body">Stop any time.</span></span>
+          </label>
+        </fieldset>
+        <section class="card upgrade-keep__card upgrade-keep__terms" aria-labelledby="keep-before-h">
+          <h2 class="upgrade-keep__price" id="keep-before-h">${WORDS.beforeHeading}</h2>
+          <ul class="upgrade-keeps">${WORDS.before.map(l => `<li>${l}</li>`).join("")}</ul>
+          <p class="upgrade-body"><a href="${TERMS_URL}" target="_blank" rel="noopener noreferrer">${WORDS.termsLink}</a></p>
+        </section>
+        ${waiting ? `
+        <p class="upgrade-body upgrade-body--emphasis" id="keep-pay-from">${payFromLine(t.endsOn, b.payFrom)}</p>` : `
+        <section class="upgrade-keep__how" aria-labelledby="keep-how-h">
+          <h2 class="upgrade-keep__price" id="keep-how-h">${WORDS.howHeading}</h2>
+          ${b.line === "noGap" ? `<p class="upgrade-body" id="keep-no-gap">${noGapLine(t.endsOn)}</p>` : ""}
+          <button type="submit" class="btn btn-primary btn-full" id="keep-pay-play">${WORDS.payPlay}</button>
+          <p class="upgrade-body text-sm">${WORDS.playNote}</p>
+          <p class="hc-error" id="keep-pay-error" role="alert"></p>
+        </section>`}
+      </form>
+      <p class="upgrade-safety">
+        Nothing is lost. Everything you have done stays on this phone,
+        whatever you decide.
+      </p>
+      <p class="upgrade-confirm" id="keep-pay-status" role="status" aria-live="polite"></p>
+      <div class="upgrade-actions">
+        <button class="btn btn-secondary btn-full" data-action="keep-home">${WORDS.backHome}</button>
+      </div>
+    </div>`;
+}
+
 /** Row 17. Keep the Plan: the early price, and, until Payments, Not open yet. */
 function renderKeep() {
+  const b = payChoice();
+  if (b.line !== "notOpen") return renderKeepPay(b);   // N7d: switched on only
   const during = trialActive();
   return `
     <div class="view upgrade-view upgrade-keep">
@@ -412,6 +490,8 @@ export function render() {
   // the Settings route -- should not be sold to. Acknowledgement and a
   // way back, not a pitch they have already accepted.
   if (isPaid) {
+    const pp = playPayment();
+    const paid = pp.via === "play" ? paidLines(pp) : null;   // N7d: only once paid through Google Play
     return `
       <div class="view upgrade-view is-plan">
         <div class="view-header">
@@ -421,8 +501,9 @@ export function render() {
         <div class="upgrade-block">
           <h1 class="upgrade-heading">You have a Plan.</h1>
           <p class="upgrade-lede">Everything is open to you. Nothing here needs deciding.</p>
-          <p class="upgrade-body">In the beta you pay nothing.</p>
+          ${paid ? `<p class="upgrade-body" id="upgrade-paid">${paid.what} ${paid.when} ${WORDS.paidVia}</p>` : `<p class="upgrade-body">In the beta you pay nothing.</p>`}
         </div>
+        ${paid ? `<p class="upgrade-confirm" id="upgrade-paid-status" role="status" aria-live="polite"></p>` : ""}
 
         <div class="upgrade-actions">
           <button class="btn btn-secondary btn-full"
@@ -555,6 +636,36 @@ export function onMount() {
   document.getElementById("upgrade-keep")?.addEventListener("click", showKeep);
   document.querySelector("[data-action='keep-back']")?.addEventListener("click", () => router.back());
   document.querySelector("[data-action='keep-home']")?.addEventListener("click", () => router.navigate("today"));
+
+  // N7d. The Google Play button (only drawn while payments are switched on).
+  const payForm = document.getElementById("keep-pay-form");
+  const payBtn = document.getElementById("keep-pay-play");
+  if (payForm && payBtn) {
+    payForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      const err = document.getElementById("keep-pay-error");
+      const status = document.getElementById("keep-pay-status");
+      if (err) err.textContent = ""; if (status) status.textContent = "";
+      const chosen = payForm.querySelector("input[name='keep-period']:checked");
+      if (!chosen) { if (err) err.textContent = WORDS.chooseFirst; document.getElementById("keep-choose")?.focus(); return; }
+      payBtn.disabled = true;
+      let r;
+      try { r = await buyOnPlay(chosen.value); } catch { r = { ok: false, reason: "failed" }; }
+      payBtn.disabled = false;
+      if (r.ok) {
+        const main = document.getElementById("main-content");
+        if (main) { main.innerHTML = render(); onMount(); main.querySelector("h1")?.focus(); }
+        const s = document.getElementById("upgrade-paid-status"); if (s) s.textContent = WORDS.thanks;
+        updateNavDot();
+        return;
+      }
+      if (r.reason === "cancelled") return;   // they chose not to: nothing said
+      if (r.reason === "offline") { if (status) status.textContent = WORDS.paidOffline; return; }
+      if (r.reason === "pending") { if (status) status.textContent = WORDS.pending; return; }
+      const words = { noSignal: WORDS.noSignal, unavailable: WORDS.unavailable }[r.reason] || WORDS.notThrough;
+      if (err) err.textContent = words;
+    });
+  }
 
   const cta = document.getElementById("upgrade-cta");
   if (!cta) return;
