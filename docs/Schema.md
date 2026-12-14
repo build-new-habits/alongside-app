@@ -1,5 +1,7 @@
 # Alongside — Data Schema Reference
-## 29 Nov 2026 v1.146
+## 14 Dec 2026 v1.147
+
+> **v1.147, 14 Dec 2026 — N7b PLAY-BILLING, schema first** (`store.js` v144; `data/plan-payment-model.js` v1; spec BNH-Files `Product/alongside_pay_screens_spec_13dec2026_v2.md`, part 5; route B chosen by Graeme 13 Dec). **One addition.** **`planPayment`** `{ via, period, offer, until, renewing, checkedAt }`, default `{}`: what the Plan is paid with on this phone. `via` `play` (Google Play, in the Android app) or `web` (our website, through the account: N7c, N7d); `period` `monthly` or `yearly`; `offer` `early` or `testers` (yearly only; absent for the standard price); `until` the local day it is paid up to (`YYYY-MM-DD`), as our server last confirmed it with Google; `renewing` true unless cancelled; `checkedAt` ISO. **Never** a purchase token, card, order number, price paid or anything about the person: anything else is dropped on load (`sanitizePlanPayment`). **Written only by** `data/play-billing.js` (only with our server's yes; switched off by `data/payments-config.js`). **Read by** `data/plan-trial.js` v3 (a trial that ends while paid leaves `tier` on `personal`) and `data/account.js` v3 (the account's check and deleting the account leave a paid Play Plan on). Restore keeps this phone's `planPayment`, never the file's (`restore.js` v10); Reset all data clears it (Google Play still has the purchase, and the next open checks it again). Gated by `tools/verify-play-billing.mjs`.
 
 > **v1.146, 29 Nov 2026 — MHRA-WORDING W9** (`store.js` v143). **One field retired.** **`progressLog[].conditionScores`** is no longer written (`programmeEngine.js`, `gym-programme.js`) and is dropped from old entries on load. Nothing read it. Why: a dated, session-by-session record of soreness is close to monitoring an injury, which the intended purpose statement (BNH-Files, 29 Nov 2026 v2, W9) rules out; the same reasoning retired `activityLog[].painChange` (W4-8). `energyAtCheckin` stays.
 
@@ -1137,7 +1139,7 @@
 
 ## 06 Sep 2026 v1.51
 
-**File:** `js/store.js` (confirmed live version: **v143, 29 Nov 2026**)
+**File:** `js/store.js` (confirmed live version: **v144, 14 Dec 2026**)
 
 > **v1.47, 06 Sep 2026 — CR-1.** `conditions[]` gains three ids and loses one. `chronic-fatigue` is **retired**; `persistent-fatigue`, `me-cfs` and `long-covid` replace it. No field shape changed — `conditions` is still `string[]` and `conditionMeta` is still keyed by condition id.
 >
@@ -1839,6 +1841,7 @@ Legal consent record. Restored after the PT-W1 store audit found it absent: `wel
 | `gender` | `string\|null` | `null` | |
 | ~~`hormonalTracking`~~ | — | — | **Retired v1.90 (PT-3, 01 Oct 2026).** Nothing read it after W3-8 removed its switch; deleted on load. |
 | `coachStyle` | `string` | `'nurturing'` | `nurturing\|steady\|energetic\|minimal`. Beta: Nurturing voice delivers for all style settings silently — this is permanent product policy, not a beta-only restriction (Free tier: locked to Nurturing; Personal+: all values selectable in UI but all render as Nurturing). |
+| `planPayment` | `object` | `{}` | **v1.147, N7b.** What the Plan is paid with on this phone: `{ via: 'play'\|'web', period: 'monthly'\|'yearly', offer?: 'early'\|'testers', until: 'YYYY-MM-DD', renewing, checkedAt }`. No token or payment detail, ever. Only writer `data/play-billing.js`; switched off. Restore keeps this phone's. |
 | `tier` | `string` | `'free'` | `free\|personal`. **ATHLETE-RETIRE, 18 Aug 2026:** `athlete` removed. It granted nothing beyond `personal` anywhere in the app, had no entry route, no content and no price. `mergeWithDefaults()` migrates any saved `athlete` up to `personal` on load, one way — without it, holders would have silently dropped to free. **This is the one genuine tier field** — see `userTier` bug note at the top of this document. Never write or read `userTier`; it does not exist in `getDefaults()` and has no writer anywhere. |
 | `fitnessLevel` | `string\|null` | `null` | Read by `workoutGenerator.js`'s `getUserProfile()`. Written by Settings. |
 | `weight` | `number\|null` | `null` | |

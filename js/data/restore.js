@@ -1,5 +1,11 @@
 /**
  * js/data/restore.js
+ * 14 Dec 2026 v10
+ *
+ * v10 - N7b PLAY-BILLING. What the Plan is paid with is this phone's too:
+ *   the file's `planPayment` is ignored and this phone's kept, as the tier
+ *   is. A file can never turn a paid Plan on. Gate: verify-play-billing.
+ *
  * 07 Dec 2026 v9
  *
  * v9 - N3d TRIAL-RESTORE. The Plan trial is this phone's, like the Plan:
@@ -221,6 +227,8 @@ export function applyRestore(data) {
   // v9, N3d: and this phone's Plan trial, never the file's, so a running
   // trial still ends on its day and an ended one cannot start again.
   picked.planTrial = JSON.parse(JSON.stringify(here.planTrial || {}));
+  // v10, N7b: and what this phone's Plan is paid with, never the file's.
+  picked.planPayment = JSON.parse(JSON.stringify(here.planPayment || {}));
   const healthHere = consentCovers(picked.consent?.health);   // W4-26: the same test as everywhere
 
   // Rule 5: replace. Every other 'alongside' key goes first.

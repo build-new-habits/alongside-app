@@ -1,5 +1,11 @@
 /**
  * app.js - Application entry point
+ * 14 Dec 2026 v22
+ *
+ * v22 - N7b PLAY-BILLING. Then, without waiting, in the Android app only,
+ *   this phone's Google Play purchases checked again by our server
+ *   (checkPlayPlan); switched off (payments-config.js), it does nothing.
+ *
  * 28 Nov 2026 v21
  *
  * v21 - Row 13a ACCOUNTS, S1. Then, without waiting (the first screen never
@@ -121,6 +127,7 @@ import { warmViews } from './data/warm-views.js';
 import { initGuides } from './guide.js';
 import { checkTrial } from './data/plan-trial.js';
 import { checkAccount } from './data/account.js';
+import { checkPlayPlan } from './data/play-billing.js';
 
 // ── Globals — set immediately, before anything else runs ──────────────────────
 window.router = router;
@@ -260,6 +267,7 @@ const App = {
     store.init();
     checkTrial();   // Row 17: a Plan trial whose end day has come goes back to Free, before anything draws
     checkAccount().then(r => { if (r === 'checked') checkTrial(); }).catch(() => {});   // Row 13a: off until set up
+    checkPlayPlan().catch(() => {});   // N7b: switched off until payments are on
     router.init();
     initGuides(router);
     registerServiceWorker();

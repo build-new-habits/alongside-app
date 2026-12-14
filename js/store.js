@@ -1,6 +1,7 @@
 import { zonesForAreas } from "./data/aims.js";
 import { sanitizePlanTrial } from "./data/plan-trial-model.js";
 import { sanitizeAccount } from "./data/account-model.js";
+import { sanitizePlanPayment } from "./data/plan-payment-model.js";
 import { consentCovers } from "./data/health-consent-covers.js";
 import { RETIRED_CONDITIONS } from "./data/scope-statement.js";
 import { sanitizeWeekShape, sanitizeWeekDayRequest, sanitizeOnHome, sanitizeWeekChanges, sanitizeOnHomeDays, sanitizeOnHomeTurns, sanitizeDaySetChoices } from "./data/week-shape-model.js";
@@ -8,6 +9,14 @@ import { validateWeightTarget } from "./data/weight-targets.js";
 
 /**
  * store.js - Data persistence layer
+ * 14 Dec 2026 v144
+ *
+ * v144 - N7b PLAY-BILLING (Schema v1.147). planPayment: what the Plan is
+ *   paid with on this phone (via play or web, monthly or yearly, the
+ *   offer, the day it is paid up to, renewing, when last checked), cleaned
+ *   on load (data/plan-payment-model.js). Never a token or a card detail.
+ *   Written only by data/play-billing.js; switched off (payments-config.js).
+ *
  * 29 Nov 2026 v143
  *
  * v143 - MHRA-WORDING W9 (Schema v1.146). progressLog entries no longer
@@ -1894,6 +1903,7 @@ export const store = {
       daySetChoices: {},
       planTrial: {},
       account: {},
+      planPayment: {},
       weekChanges: null,
 
       // D-7 PLAN-IMPORT. Which group of My exercises the player plays
@@ -1929,6 +1939,7 @@ export const store = {
       daySetChoices: sanitizeDaySetChoices(saved.daySetChoices),
       planTrial: sanitizePlanTrial(saved.planTrial),
       account: sanitizeAccount(saved.account),
+      planPayment: sanitizePlanPayment(saved.planPayment),
       weekChanges: sanitizeWeekChanges(saved.weekChanges, sanitizeWeekShape(saved.weekShape)),
       // P-39 (v125). Made safe on every load.
       myMove: this.cleanMyMove(saved.myMove),
@@ -2688,6 +2699,9 @@ export const store = {
 
       // v142, row 13a: the email account (data/account-model.js), empty until signed in.
       account: {},
+
+      // v144, N7b: what the Plan is paid with (data/plan-payment-model.js), empty until paid.
+      planPayment: {},
 
       // ── ONBOARDING (top-level flags) ─────────────────────────
       onboardingComplete: false,
