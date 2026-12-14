@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 14 Dec 2026 v789
+ *
+ * v789 - N7b PLAY-BILLING (overnight queue; row 14, route B): Google Play billing in the Android shell, switched off. Nothing on screen changes: no pay button anywhere until Graeme switches payments on. A paid Plan stays on through a trial's end, the account's check and deleting the account. Four new files in the precache: js/data/play-billing.js, js/data/payments-config.js, js/data/plan-payment-model.js, js/data/pay-buttons.js.
+ *
  * 13 Dec 2026 v788
  *
  * v788 - With Graeme, 13 Dec: Your impact is hidden until voting is live; the ten trend movements, the two weight and shape aims (adults only) and In Step Part 4's recaps are released after an independent check; Quite sore now leaves out the harder moves for that area, and the halfway check says when to stop and get it checked; the treadmill run clips its safety cord first. One new file in the precache: js/data/impact-shown.js.
@@ -4471,7 +4475,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v788";
+const CACHE_NAME = "alongside-v789";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4536,9 +4540,9 @@ const SHELL_HASHES = {
   "./css/components/club-rooms.css": "f1c069c5b8eaf09e",
   "./css/components/capture.css": "343b4ae0dc6fe6ea",
   "./css/components/finish.css": "c33e298d5fcb92ae",
-  "./js/app.js": "94bac7a343ab802f",
+  "./js/app.js": "cfeebab30d0efd5a",
   "./js/router.js": "c31cedf779fc08cd",
-  "./js/store.js": "86843fa6a63f959e",
+  "./js/store.js": "181ceab1b1c3ea16",
   "./js/session-log.js": "6134de4315842e05",
   "./js/exercise-feedback.js": "adba8549f444da2a",
   "./js/exercise-card.js": "87af7a5668137593",
@@ -4620,7 +4624,7 @@ const SHELL_HASHES = {
   "./js/data/health-consent.js": "a23d005af57f179c",
   "./js/data/age-check.js": "369495a6cf2da524",
   "./js/data/age-version.js": "6610d6da289a9a23",
-  "./js/data/restore.js": "bcfd7985623566c8",
+  "./js/data/restore.js": "ecf0b5cfce0970a6",
   "./js/data/export-file.js": "bbee762322d0e4e2",
   "./js/data/health-consent-covers.js": "6698a3e50672cbbe",
   "./js/data/kind-colours.js": "f247edabfec2fd3d",
@@ -4716,9 +4720,13 @@ const SHELL_HASHES = {
   "./js/data/in-step-offer.js": "caf27805f2f0198e",
   "./js/data/in-step-young.js": "82f347ee08b4a41c",
   "./js/data/in-step-version.js": "1e53f9c77cb5c291",
-  "./js/data/plan-trial.js": "f935e8f56e03208e",
+  "./js/data/plan-trial.js": "f8bb35167f40593f",
+  "./js/data/plan-payment-model.js": "97731f72f10a2025",
+  "./js/data/payments-config.js": "4d29a432653ff3b5",
+  "./js/data/play-billing.js": "122a449929f2cd22",
+  "./js/data/pay-buttons.js": "aa1f7ac0accf38c4",
   "./js/data/plan-trial-model.js": "1018114a973dad8a",
-  "./js/data/account.js": "3d60824f71f3d9f5",
+  "./js/data/account.js": "a96ddd4f9cf449d8",
   "./js/data/account-client.js": "9b988efce7374aec",
   "./js/data/account-config.js": "c5822e7ce034ba9b",
   "./js/data/account-model.js": "2183f9c383b9a034",
@@ -4765,7 +4773,7 @@ const SHELL_HASHES = {
   "./js/views/goal-review-thread.js": "73b03c3ebaecc0a9",
   "./js/data/weight-targets.js": "c3e825d2ba8976b1",
   "./js/data/plan-options.js": "86087e77bded2cd0",
-  "./js/data/pricing.js": "4cf3df40e49dd247",
+  "./js/data/pricing.js": "ff3c231e3670260e",
   "./js/data/time-windows.js": "a25841c83a4ce91e",
   "./js/data/programmeEngine.js": "ff63c5fc34432b3b",
   "./js/data/programmes.js": "e457e06dc0ea8c10",
@@ -5092,6 +5100,10 @@ const SHELL_URLS = [
   "./js/data/in-step-young.js",
   "./js/data/in-step-version.js",
   "./js/data/plan-trial.js",
+  "./js/data/plan-payment-model.js",
+  "./js/data/payments-config.js",
+  "./js/data/play-billing.js",
+  "./js/data/pay-buttons.js",
   "./js/data/plan-trial-model.js",
   "./js/data/account.js",
   "./js/data/account-client.js",
