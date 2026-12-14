@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 14 Dec 2026 v790
+ *
+ * v790 - N7d PAY-BUTTON (Graeme, 14 Dec: Google Play only for launch): Keep the Plan with Pay with Google Play, in the Android app, switched off. Nothing on screen changes until payments are switched on: Keep the Plan still says Not open yet. One new file in the precache: js/data/pay-words.js.
+ *
  * 14 Dec 2026 v789
  *
  * v789 - N7b PLAY-BILLING (overnight queue; row 14, route B): Google Play billing in the Android shell, switched off. Nothing on screen changes: no pay button anywhere until Graeme switches payments on. A paid Plan stays on through a trial's end, the account's check and deleting the account. Four new files in the precache: js/data/play-billing.js, js/data/payments-config.js, js/data/plan-payment-model.js, js/data/pay-buttons.js.
@@ -4475,7 +4479,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v789";
+const CACHE_NAME = "alongside-v790";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4519,7 +4523,7 @@ const SHELL_HASHES = {
   "./css/components/single-activity-session.css": "fef626d39b2d281c",
   "./css/components/session-shared.css": "a71069801a65054c",
   "./css/components/upgrade-door.css": "1a2deeaceb45f4f1",
-  "./css/components/upgrade-page.css": "6089ebb4cb99dd10",
+  "./css/components/upgrade-page.css": "3852df24b9f03ff3",
   "./css/base/global.css": "b8e901782637c19f",
   "./css/base/reset.css": "717c20ab5ebbd16e",
   "./css/base/typography.css": "7ef937ebd7185b4b",
@@ -4571,7 +4575,7 @@ const SHELL_HASHES = {
   "./js/views/coach-proposal.js": "2c1a1463983bb0ef",
   "./js/views/workout.js": "d9be175dc2e0404b",
   "./js/views/progress.js": "69d3b3351f3dbe16",
-  "./js/views/settings.js": "61d83187d828d6cf",
+  "./js/views/settings.js": "3c88d13fa6399168",
   "./js/views/restore-flow.js": "dc81c2e455fa472d",
   "./js/views/weekly-plan.js": "dcee06e297b402c0",
   "./js/views/reflect.js": "88231c3ae9ad6d63",
@@ -4595,7 +4599,7 @@ const SHELL_HASHES = {
   "./js/views/home-threshold.js": "17bc42808aa5bd5c",
   "./js/views/onboarding/frequency.js": "47e40b6e6e2f458f",
   "./js/views/programme-select.js": "115a22eeb9526be5",
-  "./js/views/upgrade.js": "94e33329ba12a366",
+  "./js/views/upgrade.js": "acb311e3c19b9f7f",
   "./js/views/privacy.js": "a5496c285de980de",
   "./js/views/library.js": "a1a53f601e7454c9",
   "./js/views/practices.js": "f76d5aae3596a565",
@@ -4723,8 +4727,9 @@ const SHELL_HASHES = {
   "./js/data/plan-trial.js": "f8bb35167f40593f",
   "./js/data/plan-payment-model.js": "97731f72f10a2025",
   "./js/data/payments-config.js": "4d29a432653ff3b5",
-  "./js/data/play-billing.js": "9bece927c79f40ef",
+  "./js/data/play-billing.js": "5efa9ce196b9e0be",
   "./js/data/pay-buttons.js": "aa1f7ac0accf38c4",
+  "./js/data/pay-words.js": "b4cadb787b29f7fc",
   "./js/data/plan-trial-model.js": "1018114a973dad8a",
   "./js/data/account.js": "a96ddd4f9cf449d8",
   "./js/data/account-client.js": "9b988efce7374aec",
@@ -5104,6 +5109,7 @@ const SHELL_URLS = [
   "./js/data/payments-config.js",
   "./js/data/play-billing.js",
   "./js/data/pay-buttons.js",
+  "./js/data/pay-words.js",
   "./js/data/plan-trial-model.js",
   "./js/data/account.js",
   "./js/data/account-client.js",
