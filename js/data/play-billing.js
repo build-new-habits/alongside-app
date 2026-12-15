@@ -1,5 +1,10 @@
 /**
  * js/data/play-billing.js
+ * 15 Dec 2026 v3
+ *
+ * v3 - N8 GIFT-PLAN. checkPlayPlan: a Play payment that has run out leaves an
+ *   account whose Plan is a gift (account.gift) on the Plan.
+ *
  * 14 Dec 2026 v2
  *
  * v2 - N7d PAY-BUTTON (Graeme, 14 Dec: Google Play only for launch, "Yes
@@ -53,6 +58,7 @@ import { store } from "../store.js";
 import { ACCOUNTS } from "./account-config.js";
 import { PAYMENTS, PLAY } from "./payments-config.js";
 import { sanitizePlanPayment, paymentActive, PERIODS } from "./plan-payment-model.js";
+import { giftActive } from "./account-model.js";
 import { session } from "./account.js";
 import { trialActive, endTrial } from "./plan-trial.js";
 import { canBuy } from "./age-version.js";
@@ -202,7 +208,7 @@ export async function checkPlayPlan(now = new Date()) {
   const pp = playPayment();
   if (pp.via === "play" && !paymentActive(pp, localDay(now))) {
     store.set("planPayment", {});
-    if (!trialActive() && store.get("tier") === "personal") store.set("tier", "free");
+    if (!trialActive() && !giftActive(store.get("account")) && store.get("tier") === "personal") store.set("tier", "free");   // v3, N8: a gift stays on the Plan
   }
   return "none";
 }

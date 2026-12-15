@@ -1,5 +1,12 @@
 /**
  * js/data/pay-words.js
+ * 15 Dec 2026 v2
+ *
+ * v2 - N8 GIFT-PLAN (Graeme, 15 Dec). The two lines for a Plan given by
+ *   Build New Habits (account.gift): gift and giftNothing. They show only
+ *   to a signed-in account Graeme has marked, so, like the rest, never
+ *   while accounts are switched off.
+ *
  * 14 Dec 2026 v1
  *
  * N7d PAY-BUTTON (row 14; Graeme, 14 Dec: Google Play only for launch,
@@ -45,6 +52,8 @@ export const WORDS = Object.freeze({
   paidVia: "Paid through Google Play.",
   managePlay: "Manage in Google Play",
   managePlayNote: "Cancel, or change your card, in Google Play.",
+  gift: "Your Plan is a gift from Build New Habits.",
+  giftNothing: "There’s nothing to pay, and nothing renews.",
 });
 
 /** "Saturday 27 December" for a local day "YYYY-MM-DD". */

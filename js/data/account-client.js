@@ -1,5 +1,10 @@
 /**
  * js/data/account-client.js
+ * 15 Dec 2026 v2
+ *
+ * v2 - N8 GIFT-PLAN. readAccount also reads the account's gift mark
+ *   (accounts.gift, docs/accounts/gift.sql). Nothing more is sent.
+ *
  * 28 Nov 2026 v1
  *
  * Row 13a ACCOUNTS, S1. The only calls the app makes to the account service,
@@ -53,7 +58,7 @@ export function accountClient(config = {}, fetchImpl = globalThis.fetch) {
     signOut: token => call("/auth/v1/logout", { token }),
     changeEmail: (token, email) => call("/auth/v1/user", { method: "PUT", token, body: { email } }),
     verifyEmailChange: (email, token) => call("/auth/v1/verify", { body: { email, token, type: "email_change" } }),
-    readAccount: token => call("/rest/v1/accounts?select=tier,trial_started_at,trial_ends_on,trial_ended_at,trial_ended_how", { method: "GET", token }),
+    readAccount: token => call("/rest/v1/accounts?select=tier,gift,trial_started_at,trial_ends_on,trial_ended_at,trial_ended_how", { method: "GET", token }),
     startTrial: (token, p_today) => call("/rest/v1/rpc/start_my_trial", { token, body: { p_today } }),
     endTrial: token => call("/rest/v1/rpc/end_my_trial", { token, body: {} }),
     deleteAccount: token => call("/rest/v1/rpc/delete_my_account", { token, body: {} }),

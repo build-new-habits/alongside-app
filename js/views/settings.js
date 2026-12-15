@@ -1,5 +1,15 @@
 /**
  * settings.js
+ * 15 Dec 2026 v91
+ *
+ * v91 - N8 GIFT-PLAN (Graeme, 15 Dec: a free Plan on the account, for good).
+ *   Your plan, when the account's Plan is a gift (data/account.js giftOn):
+ *   You are on Plan, and Your Plan is a gift from Build New Habits. There's
+ *   nothing to pay, and nothing renews. No trial lines, no Paid, no Renews,
+ *   no Manage in Google Play, unless they also pay through Google Play
+ *   (then the gift line and the Play block, so they can still cancel).
+ *   Without a gift (always, while accounts are off), exactly as before.
+ *
  * 14 Dec 2026 v90
  *
  * v90 - N7d PAY-BUTTON (row 14; Graeme, 14 Dec: Google Play only). Your
@@ -877,6 +887,7 @@ import { lockText, passwordProblem, lockAvailable } from '../data/file-lock.js';
 import { restoreFromFile } from './restore-flow.js';
 import { visibleMessages, hasUnread, markAllRead, dismissMessage, updateNavDot } from '../data/messages.js';
 import { trialActive, trialEnded, canStartTrial, endsOnWords, startTrial, endTrial, trial as planTrialNow, TRIAL_DAYS, devForgetTrial, devTwoDaysLeft } from '../data/plan-trial.js';
+import { giftOn } from '../data/account.js';   // v91, N8
 import { accountsOn, signedIn, account as accountNow, changeEmail, confirmEmailChange, signOut as accountSignOut, deleteAccount, backToFree, demoOn, setDemo, devPretendSignedIn, devSignOut } from '../data/account.js';
 import { SESSION_KEY } from '../data/account-model.js';
 import { playPayment } from '../data/play-billing.js';
@@ -2734,10 +2745,16 @@ export function SettingsView(router) {
   function renderPlanPanel() {
     const tier      = store.get('tier') || 'free';
     const isPaid    = tier !== 'free';
-    const onTrial   = isPaid && trialActive();
+    const gift      = isPaid && giftOn();   // v91, N8: the Plan is a gift on this account
+    const onTrial   = isPaid && !gift && trialActive();
     const _pp       = playPayment();
     const playPaid  = _pp.via === 'play' ? paidLines(_pp) : null;   // v90, N7d: only once paid through Google Play
     const tierLabel = onTrial ? 'The Plan, on a free trial' : isPaid ? 'Plan' : 'Free';
+    const giftBlock = gift ? `
+          <div class="settings-plan-block" id="settings-gift">
+            <p><strong>${_esc(PAY_WORDS.gift)}</strong></p>
+            ${playPaid ? '' : `<p>${_esc(PAY_WORDS.giftNothing)}</p>`}
+          </div>` : '';
 
     return `
       <div class="settings-section">
@@ -2753,7 +2770,7 @@ export function SettingsView(router) {
              and left standing on this one; now there is only the table. -->
         ${tierTableHtml(_esc, { guide: 'tier-table' })}
 
-        ${onTrial ? `
+        ${giftBlock}${gift && !playPaid ? '' : onTrial ? `
           <div class="settings-plan-block" id="settings-trial">
             <p><strong>Until ${_esc(endsOnWords())}.</strong> Nothing is charged.</p>
             <p><strong>When it ends.</strong> You go back to Free. Your Home, your hard days and My exercises are kept, if you come back.</p>

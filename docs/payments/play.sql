@@ -1,4 +1,11 @@
 -- docs/payments/play.sql
+-- 15 Dec 2026 v2
+--
+-- v2 - N8 GIFT-PLAN. play_expire() never puts a gift account (accounts.gift,
+--   docs/accounts/gift.sql) back on Free, even if that person once paid
+--   through Google Play. Run gift.sql first; the gift column is also added
+--   here, harmlessly, in case it wasn't.
+--
 -- 14 Dec 2026 v1
 --
 -- N7b PLAY-BILLING (row 14, route B). Run once in the accounts' Supabase
@@ -59,12 +66,16 @@ begin
   return 'ok';
 end $$;
 
+-- v2, N8: the gift mark (the same line as docs/accounts/gift.sql; safe twice).
+alter table public.accounts add column if not exists gift boolean not null default false;
+
 create or replace function public.play_expire() returns integer
 language plpgsql security definer set search_path = public as $$
 declare n integer;
 begin
   update public.accounts a set tier = 'free'
    where a.tier = 'personal'
+     and not a.gift   -- v2, N8: a gift stays on the Plan
      and exists (select 1 from public.play_purchases p where p.user_id = a.user_id)
      and not exists (select 1 from public.play_purchases p where p.user_id = a.user_id and p.paid_until > now());
   get diagnostics n = row_count;
