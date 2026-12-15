@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 15 Dec 2026 v791
+ *
+ * v791 - N8 GIFT-PLAN (Graeme, 15 Dec: a free Plan on the account, for good): an account Graeme marks in Supabase gets the Plan with no card, no code and nothing renewing; Settings and the Plan's pages say "Your Plan is a gift from Build New Habits." Switched off with accounts: nothing on screen changes. No new files.
+ *
  * 14 Dec 2026 v790
  *
  * v790 - N7d PAY-BUTTON (Graeme, 14 Dec: Google Play only for launch): Keep the Plan with Pay with Google Play, in the Android app, switched off. Nothing on screen changes until payments are switched on: Keep the Plan still says Not open yet. One new file in the precache: js/data/pay-words.js.
@@ -4479,7 +4483,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v790";
+const CACHE_NAME = "alongside-v791";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4546,7 +4550,7 @@ const SHELL_HASHES = {
   "./css/components/finish.css": "c33e298d5fcb92ae",
   "./js/app.js": "cfeebab30d0efd5a",
   "./js/router.js": "c31cedf779fc08cd",
-  "./js/store.js": "181ceab1b1c3ea16",
+  "./js/store.js": "5dd4d3696af223d4",
   "./js/session-log.js": "6134de4315842e05",
   "./js/exercise-feedback.js": "adba8549f444da2a",
   "./js/exercise-card.js": "87af7a5668137593",
@@ -4575,7 +4579,7 @@ const SHELL_HASHES = {
   "./js/views/coach-proposal.js": "2c1a1463983bb0ef",
   "./js/views/workout.js": "d9be175dc2e0404b",
   "./js/views/progress.js": "69d3b3351f3dbe16",
-  "./js/views/settings.js": "3c88d13fa6399168",
+  "./js/views/settings.js": "61fa2f8f3826c4ac",
   "./js/views/restore-flow.js": "dc81c2e455fa472d",
   "./js/views/weekly-plan.js": "dcee06e297b402c0",
   "./js/views/reflect.js": "88231c3ae9ad6d63",
@@ -4599,7 +4603,7 @@ const SHELL_HASHES = {
   "./js/views/home-threshold.js": "17bc42808aa5bd5c",
   "./js/views/onboarding/frequency.js": "47e40b6e6e2f458f",
   "./js/views/programme-select.js": "115a22eeb9526be5",
-  "./js/views/upgrade.js": "acb311e3c19b9f7f",
+  "./js/views/upgrade.js": "a5bff68f4bbaa6e8",
   "./js/views/privacy.js": "a5496c285de980de",
   "./js/views/library.js": "a1a53f601e7454c9",
   "./js/views/practices.js": "f76d5aae3596a565",
@@ -4724,17 +4728,17 @@ const SHELL_HASHES = {
   "./js/data/in-step-offer.js": "caf27805f2f0198e",
   "./js/data/in-step-young.js": "82f347ee08b4a41c",
   "./js/data/in-step-version.js": "1e53f9c77cb5c291",
-  "./js/data/plan-trial.js": "f8bb35167f40593f",
+  "./js/data/plan-trial.js": "a4269053606efec5",
   "./js/data/plan-payment-model.js": "97731f72f10a2025",
   "./js/data/payments-config.js": "4d29a432653ff3b5",
-  "./js/data/play-billing.js": "5efa9ce196b9e0be",
+  "./js/data/play-billing.js": "ada5ea13ce5ee4f2",
   "./js/data/pay-buttons.js": "aa1f7ac0accf38c4",
-  "./js/data/pay-words.js": "b4cadb787b29f7fc",
+  "./js/data/pay-words.js": "20c07a2d66a24bcd",
   "./js/data/plan-trial-model.js": "1018114a973dad8a",
-  "./js/data/account.js": "a96ddd4f9cf449d8",
-  "./js/data/account-client.js": "9b988efce7374aec",
+  "./js/data/account.js": "0b7e12f8db5c0130",
+  "./js/data/account-client.js": "b3d37f61d2abdb69",
   "./js/data/account-config.js": "c5822e7ce034ba9b",
-  "./js/data/account-model.js": "2183f9c383b9a034",
+  "./js/data/account-model.js": "644a73b602bffa93",
   "./js/data/account-demo.js": "9de1fb5c6ff2b9b0",
   "./js/views/account-step.js": "d7f102ada374dc50",
   "./js/coach-audio.js": "d201650f60b33617",
