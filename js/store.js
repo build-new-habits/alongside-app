@@ -9,6 +9,13 @@ import { validateWeightTarget } from "./data/weight-targets.js";
 
 /**
  * store.js - Data persistence layer
+ * 15 Dec 2026 v145
+ *
+ * v145 - N8 GIFT-PLAN (Schema v1.148). account.gift: true when Build New
+ *   Habits gives this account the Plan for good, set only by Graeme on the
+ *   server; cleaned on load by data/account-model.js (sanitizeAccount, as
+ *   before). No new field and no new default here: account stays {}.
+ *
  * 14 Dec 2026 v144
  *
  * v144 - N7b PLAY-BILLING (Schema v1.147). planPayment: what the Plan is
