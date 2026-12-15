@@ -1,5 +1,12 @@
 /**
  * js/data/plan-trial.js
+ * 15 Dec 2026 v4
+ *
+ * v4 - N8 GIFT-PLAN (Schema v1.148). A trial that ends on an account whose
+ *   Plan is a gift (account.gift) leaves the tier on the Plan, and a gift
+ *   never gets the trial's notice (nothing is ending for them). Without a
+ *   gift, exactly as before.
+ *
  * 14 Dec 2026 v3
  *
  * v3 - N7b PLAY-BILLING. A trial that ends while the Plan is paid for
@@ -37,6 +44,7 @@ import { store } from "../store.js";
 import { canBuy } from "./age-version.js";
 import { dayContext, localDay } from "./in-step-offer.js";
 import { paymentActive } from "./plan-payment-model.js";
+import { giftActive } from "./account-model.js";
 
 export const TRIAL_DAYS = 14;
 export const NOTICE_DAYS_LEFT = 2;
@@ -83,7 +91,7 @@ export function endTrial(now = new Date(), how = "ended") {
   const t = trial();
   if (!trialActive(t)) return false;
   store.set("planTrial", { ...t, endedAt: now.toISOString(), endedHow: how === "stopped" ? "stopped" : "ended" });
-  store.set("tier", paymentActive(store.get("planPayment"), localDay(now)) ? "personal" : "free");   // v3: paid stays on the Plan
+  store.set("tier", paymentActive(store.get("planPayment"), localDay(now)) || giftActive(store.get("account")) ? "personal" : "free");   // v3: paid stays on the Plan; v4: so does a gift
   return true;
 }
 
@@ -100,6 +108,7 @@ const _hardOrLow = () => { const d = dayContext(); return d.badDay || d.lowMood 
 export function noticeDue(now = new Date()) {
   const t = trial();
   if (!trialActive(t) || t.noticedAt) return false;
+  if (giftActive(store.get("account"))) return false;   // v4, N8: a gift isn't ending
   const left = daysLeft(now, t);
   return left !== null && left <= NOTICE_DAYS_LEFT && !_hardOrLow();
 }

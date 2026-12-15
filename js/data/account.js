@@ -1,5 +1,15 @@
 /**
  * js/data/account.js
+ * 15 Dec 2026 v4
+ *
+ * v4 - N8 GIFT-PLAN (Schema v1.148; Graeme, 15 Dec: "The free Plans are for
+ *   me, my family, and perhaps some others forever"). checkAccount's mirror
+ *   reads the account's gift mark (set only by Graeme, in Supabase) into
+ *   account.gift and keeps the Plan on while it is there: no card, no code,
+ *   nothing renewing. The mark removed: the next check puts the phone back
+ *   on Free, everything kept, as a trial's end does. giftOn(). Switched off
+ *   with accounts, as everything here.
+ *
  * 14 Dec 2026 v3
  *
  * v3 - N7b PLAY-BILLING. checkAccount's mirror keeps the Plan on while this
@@ -32,8 +42,9 @@
  *                                 wait (seconds) | offline | tooMany | failed }
  *   verifyCode(code, now)         { ok, welcomeBack } or { ok: false, reason:
  *                                 format | wrong | newCode | offline | failed }
- *   checkAccount(now)             on every open: the server's Plan and trial,
- *                                 mirrored into tier and planTrial
+ *   checkAccount(now)             on every open: the server's Plan, gift and
+ *                                 trial, mirrored into tier and planTrial
+ *   giftOn()                      v4: the Plan is a gift on this account
  *   tryThePlan(now)               the trial: on the account when signed in,
  *                                 else on the phone (plan-trial.js)
  *   backToFree(now)               Go back to Free now, the same way
@@ -45,7 +56,7 @@
 import { store } from "../store.js";
 import { ACCOUNTS } from "./account-config.js";
 import { accountClient } from "./account-client.js";
-import { SESSION_KEY, sanitizeAccount, sanitizeSession, sanitizeServerTrial, isEmail, cleanEmail } from "./account-model.js";
+import { SESSION_KEY, sanitizeAccount, sanitizeSession, sanitizeServerTrial, isEmail, cleanEmail, giftActive } from "./account-model.js";
 import { sanitizePlanTrial } from "./plan-trial-model.js";
 import { paymentActive } from "./plan-payment-model.js";
 import { trial, trialActive, canStartTrial, startTrial, endTrial } from "./plan-trial.js";
@@ -82,6 +93,8 @@ function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch { 
 const setAccount = o => store.set("account", sanitizeAccount(o));
 
 export const signedIn = () => !!account().userId && !!session().refreshToken;
+/** v4, N8. The Plan is a gift on this account: accounts on, signed in, and the server's mark. */
+export const giftOn = () => accountsOn() && signedIn() && giftActive(account());
 export const needsAccount = () => accountsOn() && !signedIn();
 
 const offline = () => typeof navigator !== "undefined" && navigator.onLine === false;
@@ -207,15 +220,16 @@ function mirror(row, now) {
   });
   if (t.startedAt && !t.endedAt && t.endsOn <= today) { t.endedAt = now.toISOString(); t.endedHow = "ended"; }
   const paid = row?.tier === "personal";
-  const { trial: _old, ...rest } = account();
-  setAccount({ ...rest, tier: paid ? "personal" : "free", ...(t.startedAt ? { trial: t } : {}), checkedAt: now.toISOString() });
+  const gift = row?.gift === true;   // v4, N8: only Graeme sets it, on the server
+  const { trial: _old, gift: _oldGift, ...rest } = account();
+  setAccount({ ...rest, tier: paid ? "personal" : "free", ...(t.startedAt ? { trial: t } : {}), ...(gift ? { gift: true } : {}), checkedAt: now.toISOString() });
   // The phone's copy: the server's dates; this phone's notice (same trial) and offer.
   const local = trial();
   const keep = {};
   if (local.offeredAt) keep.offeredAt = local.offeredAt;
   if (local.noticedAt && local.startedAt === t.startedAt) keep.noticedAt = local.noticedAt;
   store.set("planTrial", sanitizePlanTrial({ ...keep, ...t }));
-  store.set("tier", paid || (t.startedAt && !t.endedAt) || paymentActive(store.get("planPayment"), today) ? "personal" : "free");
+  store.set("tier", paid || gift || (t.startedAt && !t.endedAt) || paymentActive(store.get("planPayment"), today) ? "personal" : "free");
 }
 
 /** "off" | "signedOut" | "offline" | "checked" */

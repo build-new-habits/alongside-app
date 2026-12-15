@@ -1,5 +1,14 @@
 /**
  * upgrade.js - Upgrade / Membership view
+ * 15 Dec 2026 v30
+ *
+ * v30 - N8 GIFT-PLAN (Graeme, 15 Dec: a free Plan on the account, for good).
+ *   When the account's Plan is a gift (data/account.js giftOn), nobody is
+ *   asked to pay: Keep the Plan (from anywhere) and the Plan's page say
+ *   You have a Plan and Your Plan is a gift from Build New Habits, with no
+ *   price, no pay button and no trial lines. Without a gift (always, while
+ *   accounts are off), exactly as before.
+ *
  * 14 Dec 2026 v29
  *
  * v29 - N7d PAY-BUTTON (row 14; Graeme, 14 Dec: Google Play only for
@@ -286,7 +295,7 @@ import { store }  from "../store.js";
 import { router } from "../router.js";
 import { PRICE_MONTHLY, PRICE_ANNUAL, PRICE_EARLY_ANNUAL, PRICE_EARLY_MONTHLY_EQUIV } from "../data/pricing.js";
 import { canStartTrial, trialActive, trialEnded, endsOnWords } from "../data/plan-trial.js";
-import { tryThePlan } from "../data/account.js";
+import { tryThePlan, giftOn } from "../data/account.js";
 import { PLAN_ADDS, FREE_KEEPS } from "../data/tier-table.js";
 import { PURPOSE_LINES } from "../data/empathy-transfer.js";
 import { lineIcon } from "../data/line-icons.js";
@@ -424,8 +433,30 @@ function renderKeepPay(b) {
     </div>`;
 }
 
+/** N8. The Plan is a gift: what it is, and nothing to pay. */
+function renderGift() {
+  const pp = playPayment();
+  const paid = pp.via === "play" ? paidLines(pp) : null;   // they may also pay: say so, and let them manage it
+  return `
+      <div class="view upgrade-view is-plan" id="upgrade-gift">
+        <div class="view-header">
+          <button class="btn btn-ghost plan-back" data-action="upgrade-back" aria-label="Go back">‹ Back</button>
+        </div>
+        <div class="upgrade-block">
+          <h1 class="upgrade-heading" tabindex="-1">You have a Plan.</h1>
+          <p class="upgrade-lede">${WORDS.gift}</p>
+          <p class="upgrade-body">${paid ? `${paid.what} ${paid.when} ${WORDS.paidVia}` : WORDS.giftNothing}</p>
+        </div>
+        <div class="upgrade-actions">
+          <button class="btn btn-secondary btn-full" data-action="upgrade-settings">Manage your plan</button>
+        </div>
+      </div>
+    `;
+}
+
 /** Row 17. Keep the Plan: the early price, and, until Payments, Not open yet. */
 function renderKeep() {
+  if (giftOn()) return renderGift();   // N8: a gift is never asked to pay
   const b = payChoice();
   if (b.line !== "notOpen") return renderKeepPay(b);   // N7d: switched on only
   const during = trialActive();
@@ -465,6 +496,7 @@ export function render() {
   if (typeof window !== "undefined" && window.router?.upgradeStage === "keep") { window.router.upgradeStage = null; return renderKeep(); }
   const tier   = store.get("tier") || "free";
   const isPaid = tier !== "free";
+  if (isPaid && giftOn()) return renderGift();   // N8: before the trial's page and the paid page
 
   // Row 17. During a Plan trial: what it is, until when, nothing charged.
   if (isPaid && trialActive()) {
