@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 17 Dec 2026 v792
+ *
+ * v792 - N9 PHYSIO-WALK (Graeme, 16 Dec, after his own walkthrough with a physio's plan): a session at home never uses gym kit (with no home kit it's bodyweight, and one line says where to add what's at home); Start your Plan asks for your physio's lists before your week; on the Plan, My exercises puts Add a plan you already have first; a pasted plan's parts are called lists; a list done every day goes On Home, and the app now says so; with accounts on (still off), the privacy words say what the account keeps. No new files.
+ *
  * 15 Dec 2026 v791
  *
  * v791 - N8 GIFT-PLAN (Graeme, 15 Dec: a free Plan on the account, for good): an account Graeme marks in Supabase gets the Plan with no card, no code and nothing renewing; Settings and the Plan's pages say "Your Plan is a gift from Build New Habits." Switched off with accounts: nothing on screen changes. No new files.
@@ -4483,7 +4487,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v791";
+const CACHE_NAME = "alongside-v792";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4576,7 +4580,7 @@ const SHELL_HASHES = {
   "./js/views/stretch-arc.js": "aab4c04531021935",
   "./js/views/checkin.js": "f59e6d3b27f36b50",
   "./js/views/checkin-mini.js": "c647f4da71feddde",
-  "./js/views/coach-proposal.js": "2c1a1463983bb0ef",
+  "./js/views/coach-proposal.js": "982367f8669a5a16",
   "./js/views/workout.js": "d9be175dc2e0404b",
   "./js/views/progress.js": "69d3b3351f3dbe16",
   "./js/views/settings.js": "61fa2f8f3826c4ac",
@@ -4616,7 +4620,7 @@ const SHELL_HASHES = {
   "./js/data/tier-table.js": "173707dd8e5f71d9",
   "./js/views/know-what.js": "e84fee3e6d9d3af0",
   "./js/views/plan-home.js": "0dbeee85fcf71c48",
-  "./js/views/path.js": "1c10b5e742eef26c",
+  "./js/views/path.js": "13c7064ac443354e",
   "./js/plan-look.js": "7674d8fbf5101aa9",
   "./js/views/plan-finish.js": "d3901b6355f55542",
   "./js/data/outside.js": "3af4ea46bd898084",
@@ -4640,15 +4644,15 @@ const SHELL_HASHES = {
   "./js/data/week-shape-model.js": "297ca0a8bc2d4ac4",
   "./js/data/week-shape.js": "57cc6aa85210d710",
   "./js/data/warm-views.js": "73c268f74f004e8e",
-  "./js/views/your-week.js": "2bf57af116b03f55",
+  "./js/views/your-week.js": "7ea442255094e566",
   "./js/data/plan-reader.js": "80b81d7cec59104f",
-  "./js/views/plan-import.js": "027c3f9fc203c613",
+  "./js/views/plan-import.js": "348771c44453f024",
   "./js/views/change-today.js": "b70f2fb6db2e3d6b",
   "./js/views/my-move.js": "f5cc6ef9349a3647",
   "./js/views/free-home.js": "c5bbe902e42f5b09",
   "./js/views/on-the-plan.js": "2d25cce8dfb0fc9e",
   "./js/views/onboarding/start.js": "784e0d41cad7bba6",
-  "./js/data/my-move.js": "c6ec80cda14e499b",
+  "./js/data/my-move.js": "5fba59a0bc60485c",
   "./js/data/plan-link.js": "ebeb09703328fab6",
   "./js/data/live-link.js": "e8d57b2c0a7cec36",
   "./js/data/live-check.js": "8a492b3619d9c114",
@@ -4657,7 +4661,7 @@ const SHELL_HASHES = {
   "./js/views/plan-link-send.js": "3ff250ad15bd0c01",
   "./js/views/plan-link-back.js": "d544b32f9fcd26f7",
   "./js/data/week-changes.js": "1bd0a7a6db2c338f",
-  "./js/data/little-and-often.js": "9f838adc0a033bd4",
+  "./js/data/little-and-often.js": "d2a58b81a37c1801",
   "./js/data/day-sets.js": "de4e63ad7a6a23b5",
   "./js/data/sore-rule.js": "f6ea51d828be37f0",
   "./js/data/stretch-stiffness.js": "10641aac0b9f28be",
@@ -4665,7 +4669,7 @@ const SHELL_HASHES = {
   "./js/data/pdf-lite.js": "b924b197ae7f46fe",
   "./js/views/plan-share.js": "901020147b5edeee",
   "./js/guide.js": "5a0fdd80790faafe",
-  "./js/data/guides.js": "a4303478b03dd97d",
+  "./js/data/guides.js": "870c64d5a9bebb39",
   "./js/views/help.js": "ff928fdffd2b7699",
   "./css/components/help.css": "1ea3aee117dc9aee",
   "./css/components/your-week.css": "976588b9f88022e4",
@@ -4695,11 +4699,11 @@ const SHELL_HASHES = {
   "./js/data/session-length.js": "d135da33af36c923",
   "./js/data/file-lock.js": "6428c4d49a58959b",
   "./js/data/messages.js": "410c3a5651363d4d",
-  "./js/data/evidence.js": "f06ab5ec6eb1804c",
+  "./js/data/evidence.js": "eca559ab5251d9d3",
   "./js/data/support-lines.js": "54bbe1c8c552c997",
   "./js/data/consent-version.js": "c1a39ed44cc24157",
   "./js/views/my-programme.js": "6d4ee7ee5f3927b8",
-  "./js/session-builder.js": "ac493dc0f6dd99fe",
+  "./js/session-builder.js": "199dcefbadbf46a0",
   "./js/data/session-choice.js": "954463b0647f3843",
   "./js/data/saved-sessions.js": "3e43e131c645626f",
   "./js/data/class-contract.js": "fe8f3f22b0df50f6",
@@ -4721,7 +4725,7 @@ const SHELL_HASHES = {
   "./css/components/class-list.css": "e33b073b352399f3",
   "./css/components/class-player.css": "401cc57d7d39dbb1",
   "./js/views/saved-sessions.js": "0e65d1b746937619",
-  "./js/views/session-builder-ui.js": "fa76c5ea1b7462aa",
+  "./js/views/session-builder-ui.js": "77a443d0761eda76",
   "./js/views/noticing.js": "52c20e9033396ef3",
   "./js/views/in-step.js": "7d5cc6d285d826b2",
   "./js/data/in-step-programme.js": "edc101caa1d28813",
@@ -4747,7 +4751,7 @@ const SHELL_HASHES = {
   "./js/data/guide-me.js": "ed77e97b8a8a35ea",
   "./js/views/journal-entry.js": "dd38e795ee54e7d7",
   "./js/views/gym-programme.js": "a341ff09f79ce649",
-  "./js/views/prescribed.js": "73aba7cad2f2f131",
+  "./js/views/prescribed.js": "58fdb3f2751f35d6",
   "./js/views/prescribed-session.js": "a292ac55664a28ca",
   "./js/views/quiet-session.js": "b1306407a0008bc0",
   "./js/views/breathing-session.js": "7e26e3e6d3249d62",

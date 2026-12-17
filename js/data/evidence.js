@@ -1,5 +1,14 @@
 /**
  * js/data/evidence.js
+ * 17 Dec 2026 v7
+ *
+ * v7 - N9 PHYSIO-WALK (a) NO-ACCOUNT-TRUE. noServerCopy() said "There is no
+ *   account" whatever the accounts switch said. With accounts on
+ *   (data/account.js accountsOn(), the developer demo included) it says
+ *   what the account holds: the email address, Free or the Plan, the
+ *   trial's dates, a gift mark and a record of any Google Play payment;
+ *   everything else stays on the phone. With accounts off, unchanged.
+ *
  * 05 Nov 2026 v6
  *
  * v6 - P-27: logged Pilates is mobility, as yoga is; Something else has no kind.
@@ -60,6 +69,7 @@
  */
 import { store } from "../store.js";
 import { addBuiltIn } from "./messages.js";
+import { accountsOn } from "./account.js";
 
 /** Set both to switch sending on: the Supabase project URL and anon key. */
 export const RECEIVER = { url: "", key: "", table: "evidence" };
@@ -245,6 +255,12 @@ export function researchMessages() {
  * sending on, "no copy on a server" sat beside the Frankfurt line.
  */
 export function noServerCopy() {
+  if (accountsOn()) {
+    const account = "If you sign in, our server keeps your email address, whether you\u2019re on Free or the Plan, your trial\u2019s dates, whether your Plan is a gift, and a record of any Google Play payment.";
+    return enabled()
+      ? `${account} Nothing else you tell the app is copied to a server, apart from research answers you choose to send (below).`
+      : `${account} Nothing else you tell the app is copied to a server.`;
+  }
   return enabled()
     ? "There is no account, and nothing you tell the app is copied to a server, apart from research answers you choose to send (below)."
     : "There is no account and no copy on a server.";

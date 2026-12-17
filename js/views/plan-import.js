@@ -1,5 +1,15 @@
 /**
  * js/views/plan-import.js
+ * 17 Dec 2026 v6
+ *
+ * v6 - N9 PHYSIO-WALK (Graeme, 16 Dec). (e) LIST-WORDS: Here's what I read
+ *   counts lists, not days ("56 exercises in 8 lists"), and asks for a
+ *   Name for this list (a plan's parts are lists: Coffee Snack, Desk
+ *   Break). (f) EVERY-DAY-POINTER: Added to My exercises says, in one line,
+ *   that a list done every day goes On Home in My exercises
+ *   (EVERY_DAY_LINE, data/little-and-often.js; Your week says the same).
+ *   The paste hint says "Lists or sessions on their own line".
+ *
  * 24 Nov 2026 v5
  *
  * v5 - P-44 S4. A link sent back by a physio or trainer, pasted here, opens
@@ -49,7 +59,7 @@ import { store } from "../store.js";
 import { isPremium } from "../auth.js";
 import { healthAllowed } from "../data/health-consent.js";
 import { lineIcon } from "../data/line-icons.js";
-import { setOnHome } from "../data/little-and-often.js";
+import { setOnHome, EVERY_DAY_LINE } from "../data/little-and-often.js";
 
 /** v3 (P-33). How a day's On Home choice reads. */
 const ON_HOME_WORDS = { morning: "mornings", evening: "evenings", any: "any time" };
@@ -123,7 +133,7 @@ export function PlanImportView(router) {
       <label class="yw-label" for="pi-text">Your plan</label>
       <textarea class="yw-input pi-text" id="pi-text" data-guide-target="plan-text" rows="10" maxlength="${LIMITS.text}" aria-describedby="pi-text-hint pi-error"
         autocomplete="off" spellcheck="false">${esc(text)}</textarea>
-      <p class="yw-hint" id="pi-text-hint">One exercise to a line works best, with its amount: "Goblet squat 3 x 10". Days or sessions on their own line: "Session A".</p>
+      <p class="yw-hint" id="pi-text-hint">One exercise to a line works best, with its amount: "Goblet squat 3 x 10". Lists or sessions on their own line: "Session A".</p>
       <p class="yw-error" id="pi-error" role="alert">${esc(error)}</p>
       <button class="btn btn-primary btn-large btn-full" id="pi-read" data-guide-target="read-plan">Read my plan</button>
       <button class="yw-way" data-go="template">
@@ -140,7 +150,7 @@ export function PlanImportView(router) {
     return `
       ${header("Back", "paste")}
       <h1 class="yw-title" tabindex="-1">Here's what I read</h1>
-      <p class="yw-sub">${n} exercise${n === 1 ? "" : "s"} in ${plan.days.length} ${plan.days.length === 1 ? "day" : "days"}. The ticked ones go into My exercises, each day under its own name. Amounts are sets x reps, or sets x seconds.</p>
+      <p class="yw-sub">${n} exercise${n === 1 ? "" : "s"} in ${plan.days.length} ${plan.days.length === 1 ? "list" : "lists"}. The ticked ones go into My exercises, each list under its own name. Amounts are sets x reps, or sets x seconds.</p>
       ${!plan.readable ? `
         <section class="look-card yw-card" aria-labelledby="pi-hard-h">
           <h2 class="yw-card__h" id="pi-hard-h">I couldn't read much of this</h2>
@@ -153,7 +163,7 @@ export function PlanImportView(router) {
       ${plan.days.map((d, di) => `
         <section class="pi-day" aria-labelledby="pi-day-h-${di}">
           <h2 class="pi-day__h" id="pi-day-h-${di}">${esc(d.name)}</h2>
-          <label class="yw-label" for="pi-day-${di}">Name for this day</label>
+          <label class="yw-label" for="pi-day-${di}">Name for this list</label>
           <input class="yw-input" id="pi-day-${di}" data-dayname="${di}" maxlength="40" value="${esc(d.name)}" autocomplete="off">
           ${ownGroups.has(d.name) ? `<p class="yw-note">${esc(d.name)} is already in My exercises: adding replaces it.</p>` : ""}
           ${d.onHome ? `<p class="yw-note">On Home, ${esc(ON_HOME_WORDS[d.onHome] || "any time")}, as the plan says.</p>` : ""}
@@ -203,6 +213,7 @@ export function PlanImportView(router) {
       <h1 class="yw-title" tabindex="-1">Added to My exercises</h1>
       <p class="yw-sub">${added.count} exercise${added.count === 1 ? "" : "s"}, in ${added.days.map(esc).join(", ")}.</p>
       <p class="yw-sub">${esc(HEALTH_LINES.yours)}</p>
+      <p class="yw-hint" id="pi-every-day">${EVERY_DAY_LINE}</p>
       <button class="btn btn-primary btn-large btn-full" data-route-to="your-week" data-guide-target="into-week">Put them into your week</button>
       <button class="btn btn-secondary btn-full" data-route-to="prescribed">Open My exercises</button>
       <button class="btn btn-ghost btn-full" data-go="paste">Add another plan</button>`;

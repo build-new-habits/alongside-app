@@ -1,6 +1,14 @@
 import { createRequire as __cr } from "node:module";
 /**
  * tools/verify-path-trends.mjs
+ * 17 Dec 2026 v6
+ *
+ * v6 - N9 PHYSIO-WALK (c) HOME-KIT. Re-pointed, not loosened: Test 4 chose
+ *   Home and relied on home borrowing the gym's kit (gym membership), which
+ *   Graeme asked to stop (16 Dec). The same person now chooses Gym, where
+ *   that kit is; every assertion is unchanged. Added: 4h and 4i, the same
+ *   person choosing Home (nothing borrowed; one line points to Settings).
+ *
  * 13 Dec 2026 v5
  *
  * v5 - The ten trend movements are released (Graeme, 13 Dec). Re-pointed, not loosened:
@@ -211,7 +219,8 @@ ok("3g. out of breath: Hard work bits with the safety line, easy bits between", 
 
 // ── 4 ────────────────────────────────────────────────────────────────────
 console.log("\nTEST 4 - Cross training");
-fixture(); toHow("moving"); tapRow("trend"); tapRow("cross");
+// N9 (c): home never borrows the gym list; this gym kit is used at the gym.
+fixture(); toHow("moving", "gym"); tapRow("trend"); tapRow("cross");
 ok("4a. nothing in the log: What do you do most?", step() === "xmain" && h1() === "What do you do most?", `${step()} ${h1()}`);
 tapRow("run");
 ok("4b. then two or three easy choices, the person picks", step() === "xopts" && rows().filter(r => r.dataset.v.startsWith("trend-cross-")).length >= 2 && rows().filter(r => r.dataset.v.startsWith("trend-cross-")).length <= 3
@@ -226,6 +235,10 @@ toHow("moving"); tapRow("trend"); tapRow("cross");
 ok("4g. four runs in the log: it knows they run, no question", step() === "xopts" && /You usually run/.test(main.textContent), step());
 
 // ── 5 ────────────────────────────────────────────────────────────────────
+// N9 (c). At home with only gym kit saved: nothing borrowed, and it says so.
+fixture(); toHow("moving", "home"); tapRow("trend"); tapRow("cross"); tapRow("run");
+ok("4h. N9: at home with no home kit, Mix it up offers nothing from the gym", step() === "xopts" && !rows().some(r => r.dataset.v.startsWith("trend-cross-")), rows().map(r => r.dataset.v).join());
+ok("4i. N9: and says so, pointing to Settings › Sessions › Equipment", /None of these fit the kit saved for home\. Say what you have in Settings › Sessions › Equipment\./.test(txt(main)), txt(main).slice(0, 300));
 console.log("\nTEST 5 - the log keeps a trend session's marks");
 // Played to the end in the real player, from the route's own Start.
 const tap = sel => click(main.querySelector(sel) || document.querySelector(sel));

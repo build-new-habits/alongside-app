@@ -1,5 +1,12 @@
 /**
  * views/path.js
+ * 17 Dec 2026 v30
+ *
+ * v30 - N9 PHYSIO-WALK (c) HOME-KIT. Mix it up: when nothing fits the kit
+ *   saved for where they are (home no longer borrows the gym list), one
+ *   line says so and points to Settings › Sessions › Equipment, instead of
+ *   an empty list.
+ *
  * 13 Dec 2026 v29
  *
  * v29 - The ten trend movements are released (13 Dec). A trend recipe offers a
@@ -746,7 +753,8 @@ export function PathView(router) {
       const opts = crossOptions({ ...recipeIn(), main: t?.activity });
       return `${heading("Mix it up", "fresh", DOOR[st.door].kind)}
         <p class="path-coachline">You usually ${t?.activity === "workout" ? "do strength work" : t?.activity === "yoga" ? "do yoga or Pilates" : esc(label)}. Something different today?</p>
-        <ul class="path-list">${opts.map(o => row({ v: o.id, t: o.name, d: `About ${o.minutes} min \u00b7 ${esc(EFFORT[o.effort])}` })).join("")}</ul>
+        ${opts.length ? `<ul class="path-list">${opts.map(o => row({ v: o.id, t: o.name, d: `About ${o.minutes} min \u00b7 ${esc(EFFORT[o.effort])}` })).join("")}</ul>`
+          : `<p class="path-small" id="path-x-nokit">None of these fit the kit saved for ${st.place === "gym" ? "the gym" : "home"}. Say what you have in Settings \u203a Sessions \u203a Equipment.</p>`}
         <p class="path-small">You choose. It uses your body differently, and gives the same parts a break from the same work.</p>
         <ul class="path-list">
           ${row({ v: "change", t: "That\u2019s not what I do most", d: `Now: ${esc(MAIN_ACTIVITIES.find(a => a.id === t?.activity)?.label || "")}` })}

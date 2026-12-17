@@ -1,5 +1,13 @@
 /**
  * tools/verify-consent1.mjs
+ * 17 Dec 2026 v2
+ *
+ * v2 - N9 PHYSIO-WALK (c) HOME-KIT (Graeme, 16 Dec). Re-pointed, not
+ *   loosened: TEST 3's first check now holds the fallback to the gym only
+ *   (an empty gym list starts from the home kit; home never borrows the
+ *   gym's). The other two checks are unchanged, and a fourth holds home's
+ *   bodyweight line pointing to Settings.
+ *
  * 12 Aug 2026 v1
  *
  * CONSENT-1 and EQUIP-2.
@@ -74,8 +82,8 @@ check("focus is still visible", () =>
 
 console.log("\nTEST 3 - EQUIP-2: an empty scope falls back rather than showing nothing");
 const sb = fs.readFileSync(_gatePath("js/views/session-builder-ui.js"), "utf8");
-check("falls back to the other scope", () =>
-  ok(/const usingFallback = matching\.length === 0 && other\.length > 0;/.test(sb),
+check("falls back to the other scope, at the gym only (N9)", () =>
+  ok(/const usingFallback = selectedLocation === "gym" && matching\.length === 0 && other\.length > 0;/.test(sb),
      "an empty list is not a safer answer than a slightly wrong one here - " +
      "everything on this screen is one tap to untick"));
 check("only when the matching scope is empty", () =>
@@ -84,6 +92,9 @@ check("only when the matching scope is empty", () =>
 check("and it says so", () =>
   ok(/I haven't got a \$\{scopeWord\} list saved, so I've started from your \$\{otherWord\} kit/.test(sb),
      "a silent fallback is the coach quietly guessing"));
+check("at home with nothing saved: bodyweight, and where to say what's at home (N9)", () =>
+  ok(/Nothing is saved for \$\{scopeWord\}, so I'll build it around your bodyweight\.[^`]*Settings \\u203a Sessions \\u203a Equipment/.test(sb),
+     "home with no home kit is bodyweight; the person is told where to say what they have"));
 
 console.log(fails === 0 ? "\nALL PASS\n" : `\n${fails} FAILURE(S)\n`);
 process.exit(fails === 0 ? 0 : 1);

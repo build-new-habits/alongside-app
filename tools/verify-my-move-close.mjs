@@ -1,6 +1,14 @@
 import { createRequire as __cr } from "node:module";
 /**
  * tools/verify-my-move-close.mjs
+ * 17 Dec 2026 v3
+ *
+ * v3 - N9 PHYSIO-WALK (b) START-ORDER. Re-pointed, not loosened: 1b still
+ *   asserts all four, exactly, in order; the order is now Graeme's (16 Dec:
+ *   the week can only use lists that exist), so Add exercises from your
+ *   physio or trainer comes before Plan your week; 2c and 2d follow the
+ *   same two rows to the same two screens. Nothing else changed.
+ *
  * 23 Nov 2026 v2
  *
  * v2 - S6 QUIET HOME: once the list is closed, Home keeps no standing
@@ -129,14 +137,14 @@ ok("0a. Free Home has no Start your Plan", !startList() && !/Start your Plan/.te
 console.log("\nTEST 1 - a new Plan");
 fixture({ arc: false }); home();
 ok("1a. Start your Plan shows, as a headed section", !!startList() && txt(startList().querySelector("h2")) === "Start your Plan" && startList().getAttribute("aria-labelledby") === "path-start-h");
-ok("1b. four things in order, Making my Move first", items().map(li => txt(li.querySelector("button"))).join("|") === "Making my Move|Set what you're working towards|Plan your week|Add exercises from your physio or trainer", items().map(li => txt(li)).join("|"));
+ok("1b. four things in order, Making my Move first", items().map(li => txt(li.querySelector("button"))).join("|") === "Making my Move|Set what you're working towards|Add exercises from your physio or trainer|Plan your week", items().map(li => txt(li)).join("|"));
 ok("1c. none done yet", items().every(li => !li.classList.contains("is-done")) && !/, done/.test(txt(startList())));
 ok("1d. it sits under Today, in the Making my Move bar, so it is not a seventh way in", !!startList().closest(".path-mm"));
 ok("1e. the list replaces the one-line way in (one way in, not two)", main.querySelectorAll('[data-action="mm-open"]').length === 1);
 ok("1f. Close this list is there", !!main.querySelector('[data-action="start-close"]'));
 
 console.log("\nTEST 2 - each goes where it says");
-for (const [i, view] of [[0, "my-move"], [1, "arc-setup"], [2, "your-week"], [3, "prescribed"]]) {
+for (const [i, view] of [[0, "my-move"], [1, "arc-setup"], [2, "prescribed"], [3, "your-week"]]) {
   fixture({ arc: false }); home(); click(items()[i].querySelector("button"));
   ok(`2${"abcd"[i]}. ${txt(items()[i].querySelector("button"))} opens ${view}`, navs.at(-1) === view, navs.join());
 }

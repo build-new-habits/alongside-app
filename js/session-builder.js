@@ -1,6 +1,12 @@
 /**
  * js/session-builder.js - Generative Session Engine
  *
+ * 17 Dec 2026 v95
+ *
+ * v95 - N9 PHYSIO-WALK (c) HOME-KIT. equipmentForLocation(): home never
+ *   borrows the gym list (bodyweight instead, with noHomeKit for the
+ *   screen's one line); the gym may still start from home kit.
+ *
  * 13 Dec 2026 v94
  *
  * v94 - S3 SAFE-QUITESORE (13 Dec). The candidate filter also leaves out, at
@@ -3646,11 +3652,18 @@ function _withRole(list, role) {
  * NULL IS TREATED AS HOME. The safe direction: a session built for home
  * can be done at a gym, and one built for a gym cannot be done at home.
  *
- * THE FALLBACK IS DELIBERATE AND ONLY BETWEEN HOME AND GYM. If the list
- * for where you are is empty and the other has something, the other is
- * used -- somebody who filled in one list and not the other gets a
- * session with kit in it rather than an unexplained bodyweight one.
+ * THE FALLBACK IS DELIBERATE AND ONLY FROM GYM TO HOME. If the gym list
+ * is empty and the home list has something, the home list is used at the
+ * gym -- home kit can be taken to a gym, so that is the safe direction.
  * Outside never falls back: empty there is a fact, not a gap.
+ *
+ * N9 PHYSIO-WALK (c) HOME-KIT, 17 Dec 2026 (Graeme, 16 Dec). Home NEVER
+ * borrows the gym list. Getting started's "A mix" writes a full gym and an
+ * empty home list, so Graeme's first session at home had a Seated Cable
+ * Row and bands in it, with nothing said. With no home kit, home is
+ * bodyweight only, and `noHomeKit` is true when there is gym kit that was
+ * not borrowed, so the screen can say one line: what's at home goes in
+ * Settings › Sessions › Equipment.
  */
 export function equipmentForLocation(location) {
   const home = store.get("homeEquipment") || [];
@@ -3663,11 +3676,12 @@ export function equipmentForLocation(location) {
   const where    = location === "gym" ? "gym" : "home";
   const matching = where === "gym" ? gym : home;
   const other    = where === "gym" ? home : gym;
-  const usingFallback = matching.length === 0 && other.length > 0;
+  const usingFallback = where === "gym" && matching.length === 0 && other.length > 0;
 
   return {
     list: usingFallback ? other : matching,
     usingFallback,
+    noHomeKit: where === "home" && home.length === 0 && gym.length > 0,
     location: where
   };
 }

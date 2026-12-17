@@ -1,6 +1,12 @@
 /**
  * prescribed.js - My exercises
  *
+ * 17 Dec 2026 v1.22
+ *
+ * v1.22 - N9 PHYSIO-WALK (d) PASTE-FIRST (Graeme, 16 Dec). On the Plan, Add
+ *   a plan you already have is the first and main button; + Add an
+ *   exercise and its form follow. Nothing removed. Free's page unchanged.
+ *
  * 08 Dec 2026 v1.21
  *
  * v1.21 - PHYSIO-JOURNEY (Graeme, 8 Dec). Guide markers only (data-guide-
@@ -257,8 +263,9 @@ export function render() {
       }
 
       <!-- ── Add exercise form ────────────────────────────────────────────── -->
-      <div class="prescribed-add-section" style="margin-top: var(--space-5);">
-        <button class="btn ${quiet} btn-full" id="px-toggle-form-btn" data-guide-target="add-one"
+      <div class="prescribed-add-section" style="margin-top: var(--space-5);">${plan ? `
+        <button class="btn btn-primary btn-full" id="px-import-btn" data-guide-target="add-plan">Add a plan you already have</button>` : ""}
+        <button class="btn ${quiet} btn-full" id="px-toggle-form-btn"${plan ? ' style="margin-top: var(--space-3);"' : ""} data-guide-target="add-one"
                 aria-expanded="${showAddForm}"
                 aria-controls="px-add-form-wrap">
           ${showAddForm ? "Cancel" : "+ Add an exercise"}
@@ -267,7 +274,7 @@ export function render() {
         <div id="px-add-form-wrap" class="${showAddForm ? "" : "hidden"}" aria-live="polite">
           ${renderAddForm()}
         </div>
-        <button class="btn ${quiet} btn-full" id="px-import-btn" data-guide-target="add-plan">Add a plan you already have</button>
+        ${plan ? "" : `<button class="btn ${quiet} btn-full" id="px-import-btn" data-guide-target="add-plan">Add a plan you already have</button>`}
       </div>
 
 ${plan ? "" : `      <!-- ── Bottom back button ───────────────────────────────────────────── -->
