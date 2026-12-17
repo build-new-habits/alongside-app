@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 17 Dec 2026 v794
+ *
+ * v794 - N10 and N11 (Graeme, 17 Dec): My exercises' player counts intervals ("30s hard, 60s easy, repeat": the part and its time left, a chime and a buzz at each change); a day in Your week can hold a list of My exercises as well, and Home shows it that day. One new file in the precache: js/data/intervals.js.
+ *
  * 17 Dec 2026 v793
  *
  * v793 - N9's answers (Graeme, 17 Dec): on a Quite sore day, My exercises says which of your own moves work that area, gently ("go by how it feels"); without the yes to health answers, the line about a plan's notes comes first on Here's what I read. No new files.
@@ -4491,7 +4495,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v793";
+const CACHE_NAME = "alongside-v794";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4547,7 +4551,7 @@ const SHELL_HASHES = {
   "./css/components/equipment-modal.css": "923c72d2dadb57c3",
   "./css/components/morning-session.css": "88a53b15036d446d",
   "./css/components/settings-library.css": "6e8065c1fb782ba8",
-  "./css/components/workout.css": "07c2fe0fc62befd3",
+  "./css/components/workout.css": "536639f024d29043",
   "./css/layouts/app-shell.css": "a7b24b10fea16cc7",
   "./css/layouts/goal-setup.css": "32ded4f3cacc0b13",
   "./css/layouts/onboarding.css": "9dd282cf6249ceae",
@@ -4558,7 +4562,7 @@ const SHELL_HASHES = {
   "./css/components/finish.css": "c33e298d5fcb92ae",
   "./js/app.js": "cfeebab30d0efd5a",
   "./js/router.js": "c31cedf779fc08cd",
-  "./js/store.js": "5dd4d3696af223d4",
+  "./js/store.js": "f1055d4ff03d7af3",
   "./js/session-log.js": "6134de4315842e05",
   "./js/exercise-feedback.js": "adba8549f444da2a",
   "./js/exercise-card.js": "87af7a5668137593",
@@ -4645,12 +4649,12 @@ const SHELL_HASHES = {
   "./js/data/health-consent-covers.js": "6698a3e50672cbbe",
   "./js/data/kind-colours.js": "f247edabfec2fd3d",
   "./js/data/line-icons.js": "ac72317a529cf62b",
-  "./js/data/week-shape-model.js": "297ca0a8bc2d4ac4",
+  "./js/data/week-shape-model.js": "9d234a4c9bd4b345",
   "./js/data/week-shape.js": "57cc6aa85210d710",
   "./js/data/warm-views.js": "73c268f74f004e8e",
-  "./js/views/your-week.js": "7ea442255094e566",
+  "./js/views/your-week.js": "8798c7824d6dc414",
   "./js/data/plan-reader.js": "80b81d7cec59104f",
-  "./js/views/plan-import.js": "7b1f1f06322cc4fb",
+  "./js/views/plan-import.js": "bb8ed936f5b13db5",
   "./js/views/change-today.js": "b70f2fb6db2e3d6b",
   "./js/views/my-move.js": "f5cc6ef9349a3647",
   "./js/views/free-home.js": "c5bbe902e42f5b09",
@@ -4665,7 +4669,8 @@ const SHELL_HASHES = {
   "./js/views/plan-link-send.js": "3ff250ad15bd0c01",
   "./js/views/plan-link-back.js": "d544b32f9fcd26f7",
   "./js/data/week-changes.js": "1bd0a7a6db2c338f",
-  "./js/data/little-and-often.js": "d2a58b81a37c1801",
+  "./js/data/little-and-often.js": "0e22119a33e9ff0d",
+  "./js/data/intervals.js": "4a2fd3a5c2194a02",
   "./js/data/day-sets.js": "de4e63ad7a6a23b5",
   "./js/data/sore-rule.js": "cb37298d700aa7b5",
   "./js/data/stretch-stiffness.js": "10641aac0b9f28be",
@@ -4673,7 +4678,7 @@ const SHELL_HASHES = {
   "./js/data/pdf-lite.js": "b924b197ae7f46fe",
   "./js/views/plan-share.js": "901020147b5edeee",
   "./js/guide.js": "5a0fdd80790faafe",
-  "./js/data/guides.js": "870c64d5a9bebb39",
+  "./js/data/guides.js": "65bcc55e8b04317a",
   "./js/views/help.js": "ff928fdffd2b7699",
   "./css/components/help.css": "1ea3aee117dc9aee",
   "./css/components/your-week.css": "976588b9f88022e4",
@@ -4756,7 +4761,7 @@ const SHELL_HASHES = {
   "./js/views/journal-entry.js": "dd38e795ee54e7d7",
   "./js/views/gym-programme.js": "a341ff09f79ce649",
   "./js/views/prescribed.js": "58fdb3f2751f35d6",
-  "./js/views/prescribed-session.js": "c88869c1c0b88f54",
+  "./js/views/prescribed-session.js": "36e72121dd92ab3b",
   "./js/views/quiet-session.js": "b1306407a0008bc0",
   "./js/views/breathing-session.js": "7e26e3e6d3249d62",
   "./js/views/morning-session.js": "3524eea608bf2a87",
@@ -5046,6 +5051,7 @@ const SHELL_URLS = [
   "./js/views/plan-link-back.js",
   "./js/data/week-changes.js",
   "./js/data/little-and-often.js",
+  "./js/data/intervals.js",
   "./js/data/day-sets.js",
   "./js/data/sore-rule.js",
   "./js/data/stretch-stiffness.js",
