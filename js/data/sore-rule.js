@@ -1,5 +1,10 @@
 /**
  * js/data/sore-rule.js
+ * 17 Dec 2026 v2
+ * v2 - N9 Q6 (Graeme, 17 Dec: "Agreed"). On a Quite sore day an exercise marked
+ *   for that area when Bad is named too, softly (soft: true): the player says
+ *   go by how it feels; nothing is hidden or blocked. A move marked for the
+ *   area's level today is named as before. Each hit carries that level.
  * 15 Nov 2026 v1
  *
  * P-31 (review, 15 Nov). The one rule for "this exercise works a sore area
@@ -16,7 +21,7 @@
  */
 
 import { store } from "../store.js";
-import { getActiveConditionIds, getConditionName } from "./conditions.js";
+import { getActiveConditionIds, getConditionName, soreLevel } from "./conditions.js";
 import { EXERCISES } from "./exercises/index.js";
 
 const byId = new Map(EXERCISES.map(e => [e.id, e]));
@@ -26,8 +31,14 @@ export function soreConditionFor(ex) {
   if (!ex || !ex.exerciseId) return null;
   const full = byId.get(ex.exerciseId);
   if (!full || !full.contraindications?.length) return null;
-  const activeIds = getActiveConditionIds(store.get("conditions") || [], store.get("conditionPainScores") || {});
+  const conds = store.get("conditions") || [], scores = store.get("conditionPainScores") || {};
+  const activeIds = getActiveConditionIds(conds, scores);
+  const base = c => c.replace(/-acute$|-subacute$/, "");
+  const levelOf = c => soreLevel(scores[base(c)]) || "a-little";
   const hit = full.contraindications.find(c => activeIds.includes(c));
-  if (!hit) return null;
-  return { conditionName: getConditionName(hit.replace(/-acute$|-subacute$/, "")) };
+  if (hit) return { conditionName: getConditionName(base(hit)), level: levelOf(hit) };
+  // v2, N9 Q6. Quite sore: the moves marked for Bad, named softly.
+  const quite = full.contraindications.find(c => /-acute$/.test(c) && conds.includes(base(c)) && soreLevel(scores[base(c)]) === "quite-sore");
+  if (quite) return { conditionName: getConditionName(base(quite)), level: "quite-sore", soft: true };
+  return null;
 }

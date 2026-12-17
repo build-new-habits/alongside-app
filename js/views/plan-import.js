@@ -1,5 +1,12 @@
 /**
  * js/views/plan-import.js
+ * 17 Dec 2026 v7
+ *
+ * v7 - N9 Q2 (Graeme, 17 Dec: "Agreed"). Without the yes to health answers,
+ *   the line saying a plan's notes aren't kept is at the top of Here's what I
+ *   read, before anything is ticked (it was at the bottom). The rule itself
+ *   is unchanged.
+ *
  * 17 Dec 2026 v6
  *
  * v6 - N9 PHYSIO-WALK (Graeme, 16 Dec). (e) LIST-WORDS: Here's what I read
@@ -151,6 +158,7 @@ export function PlanImportView(router) {
       ${header("Back", "paste")}
       <h1 class="yw-title" tabindex="-1">Here's what I read</h1>
       <p class="yw-sub">${n} exercise${n === 1 ? "" : "s"} in ${plan.days.length} ${plan.days.length === 1 ? "list" : "lists"}. The ticked ones go into My exercises, each list under its own name. Amounts are sets x reps, or sets x seconds.</p>
+      ${!healthAllowed() && plan.days.some(d => d.items.some(i => i.note)) ? `<p class="yw-note" id="pi-notes-kept">Notes from the plan are kept only if you have said I can keep health answers, as with notes you type into My exercises.</p>` : ""}
       ${!plan.readable ? `
         <section class="look-card yw-card" aria-labelledby="pi-hard-h">
           <h2 class="yw-card__h" id="pi-hard-h">I couldn't read much of this</h2>
@@ -174,7 +182,6 @@ export function PlanImportView(router) {
           <summary>Not taken in (${plan.notRead.length})</summary>
           <ul>${plan.notRead.map(l => `<li>${esc(l)}</li>`).join("")}</ul>
         </details>` : ""}
-      ${!healthAllowed() && plan.days.some(d => d.items.some(i => i.note)) ? `<p class="yw-hint">Notes from the plan are kept only if you have said I can keep health answers, as with notes you type into My exercises.</p>` : ""}
       <p class="yw-error" id="pi-error" role="alert">${esc(error)}</p>
       <button class="btn btn-primary btn-large btn-full" id="pi-add" data-guide-target="add-ticked">Add the ticked ones to My exercises</button>`;
   }

@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 17 Dec 2026 v793
+ *
+ * v793 - N9's answers (Graeme, 17 Dec): on a Quite sore day, My exercises says which of your own moves work that area, gently ("go by how it feels"); without the yes to health answers, the line about a plan's notes comes first on Here's what I read. No new files.
+ *
  * 17 Dec 2026 v792
  *
  * v792 - N9 PHYSIO-WALK (Graeme, 16 Dec, after his own walkthrough with a physio's plan): a session at home never uses gym kit (with no home kit it's bodyweight, and one line says where to add what's at home); Start your Plan asks for your physio's lists before your week; on the Plan, My exercises puts Add a plan you already have first; a pasted plan's parts are called lists; a list done every day goes On Home, and the app now says so; with accounts on (still off), the privacy words say what the account keeps. No new files.
@@ -4487,7 +4491,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v792";
+const CACHE_NAME = "alongside-v793";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4646,7 +4650,7 @@ const SHELL_HASHES = {
   "./js/data/warm-views.js": "73c268f74f004e8e",
   "./js/views/your-week.js": "7ea442255094e566",
   "./js/data/plan-reader.js": "80b81d7cec59104f",
-  "./js/views/plan-import.js": "348771c44453f024",
+  "./js/views/plan-import.js": "7b1f1f06322cc4fb",
   "./js/views/change-today.js": "b70f2fb6db2e3d6b",
   "./js/views/my-move.js": "f5cc6ef9349a3647",
   "./js/views/free-home.js": "c5bbe902e42f5b09",
@@ -4663,7 +4667,7 @@ const SHELL_HASHES = {
   "./js/data/week-changes.js": "1bd0a7a6db2c338f",
   "./js/data/little-and-often.js": "d2a58b81a37c1801",
   "./js/data/day-sets.js": "de4e63ad7a6a23b5",
-  "./js/data/sore-rule.js": "f6ea51d828be37f0",
+  "./js/data/sore-rule.js": "cb37298d700aa7b5",
   "./js/data/stretch-stiffness.js": "10641aac0b9f28be",
   "./js/data/plan-share.js": "1ae5d91c8d494b80",
   "./js/data/pdf-lite.js": "b924b197ae7f46fe",
@@ -4752,7 +4756,7 @@ const SHELL_HASHES = {
   "./js/views/journal-entry.js": "dd38e795ee54e7d7",
   "./js/views/gym-programme.js": "a341ff09f79ce649",
   "./js/views/prescribed.js": "58fdb3f2751f35d6",
-  "./js/views/prescribed-session.js": "a292ac55664a28ca",
+  "./js/views/prescribed-session.js": "c88869c1c0b88f54",
   "./js/views/quiet-session.js": "b1306407a0008bc0",
   "./js/views/breathing-session.js": "7e26e3e6d3249d62",
   "./js/views/morning-session.js": "3524eea608bf2a87",

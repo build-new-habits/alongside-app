@@ -1,5 +1,14 @@
 /**
  * tools/verify-physio-walk.mjs
+ * 17 Dec 2026 v2
+ *
+ * v2 - N9's answers (Graeme, 17 Dec: "Yes. Agreed with all above").
+ *   G  Q6: on a Quite sore day, a move marked for that area when Bad is
+ *      named softly in My exercises' player (and on Home's row); at Bad, as
+ *      before; nothing hidden or blocked.
+ *   H  Q2: without the yes to health answers, the line saying notes aren't
+ *      kept is at the top of Here's what I read, before anything is ticked.
+ *
  * 17 Dec 2026 v1
  *
  * N9 PHYSIO-WALK (Graeme, 16 Dec 2026, after resetting the app and adding a
@@ -242,6 +251,56 @@ ok("Fpc3. control: Monday is My exercises, Which of My exercises shown", /Which 
 ok("F2. a day's My exercises choice: the line", EVERY.test(yw), yw.slice(0, 500));
 await click($('[data-kind="session"]'));
 ok("F3. a session day: no line", !EVERY.test(txt(main)));
+
+// ── G ────────────────────────────────────────────────────────────────────
+console.log("\nG - Q6: a Quite sore day names the moves that work the area, softly");
+const SR = await import(B + "data/sore-rule.js");
+const own = (id, n) => ({ id: "px-" + id, exerciseId: id, name: n, sets: 2, reps: "8", group: "Daily Hips and Back" });
+const LIST = [own("bird-dog", "Bird Dog"), own("goblet-squat", "Goblet Squat")];
+function soreDay(score) {
+  fixture("personal", { prescribedExercises: LIST, conditions: ["lower-back"], conditionPainScores: score == null ? {} : { "lower-back": score } });
+}
+const SOFT = /Your lower back is quite sore today\. This one works it, so go by how it feels\./;
+const FIRM = /You said your lower back is sore, and this one usually loads it\. You might leave it today\./;
+soreDay(6);
+const q = SR.soreConditionFor(LIST[0]);
+ok("G1. Quite sore: Bird Dog (marked for a Bad lower back) is named, softly", !!q && q.soft === true && /lower back/i.test(q.conditionName), JSON.stringify(q));
+ok("G2. Quite sore: Goblet Squat (not marked for the back) is not", SR.soreConditionFor(LIST[1]) === null);
+soreDay(8);
+const b = SR.soreConditionFor(LIST[0]);
+ok("G3. Bad: named as before, not softly", !!b && !b.soft, JSON.stringify(b));
+soreDay(null);
+ok("Gpc. control: nothing sore, nothing named", SR.soreConditionFor(LIST[0]) === null);
+async function playFirst(score) {
+  soreDay(score);
+  main.innerHTML = ""; await router.navigate("prescribed-session"); await wait(80);
+  if (router.currentView === "red-flag") {   // the three safety questions, answered as a person would
+    for (const n of ["q1", "q2", "q3"]) await change($(`input[name="${n}"][value="no"]`), true);
+    await click([...$$("button")].find(x => txt(x) === "Continue"), 120);
+  }
+  const ack = $("#ps-ack-box, input[type=checkbox]"); if (ack && !ack.checked) await change(ack, true);
+  const go = [...$$("button")].find(x => /Start the session|^Start$/.test(txt(x))); if (go) await click(go, 120);
+  return txt(main);
+}
+let pl = await playFirst(6);
+ok("Gpc2. control: the player shows Bird Dog", /Bird Dog/.test(pl), pl.slice(0, 300));
+ok("G4. the player, Quite sore: the soft line", SOFT.test(pl) && !FIRM.test(pl), pl.slice(0, 400));
+pl = await playFirst(8);
+ok("G5. the player, Bad: the line as before", FIRM.test(pl) && !SOFT.test(pl), pl.slice(0, 400));
+
+// ── H ────────────────────────────────────────────────────────────────────
+console.log("\nH - Q2: the notes line comes first when health answers are a no");
+const HC = await import(B + "data/health-consent.js");
+fixture("personal");
+HC.declineHealthConsent();
+main.innerHTML = ""; await router.navigate("plan-import"); await wait(60);
+await change($("#pi-text"), PLAN);
+await click($("#pi-read"));
+const kept = $("#pi-notes-kept");
+ok("Hpc. control: Here's what I read, with health answers a no", /Here's what I read/.test(txt(main)) && HC.healthAllowed() === false);
+ok("H1. the line is there", !!kept && /Notes from the plan are kept only if you have said I can keep health answers/.test(txt(kept)));
+ok("H2. before the first tick", !!kept && !!$("[data-take]") && !!(kept.compareDocumentPosition($("[data-take]")) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING));
+ok("H3. and said once", $$(".yw-hint, .yw-note").filter(e => /Notes from the plan are kept only/.test(txt(e))).length === 1);
 
 console.log(`\n${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);
