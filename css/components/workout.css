@@ -1,6 +1,7 @@
 /* ============================================
    WORKOUT STYLES
    css/components/workout.css
+   17 Dec 2026 v27 (N10 INTERVALS: .ps-interval, the part and its time left)
    24 Nov 2026 v26
 
    v26 - P-46 S5 PLAYER: the one-screen card (.exercise-card--one) and
@@ -2051,6 +2052,11 @@ button.ps-row:focus-visible { outline: 3px solid var(--color-border-focus); outl
 .ps-timer--done { border-color: var(--color-success, #34d399); }
 .ps-timesup { margin: 0; font-weight: 700; font-size: var(--text-lg); color: var(--color-success, #34d399); }
 .ps-timer-btn { min-width: min(260px, 100%); }
+/* N10 INTERVALS. The part and its time left, under the timer; the plan in words. */
+.ps-interval { margin: var(--space-2, 8px) 0 0; font-size: var(--text-xl); font-weight: 700; text-align: center; }
+.ps-interval__word { color: var(--color-primary); }
+.ps-interval__left { font-variant-numeric: tabular-nums; }
+.ps-interval__plan { margin: var(--space-1, 4px) 0 var(--space-3, 12px); color: var(--color-text-secondary); font-size: var(--text-sm); text-align: center; }
 .ps-count { padding: var(--space-3, 12px) 0; }
 .ps-count__n { font-size: var(--text-4xl); font-weight: 700; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
 .ps-count__l { color: var(--color-text-secondary); font-size: var(--text-sm); }

@@ -1,5 +1,12 @@
 /**
  * js/data/little-and-often.js
+ * 17 Dec 2026 v7
+ *
+ * v7 - N11 DAY-PLUS-LIST. homeItems(): the list Your week gives today
+ *   (weekShape.lists) comes first in Little and often, said "In your week
+ *   today", whether or not it is On Home. EVERY_DAY_LINE now also says a list
+ *   for some days can go with those days, in Your week.
+ *
  * 17 Dec 2026 v6
  *
  * v6 - N9 PHYSIO-WALK (f) EVERY-DAY-POINTER. EVERY_DAY_LINE: the one line,
@@ -60,7 +67,7 @@ import { soreConditionFor } from "./sore-rule.js";
 
 export const MAX_ON_HOME_SHOWN = 3;
 /** N9 (f). A day in Your week holds one thing; a list done every day goes On Home. */
-export const EVERY_DAY_LINE = "A list you do every day goes On Home, in My exercises. It then shows every day, as well as that day's session.";
+export const EVERY_DAY_LINE = "A list you do every day goes On Home, in My exercises. A list for some days can go with those days, in Your week.";
 
 export const ON_HOME_CHOICES = [
   { id: "off", label: "Not on Home" },
@@ -142,7 +149,7 @@ export function turnFor(part, d = new Date()) {
 
 /** Home's line under a list: how many, when, and (P-37) which comes next. */
 export function homeItemLine(i) {
-  const when = { morning: "This morning", evening: "This evening", any: "" };
+  const when = { morning: "This morning", evening: "This evening", any: "", day: "In your week today" };
   return [`${i.count} exercise${i.count === 1 ? "" : "s"}`, when[i.when], i.next ? `${i.next} next` : ""].filter(Boolean).join(" \u00b7 ");
 }
 
@@ -161,14 +168,17 @@ export function homeItems(d = new Date()) {
   const days = store.get("onHomeDays") || {};
   const onDay = part ? groups.filter(g => choices[g] === part && Array.isArray(days[g]) && days[g].includes(_key(d))) : [];
   const turn = part ? turnFor(part, d) : null;
-  const ordered = [...onDay, ...(turn ? [turn.group] : []), ...groups.filter(g => choices[g] === "any")]
+  // N11. The list Your week gives today, first, On Home or not.
+  const wl = ((store.get("weekShape") || {}).lists || {})[_key(d)];
+  const weekList = wl && ownGroups().includes(wl) ? wl : null;
+  const ordered = [...new Set([...(weekList ? [weekList] : []), ...onDay, ...(turn ? [turn.group] : []), ...groups.filter(g => choices[g] === "any")])]
     .slice(0, MAX_ON_HOME_SHOWN);
   const all = store.get("prescribedExercises") || [];
   return ordered.map(group => {
     const items = all.filter(e => e.group === group);
     return {
       group,
-      when: choices[group],
+      when: group === weekList ? "day" : choices[group],
       next: turn && turn.group === group ? turn.next : null,
       count: items.length,
       done: items.length > 0 && items.every(e => store.ownDoneToday(e)),

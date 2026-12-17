@@ -1,5 +1,13 @@
 /**
  * tools/verify-physio-walk.mjs
+ * 17 Dec 2026 v3
+ *
+ * v3 - N11 DAY-PLUS-LIST (Graeme, 17 Dec: Q5 "A"). Re-pointed, not loosened:
+ *   F's line now also says a list for some days can go with those days, in
+ *   Your week, and on a day's screen it sits with And a list from My
+ *   exercises, on any kind of day, so F3 asserts it there on a session day
+ *   (it asserted no line, because a day then held one thing only).
+ *
  * 17 Dec 2026 v2
  *
  * v2 - N9's answers (Graeme, 17 Dec: "Yes. Agreed with all above").
@@ -236,7 +244,7 @@ ok("E5. Graeme's result: 55 of 56 ticked", ticked === 55 && $$("[data-take]").le
 ok("E6. and one Which is it?", $$("fieldset.pi-choose").length === 1, String($$("fieldset.pi-choose").length));
 
 console.log("\nF - EVERY-DAY-POINTER: a list done every day goes On Home");
-const EVERY = /A list you do every day goes On Home, in My exercises\. It then shows every day, as well as that day's session\./;
+const EVERY = /A list you do every day goes On Home, in My exercises\. A list for some days can go with those days, in Your week\./;
 ok("Fpc. control: no pointer before adding", !EVERY.test(rv));
 await click($("#pi-add"));
 const dn = txt(main);
@@ -250,7 +258,7 @@ const yw = txt(main);
 ok("Fpc3. control: Monday is My exercises, Which of My exercises shown", /Which of My exercises/.test(yw), yw.slice(0, 300));
 ok("F2. a day's My exercises choice: the line", EVERY.test(yw), yw.slice(0, 500));
 await click($('[data-kind="session"]'));
-ok("F3. a session day: no line", !EVERY.test(txt(main)));
+ok("F3. a session day: the line, with And a list from My exercises", EVERY.test(txt(main)) && /And a list from My exercises/.test(txt(main)));
 
 // ── G ────────────────────────────────────────────────────────────────────
 console.log("\nG - Q6: a Quite sore day names the moves that work the area, softly");

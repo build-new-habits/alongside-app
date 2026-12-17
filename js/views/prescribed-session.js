@@ -1,6 +1,15 @@
 /**
  * prescribed-session.js - My exercises, played
  *
+ * 17 Dec 2026 v23
+ *
+ * v23 - N10 INTERVALS (N9 Q4; Graeme, 17 Dec). A timed exercise with
+ *   intervals (data/intervals.js: stored, or read from an older note) shows
+ *   the part and its time left under the timer, and the plan in words below.
+ *   The same true-time clock; at each change, the timer chime (as the
+ *   person's settings say), a short buzz and one spoken line. The words stay
+ *   on screen.
+ *
  * 17 Dec 2026 v22
  *
  * v22 - N9 Q6 (Graeme, 17 Dec). On a Quite sore day, a move marked for that
@@ -243,6 +252,7 @@ import { EXERCISES } from "../data/exercises/index.js";
 import { renderFigure } from "../figures.js";
 import { soreConditionFor } from "../data/sore-rule.js";
 import { runClock, stopClock } from "../session-clock.js";   // N0 TIMER-CLOCK
+import { intervalsFor, intervalAt, intervalsLine, INTERVAL_WORDS } from "../data/intervals.js";   // N10
 
 /** BUNDLE-TRUE. Text the person typed (or a file brought) is text, never markup. */
 function _esc(s) {
@@ -276,6 +286,8 @@ let timerStarted  = false;
 // out. sheetOpen: the list over the exercise.
 let phase     = "list";
 let timerDone = false;
+// N10. The exercise's intervals (or null), its whole time, and the part last shown.
+let _iv = null, _ivTotal = 0, _ivLast = -1;
 let sheetOpen = false;
 // The app's own safety line, word for word (Today's plan says it the same).
 const HURT_LINE = "If something hurts \u2014 sharp, or building as you go \u2014 stop that one. Aching afterwards is normal.";
@@ -388,6 +400,30 @@ function _rows(whole, current, jump = false) {
   }).join("")}</ul>`;
 }
 
+/** N10. Which part of the intervals, and its time left; the plan in words below. */
+function renderIntervals(parts, total) {
+  const at = intervalAt(parts, total - (timeRemaining || total));
+  return `<p class="ps-interval"><span class="ps-interval__word" id="ps-int-word">${INTERVAL_WORDS[at.word]}</span> <span class="ps-interval__left" id="ps-int-left">${formatTime(at.left)}</span></p>
+        <p class="ps-interval__plan">${intervalsLine(parts)}</p>
+        <p class="sr-only" role="status" id="ps-int-status"></p>`;
+}
+
+/** N10. On each tick: the part and its time left; at a change, the chime, a short buzz and one spoken line. */
+function updateIntervals() {
+  if (!_iv) return;
+  const at = intervalAt(_iv, _ivTotal - timeRemaining);
+  const w = document.getElementById("ps-int-word"), l = document.getElementById("ps-int-left");
+  if (w) w.textContent = INTERVAL_WORDS[at.word];
+  if (l) l.textContent = formatTime(at.left);
+  if (_ivLast !== -1 && at.index !== _ivLast && timeRemaining > 0) {
+    playTimerChime();
+    if ("vibrate" in navigator) navigator.vibrate(150);
+    const s = document.getElementById("ps-int-status");
+    if (s) s.textContent = `Now ${INTERVAL_WORDS[at.word].toLowerCase()}, ${formatTime(at.left)}.`;
+  }
+  _ivLast = at.index;
+}
+
 /** P-36. One screen an exercise: the timer or the count at the top. */
 function renderExercise(whole, active) {
   const ex         = active[currentIndex];
@@ -399,6 +435,7 @@ function renderExercise(whole, active) {
   // TIME-1. The one resolver.
   const holdSecs   = resolveTiming(ex, ex.reps).seconds;
   const hasTimer   = holdSecs !== null;
+  const ivs        = hasTimer ? intervalsFor(ex) : null;   // N10
   const contraFlag = _checkContraindication(ex);
   const fullEx     = _fullOf(ex);
   const left       = timerInterval ? "Running" : timerDone ? "Time\u2019s up" : timerStarted ? "Paused" : "Ready";
@@ -408,6 +445,7 @@ function renderExercise(whole, active) {
         <div class="timer-circle ps-timer${timerDone ? " ps-timer--done" : ""}">
           <span class="timer-value" id="ps-timer-display" aria-label="${timerDone ? "Time\u2019s up" : left}">${timerDone ? "\u2713" : formatTime(timeRemaining || holdSecs)}</span>
         </div>
+        ${!timerDone && ivs ? renderIntervals(ivs, holdSecs) : ""}
         ${timerDone ? `<p class="ps-timesup" role="status">Time\u2019s up.</p>` : `
         <button class="btn btn-large ${timerStarted && timerInterval ? "btn-secondary" : "btn-primary"} ps-timer-btn" id="ps-timer-btn">
           ${!timerStarted ? "Start the timer" : (timerInterval ? "Pause" : "Carry on")}
@@ -606,6 +644,8 @@ export function onMount() {
 
   const holdSecs = resolveTiming(ex, ex.reps).seconds;
   if (holdSecs && !timerDone) { timeRemaining = timeRemaining || holdSecs; updateTimerDisplay(); }
+  _iv = holdSecs ? intervalsFor(ex) : null; _ivTotal = holdSecs || 0;
+  if (_iv) _ivLast = intervalAt(_iv, _ivTotal - timeRemaining).index;
 
   document.getElementById("ps-exit-btn")?.addEventListener("click", () => {
     if (confirm("Exit session? Your progress on completed exercises will be saved.")) {
@@ -668,6 +708,7 @@ function startTimer() {
     if (timeRemaining > 0) {
       timeRemaining = left;
       updateTimerDisplay();
+      updateIntervals();   // N10
     } else {
       stopClock(timerInterval);
       timerInterval = null;

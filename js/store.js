@@ -6,9 +6,19 @@ import { consentCovers } from "./data/health-consent-covers.js";
 import { RETIRED_CONDITIONS } from "./data/scope-statement.js";
 import { sanitizeWeekShape, sanitizeWeekDayRequest, sanitizeOnHome, sanitizeWeekChanges, sanitizeOnHomeDays, sanitizeOnHomeTurns, sanitizeDaySetChoices } from "./data/week-shape-model.js";
 import { validateWeightTarget } from "./data/weight-targets.js";
+import { sanitizeIntervals } from "./data/intervals.js";
 
 /**
  * store.js - Data persistence layer
+ * 17 Dec 2026 v146
+ *
+ * v146 - N10 INTERVALS (Schema v1.149). prescribedExercises entries may carry
+ *   `intervals`: 2 to 4 parts { secs, word }, played in turn by My exercises'
+ *   player. Cleaned on load (data/intervals.js sanitizeIntervals): anything
+ *   else is dropped from the entry. A timing, not a health answer: Delete my
+ *   health answers leaves it (it takes notes, as before). Schema v1.150 (N11):
+ *   weekShape.lists, cleaned by sanitizeWeekShape (week-shape-model.js v10).
+ *
  * 15 Dec 2026 v145
  *
  * v145 - N8 GIFT-PLAN (Schema v1.148). account.gift: true when Build New
@@ -1709,7 +1719,10 @@ export const store = {
       progressLog:         Array.isArray(saved.progressLog)
                              ? saved.progressLog.map(e => { if (!e || typeof e !== 'object' || !('conditionScores' in e)) return e; const { conditionScores, ...rest } = e; return rest; })
                              : [],
-      prescribedExercises: Array.isArray(saved.prescribedExercises) ? saved.prescribedExercises : [],
+      // v146, N10. An entry's intervals are kept only when they are sound.
+      prescribedExercises: Array.isArray(saved.prescribedExercises)
+                             ? saved.prescribedExercises.map(e => { if (!e || typeof e !== 'object' || !('intervals' in e)) return e; const iv = sanitizeIntervals(e.intervals); const { intervals, ...rest } = e; return iv ? { ...rest, intervals: iv } : rest; })
+                             : [],
       // W4-8. No sore-area answer is kept with a session (it made a
       // session-by-session record of a sore area). Dropped from old entries.
       activityLog:         Array.isArray(saved.activityLog)

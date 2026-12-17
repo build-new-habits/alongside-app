@@ -1,5 +1,10 @@
 /**
  * js/data/guides.js
+ * 17 Dec 2026 v19
+ *
+ * v19 - N11. B1's I do one of these every day also says where a list for
+ *   some days goes (Your week › the day › And a list from My exercises).
+ *
  * 17 Dec 2026 v18
  *
  * v18 - N9 PHYSIO-WALK. Guides whose screens changed: B1 says each list's
@@ -429,7 +434,7 @@ export const GUIDES = Object.freeze([
       { q: "It got an exercise wrong", answer: "Where it asks **Which is it?**, choose the right one, or untick it." },
       { q: "Some of my exercises weren’t added", answer: "Only ticked ones are added. Paste your plan again and tick them, or choose under **Which is it?**. A list with the same name is replaced, so nothing doubles up." },
       { q: "How do I fit it into my days?", guide: "B5" },
-      { q: "I do one of these every day", answer: "A list you do every day goes **On Home**, in My exercises. It then shows every day, as well as that day’s session." },
+      { q: "I do one of these every day", answer: "A list you do every day goes **On Home**, in My exercises. A list for some days can go with those days: in **Your week**, tap the day, then choose it under **And a list from My exercises**." },
       { q: "I see See the Plan instead", answer: "Adding a plan is part of the Plan." },
     ],
   },
