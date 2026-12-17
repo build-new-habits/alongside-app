@@ -1,6 +1,12 @@
 /**
  * prescribed-session.js - My exercises, played
  *
+ * 17 Dec 2026 v22
+ *
+ * v22 - N9 Q6 (Graeme, 17 Dec). On a Quite sore day, a move marked for that
+ *   area when Bad is named softly: "Your lower back is quite sore today. This
+ *   one works it, so go by how it feels." (sore-rule.js v2). At Bad, as before.
+ *
  * 04 Dec 2026 v21
  *
  * v21 - N0 TIMER-CLOCK. The countdown keeps true time, in the background
@@ -443,7 +449,9 @@ function renderExercise(whole, active) {
 
       ${contraFlag ? `
         <div class="ps-contra-flag" role="status">
-          <p>You said your ${_esc(contraFlag.conditionName.toLowerCase())} is sore, and this one usually loads it. You might leave it today.</p>
+          <p>${contraFlag.soft
+            ? `Your ${_esc(contraFlag.conditionName.toLowerCase())} is quite sore today. This one works it, so go by how it feels.`
+            : `You said your ${_esc(contraFlag.conditionName.toLowerCase())} is sore, and this one usually loads it. You might leave it today.`}</p>
         </div>` : ""}
 
       ${target}
