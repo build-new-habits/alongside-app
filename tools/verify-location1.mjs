@@ -1,5 +1,14 @@
 /**
  * tools/verify-location1.mjs
+ * 17 Dec 2026 v3
+ *
+ * v3 - N9 PHYSIO-WALK (c) HOME-KIT (Graeme, 16 Dec). Re-pointed, not
+ *   loosened: 1e asserted that an empty HOME list borrowed the gym list,
+ *   which is the fault Graeme found (a Seated Cable Row in his first
+ *   session at home). 1e now asserts the opposite for home (bodyweight,
+ *   noHomeKit set), and 1e2 keeps the fallback where it is safe: an empty
+ *   gym list starts from the home kit. Stricter, not looser.
+ *
  * 28 Sep 2026 v2
  *
  * v2 - SMOOTH-P2a. Test 5 follows the screen from three cards to one
@@ -112,11 +121,17 @@ ok("1d. null is treated as HOME, the safe direction",
 // The fallback, and its limit.
 localStorage.clear(); store.init();
 store.set("homeEquipment", []); store.set("gymEquipment", GYM);
-ok("1e. an empty list falls back to the other one",
-   SB.equipmentForLocation("home").list.length === GYM.length &&
-   SB.equipmentForLocation("home").usingFallback === true,
-   "somebody who filled in one list and not the other gets an unexplained " +
-   "bodyweight session");
+ok("1e. an empty HOME list never borrows the gym list: bodyweight, and it says why",
+   SB.equipmentForLocation("home").list.length === 0 &&
+   SB.equipmentForLocation("home").usingFallback === false &&
+   SB.equipmentForLocation("home").noHomeKit === true,
+   "N9: a cable row proposed in a kitchen; home kit can go to a gym, never the reverse");
+store.set("homeEquipment", HOME); store.set("gymEquipment", []);
+ok("1e2. an empty GYM list still starts from the home kit (the safe direction)",
+   SB.equipmentForLocation("gym").list.join() === HOME.join() &&
+   SB.equipmentForLocation("gym").usingFallback === true,
+   "somebody who filled in home and not gym gets an unexplained bodyweight session at the gym");
+store.set("homeEquipment", []); store.set("gymEquipment", GYM);
 ok("1f. but outside never falls back",
    SB.equipmentForLocation("outside").list.length === 0,
    "empty outside is a fact, not a gap");

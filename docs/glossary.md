@@ -1,5 +1,7 @@
 # Alongside: Move — Glossary
-## 25 Nov 2026 v15
+## 17 Dec 2026 v16
+
+v16 - N9 PHYSIO-WALK (Graeme, 16 Dec). A pasted plan's parts are **lists**, not days. *Start your Plan*: your physio's lists before *Plan your week*.
 
 v15 - P-46 Free and first (Graeme, 24 Nov: *"no one needs a lecture or a sermon"*). Getting started's words, Free Home's ways in, Part of the Plan, the one-screen player, and decision 8: about 15 words before the first button.
 
@@ -52,6 +54,7 @@ Taken from the words on every screen (`node tools/chromium-words.mjs`, 95 screen
 | A movement somebody would rather have less of | **Less often** | Not a fan, skip (as a name) | One store record with Skip's: `exercisePreferences` `'less'` |
 | A movement somebody never wants again | **Not again** | Never show me this | Decision 2, settled. Settings › How you like things says it and undoes it. One store record: `exercisePreferences` `'avoid'` |
 | The Plan Home row of short lists from My exercises | **Little and often** | snack, routine (as its name) | P-31. "Snack" stays the word for the trend's 10-minute snack (P-20); a person's own list may be called anything |
+| A named part of a plan pasted into Add a plan you already have (Coffee Snack, Session A) | **list** | day (for a part of a plan) | N9. *Here's what I read* says *56 exercises in 8 lists* and *Name for this list*. A day is a day of Your week, which holds one thing; a list done every day goes **On Home** |
 | The choice on a list in My exercises | **On Home**: **Not on Home**, **Any time**, **Mornings**, **Evenings** | Pin, Show on Home | P-31. Store: `myExercisesOnHome` |
 | The link under the Today card, and its screen | **Change today** | Edit today, Swap day | P-31. This week only; Your week stays as planned. Store: `weekChanges` |
 | Change today's choices | **Do it another day**, **Catch up**, **Little and often instead**, **Rest today**, **Something else** | Swap or Move as choices | P-31. *Which day instead?* says per day "Swaps with …" or "Rest day · moves here". Home's line after a change has **Undo** |
@@ -69,7 +72,7 @@ Taken from the words on every screen (`node tools/chromium-words.mjs`, 95 screen
 | Undoing their changes | **Put back my old list** | Undo, Revert, Restore | P-44. 30 days, asked once |
 | On the edit page, the professional's button | **Send back** | Submit, Save, Done | P-44. Makes the link to return |
 | On the edit page, removing one | **Take it out** / **Put it back** | Delete, Remove | P-44 |
-| What to do first on a new Plan, under Today on Home | **Start your Plan** | Getting started, Setup, Checklist, Onboarding | P-39 S5 (P-35 folded in). *Making my Move*, *Set what you're working towards*, *Plan your week*, *Add exercises from your physio or trainer*. Done ones ticked; never on a hard day |
+| What to do first on a new Plan, under Today on Home | **Start your Plan** | Getting started, Setup, Checklist, Onboarding | P-39 S5 (P-35 folded in). *Making my Move*, *Set what you're working towards*, *Add exercises from your physio or trainer*, *Plan your week* (N9: the week can only use lists that exist). Done ones ticked; never on a hard day |
 | Putting the list away | **Close this list** | Dismiss, Hide, Done | P-39 S5. The list does not come back. Making my Move, the arc and the week stay in Settings › Your plan; own exercises in My exercises |
 | A day the check-in or the person says is hard | **a hard day** | bad day (for this), low day | P-39. *Bad* stays the sore-area word. In Change today: **It's a hard day** (S6; no longer a standing button on Home); its way out, on Home: **Show my usual Home** |
 | A short taste of a purpose before choosing it | **Try it first** | Preview, demo | P-39. A figure and one coach line |

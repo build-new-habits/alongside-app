@@ -1,5 +1,11 @@
 /**
  * js/views/your-week.js
+ * 17 Dec 2026 v12
+ *
+ * v12 - N9 PHYSIO-WALK (f) EVERY-DAY-POINTER (Graeme, 16 Dec). A day holds
+ *   one thing: on a day's My exercises choice, one line (EVERY_DAY_LINE)
+ *   says a list done every day goes On Home, in My exercises.
+ *
  * 12 Dec 2026 v11
  *
  * v11 - P-9d WEEK ROTATIONS (Graeme, 12 Dec: "Let's fill in the gaps now").
@@ -94,7 +100,7 @@
  */
 
 import { store } from "../store.js";
-import { weekRoutines } from "../data/little-and-often.js";
+import { weekRoutines, EVERY_DAY_LINE } from "../data/little-and-often.js";
 import { isYoung, hardDaysInWeek, HARD_DAYS_MOST, HARD_DAYS_LINE } from "../data/age-version.js";
 import { isPremium } from "../auth.js";
 import { lineIcon } from "../data/line-icons.js";
@@ -363,7 +369,8 @@ export function YourWeekView(router) {
             ${groups.map(g => btn(`data-own="${esc(g)}"`, t.own === g, esc(g))).join("")}
             ${btn('data-own="all"', t.own === "all", "All of them")}
           </div>
-          <p class="yw-hint">Played as you wrote them. On a sore day I say which ones load the sore area, and you choose.</p>`
+          <p class="yw-hint">Played as you wrote them. On a sore day I say which ones load the sore area, and you choose.</p>
+          <p class="yw-hint" id="yw-every-day">${EVERY_DAY_LINE}</p>`
         : `<p class="yw-card__p">There is nothing in My exercises yet.</p>
            <button class="btn btn-secondary" data-go-route="plan-import">Add a plan you already have</button>`}
       </section>

@@ -1,5 +1,11 @@
 /**
  * data/my-move.js
+ * 17 Dec 2026 v6
+ *
+ * v6 - N9 PHYSIO-WALK (b) START-ORDER (Graeme, 16 Dec). Start your Plan:
+ *   Add exercises from your physio or trainer comes before Plan your week,
+ *   since a day in the week can only use lists that already exist.
+ *
  * 23 Nov 2026 v5
  *
  * v5 - S6 QUIET HOME (Graeme, 23 Nov: It's a hard day and Change what
@@ -211,8 +217,8 @@ export function startItems() {
   return [
     { id: "my-move", label: "Making my Move", done: !!m.made, action: "mm-open", guide: "mm-open" },
     { id: "arc", label: "Set what you're working towards", done: !!(arc.active && arc.aimId), action: "mm-arc" },
-    { id: "week", label: "Plan your week", done: !!store.get("weekShape"), action: "mm-week" },
     { id: "own", label: "Add exercises from your physio or trainer", done: (store.get("prescribedExercises") || []).length > 0, action: "mm-own" },
+    { id: "week", label: "Plan your week", done: !!store.get("weekShape"), action: "mm-week" },
   ];
 }
 /** S5. Start your Plan shows until closed. */

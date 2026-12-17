@@ -1,5 +1,13 @@
 /**
  * coach-proposal.js
+ * 17 Dec 2026 v72
+ *
+ * v72 - N9 PHYSIO-WALK (c) HOME-KIT, both tiers. At home with no home kit
+ *   (equipmentForLocation's noHomeKit: gym kit saved, none for home, as
+ *   getting started's "A mix" leaves it), the plan is bodyweight only and
+ *   one line under Where says so, pointing to Settings › Sessions ›
+ *   Equipment. Nothing else on screen changes.
+ *
  * 10 Dec 2026 v71
  *
  * v71 - N4f HOW-TO GUIDES, Time and energy. Guide markers only (data-guide-
@@ -1435,7 +1443,7 @@ export function CoachProposalView(router) {
                 </button>
               </li>
               ${chip && chipOpen === chip ? _renderChipChoices(chip, id, label) : ''}`).join('')}
-          </ul>
+          </ul>${_homeKitLine()}
 
           ${option ? _renderPlan(option, premium) : ''}
 
@@ -3170,6 +3178,12 @@ export function CoachProposalView(router) {
    * never see the question, and a Plan session started without a
    * check-in still has an arc behind it.
    */
+  /** N9 (c). At home with gym kit but none for home: bodyweight, and where to say what's at home. */
+  function _homeKitLine() {
+    if (_currentLocation() !== 'home' || !equipmentForLocation('home').noHomeKit) return '';
+    return `\n          <p class="text-secondary">No home kit saved, so this is bodyweight only. Say what you have at home in Settings \u203a Sessions \u203a Equipment.</p>`;
+  }
+
   function _arcLine() {
     const said = purposeLine();
     if (said) return `<p class=\"cp-preview-panel__arc\" role=\"note\">${said}</p>`;

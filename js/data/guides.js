@@ -1,5 +1,12 @@
 /**
  * js/data/guides.js
+ * 17 Dec 2026 v18
+ *
+ * v18 - N9 PHYSIO-WALK. Guides whose screens changed: B1 says each list's
+ *   name (not day's) and gains I do one of these every day (On Home); H3
+ *   gains My session at home has no kit in it (nothing saved for home).
+ *   Nothing loosened in verify-guides.
+ *
  * 13 Dec 2026 v17
  *
  * v17 - IMPACT-HIDDEN (Graeme, 13 Dec). G2's Not quite no longer offers
@@ -411,7 +418,7 @@ export const GUIDES = Object.freeze([
       { screen: "today", target: "library", label: "Library", say: "Tap **Library**." },
       { screen: "library", target: "my-exercises", label: "My exercises", say: "Tap **My exercises**." },
       { screen: "prescribed", target: "add-plan", label: "Add a plan you already have", say: "Tap **Add a plan you already have**." },
-      { screen: "plan-import", target: "plan-text", label: "Your plan", tap: false, say: "Paste your plan into the box called **Your plan**. One exercise to a line works best. Put each day or session’s name on its own line." },
+      { screen: "plan-import", target: "plan-text", label: "Your plan", tap: false, say: "Paste your plan into the box called **Your plan**. One exercise to a line works best. Put each list or session’s name on its own line." },
       { screen: "plan-import", target: "read-plan", label: "Read my plan", say: "Tap **Read my plan**." },
       { screen: "plan-import", target: "add-ticked", label: "Add the ticked ones to My exercises", say: "Check the list: only ticked ones are added. Where it asks **Which is it?**, choose the one that looks like yours, or **None of these: keep it as I wrote it**. Tick any you want that aren’t ticked. Then tap **Add the ticked ones to My exercises**." },
       { screen: "plan-import", target: "into-week", label: "Put them into your week", say: "To give each one a day, tap **Put them into your week** (the guide “I want my sessions on set days”)." },
@@ -422,6 +429,7 @@ export const GUIDES = Object.freeze([
       { q: "It got an exercise wrong", answer: "Where it asks **Which is it?**, choose the right one, or untick it." },
       { q: "Some of my exercises weren’t added", answer: "Only ticked ones are added. Paste your plan again and tick them, or choose under **Which is it?**. A list with the same name is replaced, so nothing doubles up." },
       { q: "How do I fit it into my days?", guide: "B5" },
+      { q: "I do one of these every day", answer: "A list you do every day goes **On Home**, in My exercises. It then shows every day, as well as that day’s session." },
       { q: "I see See the Plan instead", answer: "Adding a plan is part of the Plan." },
     ],
   },
@@ -650,6 +658,7 @@ export const GUIDES = Object.freeze([
     end: "Tap **Edit equipment** and tick what you have. **Weights you lift, in** is just below: kg or lb.",
     notQuite: [
       { q: "I want different exercises", guide: "H4" },
+      { q: "My session at home has no kit in it", answer: "Nothing is saved for home, so it’s bodyweight only. Tap **Edit equipment** and tick what’s at home." },
     ],
   },
   {

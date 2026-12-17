@@ -1,6 +1,13 @@
 /**
  * js/views/session-builder-ui.js - Session Builder UI
  *
+ * 17 Dec 2026 v38
+ *
+ * v38 - N9 PHYSIO-WALK (c) HOME-KIT. _resolvedEquipment(): at home, never
+ *   the gym list (as equipmentForLocation); the gym may still start from
+ *   home kit. With nothing saved for home, the bodyweight line also says
+ *   where to say what's at home: Settings › Sessions › Equipment.
+ *
  * 24 Nov 2026 v37
  *
  * v37 - S4b TIDY. P-46 S4b TIDY. Free never reaches this page (router.js
@@ -1186,7 +1193,7 @@ function _resolvedEquipment() {
   const gymEquip  = store.get("gymEquipment")  || [];
   const matching  = selectedLocation === "gym" ? gymEquip : homeEquip;
   const other     = selectedLocation === "gym" ? homeEquip : gymEquip;
-  const usingFallback = matching.length === 0 && other.length > 0;
+  const usingFallback = selectedLocation === "gym" && matching.length === 0 && other.length > 0;
   const savedEquip    = usingFallback ? other : matching;
   return { matching, other, usingFallback, savedEquip,
            currentEquip: equipmentOverride ?? savedEquip };
@@ -1270,7 +1277,7 @@ function renderEquipmentCheck() {
             ? `I haven't got a ${scopeWord} list saved, so I've started from your ${otherWord} kit. Untick anything you haven't got with you &mdash; I'll adjust the session. Changes here don't affect what you've saved.`
             : hasSavedEquipment
               ? `Here's your ${scopeWord} kit. Untick anything you haven't got with you &mdash; I'll adjust the session. Changes here don't affect what you've saved.`
-              : `Nothing is saved for ${scopeWord}, so I'll build it around your bodyweight. Tick anything you have with you today and I'll use it. Changes here don't affect what you've saved.`}
+              : `Nothing is saved for ${scopeWord}, so I'll build it around your bodyweight. Tick anything you have with you today and I'll use it. Changes here don't affect what you've saved.${scopeWord === "home" ? " Say what you have at home in Settings \u203a Sessions \u203a Equipment." : ""}`}
         </p>
       </div>
 

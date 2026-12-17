@@ -1,5 +1,11 @@
 /**
  * js/data/little-and-often.js
+ * 17 Dec 2026 v6
+ *
+ * v6 - N9 PHYSIO-WALK (f) EVERY-DAY-POINTER. EVERY_DAY_LINE: the one line,
+ *   said where a plan is added and on a day's My exercises choice in Your
+ *   week, that a list done every day goes On Home (a day holds one thing).
+ *
  * 26 Nov 2026 v5
  *
  * v5 - P-37 S3. weekRoutines(): what Your week says of the lists on Home,
@@ -53,6 +59,9 @@ import { ownGroups } from "./week-shape.js";
 import { soreConditionFor } from "./sore-rule.js";
 
 export const MAX_ON_HOME_SHOWN = 3;
+/** N9 (f). A day in Your week holds one thing; a list done every day goes On Home. */
+export const EVERY_DAY_LINE = "A list you do every day goes On Home, in My exercises. It then shows every day, as well as that day's session.";
+
 export const ON_HOME_CHOICES = [
   { id: "off", label: "Not on Home" },
   { id: "any", label: "Any time" },

@@ -1,5 +1,12 @@
 /**
  * tools/verify-equipment-sweep.mjs
+ * 17 Dec 2026 v4
+ *
+ * v4 - N9 PHYSIO-WALK (c) HOME-KIT. Re-pointed, not loosened: LINK 4's
+ *   fallback line now reads as the code does (the gym only: home never
+ *   borrows the gym's kit), and the replicated renderTicks follows it.
+ *   Every other assertion unchanged.
+ *
  * 08 Sep 2026 v3
  *
  * v3 - QUICK-BUILD-3. LINK 4 follows the resolution logic to its new
@@ -124,7 +131,7 @@ for (const o of OPTIONS)
 const renderTicks = (saved, override, location = "home") => {
   const matching = location === "gym" ? [] : saved;
   const other    = location === "gym" ? saved : [];
-  const usingFallback = matching.length === 0 && other.length > 0;
+  const usingFallback = location === "gym" && matching.length === 0 && other.length > 0;
   const savedEquip   = usingFallback ? other : matching;
   const currentEquip = override ?? savedEquip;
   const resolved     = override ? null : resolveEquipment(currentEquip);
@@ -148,7 +155,7 @@ check("renderEquipmentCheck has the expected shape", () => {
   const res = sbSrc.slice(sbSrc.indexOf("function _resolvedEquipment"),
                           sbSrc.indexOf("function renderEquipmentCheck"));
   ok(res.length > 0, "_resolvedEquipment is gone - the resolution moved again");
-  ok(/const usingFallback = matching\.length === 0 && other\.length > 0;/.test(res),
+  ok(/const usingFallback = selectedLocation === "gym" && matching\.length === 0 && other\.length > 0;/.test(res),
      "fallback missing");
   ok(/const matching  = selectedLocation === "gym" \? gymEquip : homeEquip;/.test(res),
      "the scoped read is gone - this is the flat-merged-field bug returning");
