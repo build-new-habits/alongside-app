@@ -1,5 +1,12 @@
 /**
  * js/views/your-week.js
+ * 17 Dec 2026 v13
+ *
+ * v13 - N11 DAY-PLUS-LIST (N9 Q5; Graeme, 17 Dec: "A"). A day's screen gains
+ *   And a list from My exercises (None, or one list), saved with the day
+ *   (weekShape.lists); the day's row says "And <list>"; Home shows it that
+ *   day. The every-day line (v12) moves to this choice, on any kind of day.
+ *
  * 17 Dec 2026 v12
  *
  * v12 - N9 PHYSIO-WALK (f) EVERY-DAY-POINTER (Graeme, 16 Dec). A day holds
@@ -296,6 +303,7 @@ export function YourWeekView(router) {
               <span class="yw-day__name">${esc(name)}</span>
               ${t ? `<span class="yw-day__line">${esc(mixLine(t))}</span><span class="yw-day__line">${esc(detailLine(t))}</span>`
                   : v === "rest" ? `<span class="yw-day__line">Rest counts.</span>` : `<span class="yw-day__line">Tap to say what this day is for.</span>`}
+              ${(w.lists || {})[d] ? `<span class="yw-day__line yw-day__routines">And ${esc(w.lists[d])}</span>` : ""}
               ${rl ? `<span class="yw-day__line yw-day__routines">${esc(rl)}</span>` : ""}
               ${isToday ? `<span class="yw-tag yw-tag--today" aria-hidden="true">Today</span>` : ""}
             </span>
@@ -351,8 +359,26 @@ export function YourWeekView(router) {
           ${others.map(o => `<button class="yw-chip" data-use="${o.id}">${esc(o.name)}</button>`).join("")}
         </div>` : ""}
       ${t ? (t.own ? renderOwn(t, usedOn) : t.saved ? "" : renderEditor(t, usedOn)) : ""}
+      ${renderDayList()}
       <button class="btn btn-primary btn-large btn-full" id="yw-save" data-guide-target="save-day">Save ${DAY_NAMES[dayKey]}</button>
       <p class="yw-foot">Back saves nothing.</p>`;
+  }
+
+  /** N11. A list of My exercises as well as what the day is; and where an every-day list goes. */
+  function renderDayList() {
+    const groups = ownGroups();
+    if (!groups.length || !draft.days[dayKey]) return "";
+    const now = (draft.lists || {})[dayKey] || "";
+    const btn = (attr, on, label) => `<button class="yw-chip${on ? " is-on" : ""}" ${attr} aria-pressed="${on}">${label}</button>`;
+    return `
+      <section class="look-card yw-card" aria-labelledby="yw-list-h">
+        <h2 class="yw-card__h" id="yw-list-h">And a list from My exercises</h2>
+        <div class="yw-chips" role="group" aria-labelledby="yw-list-h">
+          ${btn('data-day-list=""', !now, "None")}
+          ${groups.map(g => btn(`data-day-list="${esc(g)}"`, now === g, esc(g))).join("")}
+        </div>
+        <p class="yw-hint" id="yw-every-day">${EVERY_DAY_LINE}</p>
+      </section>`;
   }
 
   /** D-7. A day that is the person's own list: which part, and its name. */
@@ -369,8 +395,7 @@ export function YourWeekView(router) {
             ${groups.map(g => btn(`data-own="${esc(g)}"`, t.own === g, esc(g))).join("")}
             ${btn('data-own="all"', t.own === "all", "All of them")}
           </div>
-          <p class="yw-hint">Played as you wrote them. On a sore day I say which ones load the sore area, and you choose.</p>
-          <p class="yw-hint" id="yw-every-day">${EVERY_DAY_LINE}</p>`
+          <p class="yw-hint">Played as you wrote them. On a sore day I say which ones load the sore area, and you choose.</p>`
         : `<p class="yw-card__p">There is nothing in My exercises yet.</p>
            <button class="btn btn-secondary" data-go-route="plan-import">Add a plan you already have</button>`}
       </section>
@@ -569,6 +594,14 @@ export function YourWeekView(router) {
       if (!t.name || t.name === was || t.name === "My exercises" || t.name === "All of them") t.name = t.own === "all" ? "My exercises" : t.own;
       redraw(null);
       [...root.querySelectorAll("[data-own]")].find(x => x.dataset.own === t.own)?.focus();
+    }));
+    // N11. The day's list, as well as what the day is.
+    $$("[data-day-list]").forEach(b => b.addEventListener("click", () => {
+      keepName();
+      draft.lists = { ...(draft.lists || {}) };
+      if (b.dataset.dayList) draft.lists[dayKey] = b.dataset.dayList; else delete draft.lists[dayKey];
+      redraw(null);
+      [...root.querySelectorAll("[data-day-list]")].find(x => x.dataset.dayList === (b.dataset.dayList || ""))?.focus();
     }));
     $$("[data-use]").forEach(b => b.addEventListener("click", () => { keepName(); draft.days[dayKey] = b.dataset.use; redraw("#yw-name"); }));
     $("#yw-own")?.addEventListener("click", () => {

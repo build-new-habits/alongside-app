@@ -1,5 +1,11 @@
 /**
  * js/views/plan-import.js
+ * 17 Dec 2026 v8
+ *
+ * v8 - N10 INTERVALS. A timed line whose note says intervals ("finisher: 30s
+ *   hard, 60s easy, repeat") is added with `intervals` (Schema v1.149), with
+ *   or without the yes to health answers; the note follows the health rule.
+ *
  * 17 Dec 2026 v7
  *
  * v7 - N9 Q2 (Graeme, 17 Dec: "Agreed"). Without the yes to health answers,
@@ -67,6 +73,13 @@ import { isPremium } from "../auth.js";
 import { healthAllowed } from "../data/health-consent.js";
 import { lineIcon } from "../data/line-icons.js";
 import { setOnHome, EVERY_DAY_LINE } from "../data/little-and-often.js";
+import { readIntervals } from "../data/intervals.js";
+
+/** N10. A timed line whose note says intervals (30s hard, 60s easy, repeat): kept as intervals, not a health answer. */
+function timedIntervals(a, note) {
+  const iv = a && a.secs ? readIntervals(note) : null;
+  return iv && iv.reduce((s, p) => s + p.secs, 0) < a.secs ? { intervals: iv } : {};
+}
 
 /** v3 (P-33). How a day's On Home choice reads. */
 const ON_HOME_WORDS = { morning: "mornings", evening: "evenings", any: "any time" };
@@ -329,6 +342,7 @@ export function PlanImportView(router) {
           sets: a.sets || 1,
           ...(repsString(a) ? { reps: repsString(a) } : {}),
           ...(keepNotes && it.note ? { notes: it.note.slice(0, 200) } : {}),
+          ...timedIntervals(a, it.note),
           group: name,
         });
       }

@@ -1,5 +1,12 @@
 /**
  * js/data/week-shape-model.js
+ * 17 Dec 2026 v10
+ *
+ * v10 - N11 DAY-PLUS-LIST (N9 Q5; Graeme, 17 Dec: "A"). A week may carry
+ *   `lists`: for a day, one list of My exercises to do as well as what the
+ *   day is (Monday: Session A, and Daily Hips and Back). A group name of 1 to
+ *   40 characters per day key; anything else is dropped (Schema v1.150).
+ *
  * 12 Dec 2026 v9
  *
  * v9 - P-9d WEEK ROTATIONS (ready-made draft section 3; Graeme, 24 Nov: offered
@@ -316,8 +323,14 @@ export function sanitizeWeekShape(w) {
   for (const [k, v] of Object.entries(w.dismissed || {})) {
     if (/^[a-z]{1,12}$/.test(k) && /^\d{4}-\d{2}-\d{2}$/.test(String(v))) dismissed[k] = v;
   }
+  // v10, N11. A list of My exercises as well as the day.
+  const lists = {};
+  for (const d of DAY_KEYS) {
+    const g = w.lists && w.lists[d];
+    if (typeof g === "string" && g.trim() && g.length <= 40) lists[d] = g;
+  }
   return {
-    templates, days, dismissed,
+    templates, days, dismissed, lists,
     setAt: /^\d{4}-\d{2}-\d{2}/.test(String(w.setAt || "")) ? String(w.setAt).slice(0, 10) : null,
   };
 }

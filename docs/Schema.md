@@ -1,5 +1,9 @@
 # Alongside — Data Schema Reference
-## 15 Dec 2026 v1.148
+## 17 Dec 2026 v1.150
+
+> **v1.150, 17 Dec 2026 — N11 DAY-PLUS-LIST, schema first** (`store.js` v146; `data/week-shape-model.js` v10; queue N11, from N9 Q5, Graeme 17 Dec: *"A"*). **One addition to `weekShape`.** **`lists`** `{ [day]: group }`, default `{}`: for a day (`mon` … `sun`), one list of My exercises (a `prescribedExercises` group name, 1 to 40 characters) to do as well as what the day is. **Written only by** Your week's day screen (*And a list from My exercises*). **Read by** Your week (the day's row: *And Daily Hips and Back*) and Home's Little and often (`data/little-and-often.js` `homeItems`: that day, first, *In your week today*, On Home or not; a name no longer in My exercises is passed over). **On load** (`sanitizeWeekShape`): any other day key or value is dropped. Not a health answer. Gated by `tools/verify-day-list.mjs`.
+
+> **v1.149, 17 Dec 2026 — N10 INTERVALS, schema first** (`store.js` v146; `data/intervals.js` v1; queue N10, from N9 Q4, Graeme 17 Dec: *"A - I think so"*). **One addition to `prescribedExercises` entries.** **`intervals`** `[{ secs, word }, …]`, optional: 2 to 4 parts, `secs` a whole number from 5 to 600, `word` one of `hard` `easy` `fast` `slow` `sprint` `recover` `rest` `work` `steady` `brisk` `push`; played in turn, over and over, for the exercise's time. **Written only by** *Add a plan you already have* (`views/plan-import.js`), when a timed line's note says so (*30s hard, 60s easy, repeat*; read by `readIntervals`, only when sure). **Read by** My exercises' player (`views/prescribed-session.js`, through `intervalsFor`, which also reads an older entry's note). **On load** (`sanitizeIntervals`): anything else is dropped from the entry. A timing, not a health answer: kept without the yes to health answers, and *Delete my health answers* leaves it (it takes `notes`, as before). Gated by `tools/verify-intervals.mjs`.
 
 > **v1.148, 15 Dec 2026 — N8 GIFT-PLAN, schema first** (`store.js` v145; `data/account-model.js` v2; queue N8, answered by Graeme 15 Dec: *"The free Plans are for me, my family, and perhaps some others forever … I need the correct way. Not a hashed way"*, then *"Yes please"* to the account route). **One addition to `account`.** **`account.gift`** `true`, or absent: the Plan given free by Build New Habits, for good. Only ever `true`, and only with a `userId`; anything else is dropped on load (`sanitizeAccount`). **Written only by** `data/account.js` (`checkAccount`'s mirror), from the server's `accounts.gift` column (`docs/accounts/gift.sql`), which only Graeme sets, in Supabase's table view; nobody can set it from the app. **Read by** `data/account.js` (the mirror keeps `tier` on `personal`), `data/plan-trial.js` v4 (a trial ending leaves a gift on the Plan; no trial notice), `data/play-billing.js` (a lapsed Play payment leaves a gift on the Plan), Settings › Your plan and the Plan's pages (*Your Plan is a gift from Build New Habits.*; never asked to pay). Mark removed on the server: the next check puts the phone back on Free, everything kept. Switched off with accounts (`data/account-config.js` empty): never set, nothing changes. Restore keeps this phone's `account`, never the file's. Gated by `tools/verify-gift-plan.mjs`.
 
@@ -1141,7 +1145,7 @@
 
 ## 06 Sep 2026 v1.51
 
-**File:** `js/store.js` (confirmed live version: **v145, 15 Dec 2026**)
+**File:** `js/store.js` (confirmed live version: **v146, 17 Dec 2026**)
 
 > **v1.47, 06 Sep 2026 — CR-1.** `conditions[]` gains three ids and loses one. `chronic-fatigue` is **retired**; `persistent-fatigue`, `me-cfs` and `long-covid` replace it. No field shape changed — `conditions` is still `string[]` and `conditionMeta` is still keyed by condition id.
 >
