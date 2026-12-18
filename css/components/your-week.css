@@ -1,4 +1,8 @@
 /* css/components/your-week.css
+ * 18 Dec 2026 v8
+ *
+ * v8 - N12: .yw-chip.pi-busy, a day already planned, on Which days?.
+ *
  * 26 Nov 2026 v7
  *
  * v7 - P-37 S3: a day's routines line (.yw-day__routines) and Every day,
@@ -107,6 +111,8 @@ button.yw-way:hover { background: var(--color-bg-hover); }
   font-weight: 700;
   background: var(--color-primary-glow);
 }
+/* N12. A day already planned, on Which days? (Add a plan you already have). */
+.yw-chip.pi-busy { border-style: dashed; }
 .yw-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5em), 1fr)); gap: var(--space-2); }
 .yw-seg__btn { padding: var(--space-2); border-radius: 12px; overflow-wrap: normal; word-break: normal; }
 .yw-stack { display: flex; flex-direction: column; gap: var(--space-2); }

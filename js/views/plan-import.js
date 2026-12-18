@@ -1,5 +1,15 @@
 /**
  * js/views/plan-import.js
+ * 18 Dec 2026 v9
+ *
+ * v9 - N12 PLAN-INTO-WEEK (N9 Q3; mock-up 17 Dec, Graeme: "Like the mock up",
+ *   and yes to offering it for any plan with 2 or more lists not On Home).
+ *   Added to My exercises offers Choose their days; Which days? has one row
+ *   of days a list (a day already planned says what it is, and what choosing
+ *   it replaces); Put them in my week makes each chosen day that list (a My
+ *   exercises day, as if chosen by hand), and with no week yet the others are
+ *   rest. Not now and Back change nothing.
+ *
  * 17 Dec 2026 v8
  *
  * v8 - N10 INTERVALS. A timed line whose note says intervals ("finisher: 30s
@@ -72,7 +82,8 @@ import { store } from "../store.js";
 import { isPremium } from "../auth.js";
 import { healthAllowed } from "../data/health-consent.js";
 import { lineIcon } from "../data/line-icons.js";
-import { setOnHome, EVERY_DAY_LINE } from "../data/little-and-often.js";
+import { setOnHome, onHomeFor, EVERY_DAY_LINE } from "../data/little-and-often.js";
+import { DAY_KEYS, DAY_NAMES, DAY_SHORT, newTemplate, sanitizeWeekShape } from "../data/week-shape-model.js";
 import { readIntervals } from "../data/intervals.js";
 
 /** N10. A timed line whose note says intervals (30s hard, 60s easy, repeat): kept as intervals, not a health answer. */
@@ -96,6 +107,7 @@ export function PlanImportView(router) {
   let text = "";          // H2: in memory only
   let plan = null;        // what readPlan found, with the person's edits
   let added = null;       // { count, days }
+  let picks = {};         // N12: day -> list, on Which days?
   let status = "";
   let error = "";
 
@@ -105,7 +117,7 @@ export function PlanImportView(router) {
     render();
   }
 
-  function go(next, msg = "") { screen = next; status = msg; error = ""; render(); }
+  function go(next, msg = "") { if (next !== "days") picks = {}; screen = next; status = msg; error = ""; render(); }   // N12: leaving Which days? forgets its taps
 
   function header(label, back) {
     return `<div class="yw-header"><button class="btn btn-ghost yw-back plan-back" data-back="${back}">‹ Back</button></div>`;
@@ -136,6 +148,7 @@ export function PlanImportView(router) {
     }
     const body = screen === "review" ? renderReview()
       : screen === "done" ? renderDone()
+      : screen === "days" ? renderDays()
       : screen === "template" ? renderTemplate()
       : renderPaste();
     root.innerHTML = `<div class="view yw-view pi-view">${body}<p class="sr-only" role="status" id="pi-status">${esc(status)}</p></div>`;
@@ -233,10 +246,71 @@ export function PlanImportView(router) {
       <h1 class="yw-title" tabindex="-1">Added to My exercises</h1>
       <p class="yw-sub">${added.count} exercise${added.count === 1 ? "" : "s"}, in ${added.days.map(esc).join(", ")}.</p>
       <p class="yw-sub">${esc(HEALTH_LINES.yours)}</p>
+      ${offer().length >= 2 ? `
+      <section class="look-card yw-card" aria-labelledby="pi-offer-h">
+        <h2 class="yw-card__h" id="pi-offer-h">Your plan has ${offer().length} lists</h2>
+        <p class="yw-card__p">${esc(andList(offer()))}. Put them on days in your week?</p>
+        <button class="btn btn-primary btn-large btn-full" data-go="days" data-guide-target="into-week">Choose their days</button>
+      </section>` : ""}
       <p class="yw-hint" id="pi-every-day">${EVERY_DAY_LINE}</p>
-      <button class="btn btn-primary btn-large btn-full" data-route-to="your-week" data-guide-target="into-week">Put them into your week</button>
+      ${offer().length >= 2 ? "" : `<button class="btn btn-primary btn-large btn-full" data-route-to="your-week" data-guide-target="into-week">Put them into your week</button>`}
       <button class="btn btn-secondary btn-full" data-route-to="prescribed">Open My exercises</button>
       <button class="btn btn-ghost btn-full" data-go="paste">Add another plan</button>`;
+  }
+
+  // ── N12: which days ─────────────────────────────────────────────────
+  /** The lists just added that aren't On Home: the ones that could go on days. */
+  function offer() { return added ? added.days.filter(g => !onHomeFor(g) || onHomeFor(g) === "off") : []; }
+  const andList = a => a.length < 2 ? (a[0] || "") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
+  /** What a day of Your week is now, in words, or "" when nothing is planned. */
+  function dayNow(w, d) {
+    const v = w && w.days[d];
+    return v === "rest" ? "" : v && w.templates[v] ? w.templates[v].name : "";
+  }
+  function renderDays() {
+    const w = store.get("weekShape");
+    return `
+      ${header("Back", "done")}
+      <h1 class="yw-title" tabindex="-1">Which days?</h1>
+      <p class="yw-sub">${w ? "Tap a day for each. A day already in your week says what it is." : "You haven't planned your week yet. The days you choose become your week; the others are rest."}</p>
+      ${offer().map((g, gi) => {
+        const mine = DAY_KEYS.filter(d => picks[d] === g);
+        return `<section class="look-card yw-card" role="group" aria-labelledby="pi-dg-${gi}">
+          <h2 class="yw-card__h" id="pi-dg-${gi}">${esc(g)}</h2>
+          <div class="yw-chips">${DAY_KEYS.map(d => {
+            const on = picks[d] === g, busy = dayNow(w, d);
+            return `<button class="yw-chip${on ? " is-on" : ""}${busy ? " pi-busy" : ""}" data-pick-day="${d}" data-pick-list="${esc(g)}" aria-pressed="${on}">${DAY_SHORT[d]}${busy ? `<span class="sr-only">, now ${esc(busy)}</span>` : ""}</button>`;
+          }).join("")}</div>
+          ${mine.filter(d => dayNow(w, d)).map(d => `<p class="yw-note">${DAY_NAMES[d]} is ${esc(dayNow(w, d))}. This takes its place.</p>`).join("")}
+          ${mine.length ? "" : `<p class="yw-hint">Not on a day: it stays in My exercises.</p>`}
+        </section>`;
+      }).join("")}
+      <p class="yw-error" id="pi-error" role="alert">${esc(error)}</p>
+      <button class="btn btn-primary btn-large btn-full" id="pi-days-save">Put them in my week</button>
+      <button class="btn btn-ghost btn-full" data-go="done">Not now</button>`;
+  }
+
+  /** N12. The chosen days into Your week: each list a My exercises day; with no week yet, the rest are rest. */
+  function saveDays() {
+    const chosen = DAY_KEYS.filter(d => picks[d]);
+    if (!chosen.length) return fail("Choose a day for at least one, or tap Not now.", "[data-pick-day]");
+    const had = store.get("weekShape");
+    const w = had ? JSON.parse(JSON.stringify(had)) : { templates: {}, days: Object.fromEntries(DAY_KEYS.map(d => [d, "rest"])), setAt: new Date().toISOString().slice(0, 10) };
+    const ids = {};
+    for (const d of chosen) {
+      const g = picks[d];
+      if (!ids[g]) { const t = { ...newTemplate(Object.keys(w.templates), g), own: g }; w.templates[t.id] = t; ids[g] = t.id; }
+      w.days[d] = ids[g];
+    }
+    const used = new Set(Object.values(w.days).filter(v => v && v !== "rest"));
+    for (const id of Object.keys(w.templates)) if (!used.has(id)) delete w.templates[id];
+    const saved = sanitizeWeekShape(w);
+    if (!saved) return fail("That week couldn't be saved. Try again.", "#pi-days-save");
+    store.set("weekShape", saved);
+    const said = offer().map(g => { const ds = chosen.filter(d => picks[d] === g); return ds.length ? `${g} on ${andList(ds.map(d => DAY_NAMES[d]))}` : ""; }).filter(Boolean);
+    router.weekNote = `${andList(said)}.`;
+    picks = {};
+    router.navigate("your-week");
   }
 
   // ── template ────────────────────────────────────────────────────────
@@ -301,6 +375,14 @@ export function PlanImportView(router) {
     $$("[data-amt]").forEach(b => b.addEventListener("input", () => { itemOf(b.dataset.amt).amountText = b.value; }));
     $$("[data-dayname]").forEach(b => b.addEventListener("input", () => { plan.days[+b.dataset.dayname].name = b.value.replace(/[<>]/g, "").trim().slice(0, 40); }));
     $("#pi-add")?.addEventListener("click", addTicked);
+    // N12. One list a day: tapping a day gives it to this list (and takes it from any other).
+    $$("[data-pick-day]").forEach(b => b.addEventListener("click", () => {
+      const d = b.dataset.pickDay, g = b.dataset.pickList;
+      if (picks[d] === g) delete picks[d]; else picks[d] = g;
+      error = ""; render();
+      [...root.querySelectorAll("[data-pick-day]")].find(x => x.dataset.pickDay === d && x.dataset.pickList === g)?.focus();
+    }));
+    $("#pi-days-save")?.addEventListener("click", saveDays);
 
     // template
     $("#pi-copy")?.addEventListener("click", async () => {

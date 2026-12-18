@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 18 Dec 2026 v796
+ *
+ * v796 - N12 (Graeme, 18 Dec: "Like the mock up"): after adding a plan with 2 or more lists, Choose their days puts them on days in Your week in one place, saying what a planned day it replaces; Your week then says what went where. No new files.
+ *
  * 18 Dec 2026 v795
  *
  * v795 - N14 SAFETY-SIGNPOST (Graeme, 18 Dec): the safety questions give one stop for everyone, whatever the answer: get checked, Call NHS 111 and Call 999, and the emergency line. No new files.
@@ -4499,7 +4503,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v795";
+const CACHE_NAME = "alongside-v796";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4656,9 +4660,9 @@ const SHELL_HASHES = {
   "./js/data/week-shape-model.js": "9d234a4c9bd4b345",
   "./js/data/week-shape.js": "57cc6aa85210d710",
   "./js/data/warm-views.js": "73c268f74f004e8e",
-  "./js/views/your-week.js": "8798c7824d6dc414",
+  "./js/views/your-week.js": "ddaea6a356340320",
   "./js/data/plan-reader.js": "80b81d7cec59104f",
-  "./js/views/plan-import.js": "bb8ed936f5b13db5",
+  "./js/views/plan-import.js": "244333d75dbd8380",
   "./js/views/change-today.js": "b70f2fb6db2e3d6b",
   "./js/views/my-move.js": "f5cc6ef9349a3647",
   "./js/views/free-home.js": "c5bbe902e42f5b09",
@@ -4682,10 +4686,10 @@ const SHELL_HASHES = {
   "./js/data/pdf-lite.js": "b924b197ae7f46fe",
   "./js/views/plan-share.js": "901020147b5edeee",
   "./js/guide.js": "5a0fdd80790faafe",
-  "./js/data/guides.js": "65bcc55e8b04317a",
+  "./js/data/guides.js": "f434f5e64da974d7",
   "./js/views/help.js": "ff928fdffd2b7699",
   "./css/components/help.css": "1ea3aee117dc9aee",
-  "./css/components/your-week.css": "976588b9f88022e4",
+  "./css/components/your-week.css": "52a2c60de02fbad9",
   "./js/figures.js": "621b376c8778dbb4",
   "./js/data/figures/index.js": "ea921dafe103d01d",
   "./js/data/figures/batch-01.js": "27f86e28fb0c9833",
