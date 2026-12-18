@@ -1,5 +1,18 @@
 /**
  * js/data/red-flag.js
+ * 18 Dec 2026 v9
+ *   N14 SAFETY-SIGNPOST (Graeme, 18 Dec: "Do the safety screen build please").
+ *   ONE stop, the same for everyone. Any "yes" or "not sure" gives level
+ *   "stop": get checked, NHS 111 or a GP, with 999 and the unconditional
+ *   emergency line on the same screen for everyone. The 16 Aug two levels
+ *   (emergency for question 1, advice for the rest) are gone, because the
+ *   MHRA's apps guidance lists symptom checkers that sort people by red flag
+ *   or severity as medical devices, and ones that only signpost are not
+ *   (Compliance (our own route)/1 Your steps/alongside_mhra_next-steps_17dec2026_v1.md).
+ *   Question 1 still reaches A&E and 999: the always line names exactly what
+ *   it asks about. RED_FLAG_VERSION moved, so the questions are asked once more.
+ *   Old "emergency"/"advice" records still stop (store.js v147).
+ *
  * 29 Nov 2026 v8
  *   MHRA-WORDING (29 Nov 2026): W7. "sore or injured" is now "sore". RED_FLAG_VERSION moved, as the rule says, so the questions are asked once more.
  *
@@ -82,7 +95,7 @@ import { store } from "../store.js";
 import { CONDITIONS } from "./conditions.js";
 
 /** Bumped whenever any string below changes. Stored as redFlag.textVersion. */
-export const RED_FLAG_VERSION = "2026-11-29.1";   // W6-8: the introduction
+export const RED_FLAG_VERSION = "2026-12-18.1";   // W6-8: the introduction
 
 export const RED_FLAG_QUESTIONS = [
   { id: "q1", text: "Have you noticed any change in your bladder or bowel control, or numbness around your groin, buttocks or inner thighs?" },
@@ -107,13 +120,9 @@ export const RED_FLAG_ALWAYS =
   "or weakness that is getting worse quickly — get emergency help now.";
 
 export const RED_FLAG_MESSAGES = {
-  emergency: {
-    title: "Please stop and get help now",
-    body:  "Please go to A&E now. If you can't get there safely, call 999.",
-  },
-  advice: {
+  stop: {
     title: "Please stop exercising for now",
-    body:  "Please call NHS 111 before you exercise again. They can tell you what to do next.",
+    body:  "Please get checked before you exercise again. Call NHS 111 or speak to your GP.",
   },
 };
 
@@ -210,10 +219,9 @@ const _areaName = id => {
   return "your " + n.split(" ").map(w => (w.length > 1 && w === w.toUpperCase()) ? w : w.toLowerCase()).join(" ");
 };
 
-/** Answers -> level. The 16 Aug lock: emergency is question 1 = yes, and only that. */
+/** Answers -> level. N14: any yes or not sure is the one stop; nothing is sorted by severity. */
 export function levelFor(answers) {
-  if (answers?.q1 === "yes") return "emergency";
-  if (RED_FLAG_QUESTIONS.some(q => answers?.[q.id] === "yes" || answers?.[q.id] === "unsure")) return "advice";
+  if (RED_FLAG_QUESTIONS.some(q => answers?.[q.id] === "yes" || answers?.[q.id] === "unsure")) return "stop";
   return null;
 }
 

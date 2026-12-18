@@ -1,5 +1,12 @@
 /**
  * js/views/red-flag.js
+ * 18 Dec 2026 v5
+ *
+ * v5 - N14 SAFETY-SIGNPOST. One stop screen for everyone, whatever they
+ *   answered: get checked, Call NHS 111 and Call 999 to tap, and the
+ *   unconditional emergency line. A stop saved before N14 ("emergency" or
+ *   "advice") shows the same screen.
+ *
  * 17 Oct 2026 v4
  *
  * v4 - W6-14 RED-FLAG-REPEAT. When the questions come back, one line
@@ -114,11 +121,11 @@ export function RedFlagView(router) {
     });
   }
 
-  function renderStop(level) {
-    const m = RED_FLAG_MESSAGES[level];
-    const call = level === "emergency"
-      ? `<a class="btn btn-primary btn-large btn-full rf-call" href="tel:999">Call 999</a>`
-      : `<a class="btn btn-primary btn-large btn-full rf-call" href="tel:111">Call NHS 111</a>`;
+  function renderStop() {
+    // N14: one stop for everyone, whatever the level saved; no sorting by severity.
+    const m = RED_FLAG_MESSAGES.stop;
+    const call = `<a class="btn btn-primary btn-large btn-full rf-call" href="tel:111">Call NHS 111</a>
+        <a class="btn btn-secondary btn-full rf-call" href="tel:999">Call 999</a>`;
     return `
       <div class="view rf-view rf-view--stop">
         <h1 class="rf-title" id="rf-title" tabindex="-1">${m.title}</h1>

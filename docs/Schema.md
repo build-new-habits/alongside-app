@@ -1,5 +1,7 @@
 # Alongside — Data Schema Reference
-## 17 Dec 2026 v1.150
+## 18 Dec 2026 v1.151
+
+> **v1.151, 18 Dec 2026 — N14 SAFETY-SIGNPOST, schema first** (`store.js` v147; `data/red-flag.js` v9; `views/red-flag.js` v5; Graeme, 18 Dec: *"Do the safety screen build please"*, after the MHRA check of 17 Dec, `Compliance (our own route)/1 Your steps/alongside_mhra_next-steps_17dec2026_v1.md`). **One change to `redFlag.level`.** It is now `null` or **`"stop"`**: any "yes" or "not sure" gives the same stop for everyone, with NHS 111 and 999 to tap and the unconditional emergency line. Nothing sorts people by severity (the MHRA's apps guidance lists symptom checkers that filter by red flag or severity as medical devices; ones that only signpost are not). **On load:** `"stop"` is kept, and so are `"emergency"` and `"advice"` from before this change, so a stop saved earlier still stops until the person says they've been checked; any other value is dropped, as before. **Written by** `js/data/red-flag.js` only. Gated by `tools/verify-redflag.mjs` v5.
 
 > **v1.150, 17 Dec 2026 — N11 DAY-PLUS-LIST, schema first** (`store.js` v146; `data/week-shape-model.js` v10; queue N11, from N9 Q5, Graeme 17 Dec: *"A"*). **One addition to `weekShape`.** **`lists`** `{ [day]: group }`, default `{}`: for a day (`mon` … `sun`), one list of My exercises (a `prescribedExercises` group name, 1 to 40 characters) to do as well as what the day is. **Written only by** Your week's day screen (*And a list from My exercises*). **Read by** Your week (the day's row: *And Daily Hips and Back*) and Home's Little and often (`data/little-and-often.js` `homeItems`: that day, first, *In your week today*, On Home or not; a name no longer in My exercises is passed over). **On load** (`sanitizeWeekShape`): any other day key or value is dropped. Not a health answer. Gated by `tools/verify-day-list.mjs`.
 
@@ -669,7 +671,7 @@
 >
 > ```
 > { screenedAt: ISO|null, areas: string[], textVersion: string|null,
->   level: null|"emergency"|"advice", flaggedAt: ISO|null, clearedAt: ISO|null }
+>   level: null|"stop" (was "emergency"|"advice" until v1.151), flaggedAt: ISO|null, clearedAt: ISO|null }
 > ```
 >
 > **Why.** Graeme, 28 Sep: build as approved. The screen asks three
@@ -1145,7 +1147,7 @@
 
 ## 06 Sep 2026 v1.51
 
-**File:** `js/store.js` (confirmed live version: **v146, 17 Dec 2026**)
+**File:** `js/store.js` (confirmed live version: **v147, 18 Dec 2026**)
 
 > **v1.47, 06 Sep 2026 — CR-1.** `conditions[]` gains three ids and loses one. `chronic-fatigue` is **retired**; `persistent-fatigue`, `me-cfs` and `long-covid` replace it. No field shape changed — `conditions` is still `string[]` and `conditionMeta` is still keyed by condition id.
 >

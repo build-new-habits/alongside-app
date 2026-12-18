@@ -10,7 +10,11 @@ import { sanitizeIntervals } from "./data/intervals.js";
 
 /**
  * store.js - Data persistence layer
- * 17 Dec 2026 v146
+ * 18 Dec 2026 v147
+ *
+ * v147 - N14 SAFETY-SIGNPOST (Schema v1.151). redFlag.level keeps "stop", the one
+ *   level now; "emergency" and "advice" saved before this are kept too, so an
+ *   earlier stop still stops until cleared. Anything else is dropped, as before.
  *
  * v146 - N10 INTERVALS (Schema v1.149). prescribedExercises entries may carry
  *   `intervals`: 2 to 4 parts { secs, word }, played in turn by My exercises'
@@ -1991,7 +1995,7 @@ export const store = {
             screenedAt:  typeof saved.redFlag.screenedAt  === 'string' ? saved.redFlag.screenedAt  : null,
             areas:       Array.isArray(saved.redFlag.areas) ? saved.redFlag.areas.filter(a => typeof a === 'string') : [],
             textVersion: typeof saved.redFlag.textVersion === 'string' ? saved.redFlag.textVersion : null,
-            level:       ['emergency', 'advice'].includes(saved.redFlag.level) ? saved.redFlag.level : null,
+            level:       ['stop', 'emergency', 'advice'].includes(saved.redFlag.level) ? saved.redFlag.level : null,
             flaggedAt:   typeof saved.redFlag.flaggedAt   === 'string' ? saved.redFlag.flaggedAt   : null,
             clearedAt:   typeof saved.redFlag.clearedAt   === 'string' ? saved.redFlag.clearedAt   : null,
           }
