@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 18 Dec 2026 v798
+ *
+ * v798 - N13 fix: on What your physio or trainer changed, a suggested arc's name no longer overlaps What feeds it. No new files.
+ *
  * 18 Dec 2026 v797
  *
  * v797 - N13 (Graeme, 18 Dec): a physio or trainer can suggest an arc through the link they send back; you see it after their changes and choose Take it (a fresh arc, week 1), Change it first or Leave it. Send a link to change gains Your arc (off unless ticked). Your arc says who suggested it. One new file in the precache: js/data/arc-suggest.js.
@@ -4507,7 +4511,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v797";
+const CACHE_NAME = "alongside-v798";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4680,7 +4684,7 @@ const SHELL_HASHES = {
   "./js/data/relay-config.js": "3b41decd73b14858",
   "./js/data/qr.js": "751dbedf04c0b444",
   "./js/views/plan-link-send.js": "ad650d9d9be66967",
-  "./js/views/plan-link-back.js": "5dbf1a9baadd87d8",
+  "./js/views/plan-link-back.js": "4a1f0e2c4eaa56dd",
   "./js/data/week-changes.js": "1bd0a7a6db2c338f",
   "./js/data/little-and-often.js": "0e22119a33e9ff0d",
   "./js/data/intervals.js": "4a2fd3a5c2194a02",
@@ -4847,7 +4851,7 @@ const SHELL_HASHES = {
   "./js/data/progress-report.js": "9f12b0421f0c4adb",
   "./js/data/share-images.js": "0812f14d822387ad",
   "./js/views/progress-share.js": "2a747e2c0523f7a9",
-  "./css/components/progress-share.css": "ec6b517162be9045",
+  "./css/components/progress-share.css": "6ecfbee1146a9a59",
   "./assets/fonts/newsreader-latin-500-normal.woff2": "5613e2fc8377392c",
   "./assets/fonts/newsreader-latin-400-italic.woff2": "fa9b900403949d9a",
   "./assets/images/brand/alongside-icon-teal.png": "7b5bde05f9e32efe",
