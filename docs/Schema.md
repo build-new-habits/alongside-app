@@ -1,5 +1,7 @@
 # Alongside — Data Schema Reference
-## 18 Dec 2026 v1.151
+## 18 Dec 2026 v1.152
+
+> **v1.152, 18 Dec 2026 — N13 PHYSIO-ARC, schema first** (`store.js` v148; spec BNH-Files `Product/alongside_physio_arc_spec_17dec2026_v1.md`; Graeme, 18 Dec: yes, a fresh arc, off by default, say who). **`arc.provenance`** `"self"` or `"assigned"` (declared since August, never written as `"assigned"` until now): `"assigned"` when the arc was taken from a physio or trainer's suggestion (*What your physio or trainer changed* › **Take it**, or **Change it first** keeping the suggested aim). **One addition, `arc.suggestedBy`** (string, 1 to 40 characters, optional): the name they gave with the suggestion. **Written only by** `data/arc-suggest.js` (Take it) and `views/arc-setup.js` (Change it first). **Read by** Your arc (*Suggested by Sam, on 18 Dec*). **On load:** provenance anything else is `"self"`; suggestedBy kept only as such a string with `"assigned"`. Taking a suggestion starts a fresh arc (week 1). The suggestion itself is never stored until taken. The link's `arc` (aim, strands, how you'd know, who) is in `data/plan-link.js` v4, not the store. Gated by `tools/verify-physio-arc.mjs`.
 
 > **v1.151, 18 Dec 2026 — N14 SAFETY-SIGNPOST, schema first** (`store.js` v147; `data/red-flag.js` v9; `views/red-flag.js` v5; Graeme, 18 Dec: *"Do the safety screen build please"*, after the MHRA check of 17 Dec, `Compliance (our own route)/1 Your steps/alongside_mhra_next-steps_17dec2026_v1.md`). **One change to `redFlag.level`.** It is now `null` or **`"stop"`**: any "yes" or "not sure" gives the same stop for everyone, with NHS 111 and 999 to tap and the unconditional emergency line. Nothing sorts people by severity (the MHRA's apps guidance lists symptom checkers that filter by red flag or severity as medical devices; ones that only signpost are not). **On load:** `"stop"` is kept, and so are `"emergency"` and `"advice"` from before this change, so a stop saved earlier still stops until the person says they've been checked; any other value is dropped, as before. **Written by** `js/data/red-flag.js` only. Gated by `tools/verify-redflag.mjs` v5.
 
@@ -1147,7 +1149,7 @@
 
 ## 06 Sep 2026 v1.51
 
-**File:** `js/store.js` (confirmed live version: **v147, 18 Dec 2026**)
+**File:** `js/store.js` (confirmed live version: **v148, 18 Dec 2026**)
 
 > **v1.47, 06 Sep 2026 — CR-1.** `conditions[]` gains three ids and loses one. `chronic-fatigue` is **retired**; `persistent-fatigue`, `me-cfs` and `long-covid` replace it. No field shape changed — `conditions` is still `string[]` and `conditionMeta` is still keyed by condition id.
 >

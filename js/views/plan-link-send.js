@@ -1,5 +1,12 @@
 /**
  * views/plan-link-send.js
+ * 18 Dec 2026 v6
+ *
+ * v6 - N13 PHYSIO-ARC (Graeme, 18 Dec: off by default). Also gains Your arc:
+ *   off unless switched on, shown only with an arc set; on, the link carries
+ *   its aim, what feeds it and how you'd know (data/arc-suggest.js arcOut),
+ *   never the weeks or anything else.
+ *
  * 29 Nov 2026 v5
  *   MHRA-WORDING (29 Nov 2026): W10. The notes line and the QR line no longer frame the link as part of treatment.
  *
@@ -45,6 +52,8 @@ import qrcode from "../data/qr.js";
 import { RELAY } from "../data/relay-config.js";
 import { relayClient, newLiveLink, ownerHash, liveFragment } from "../data/live-link.js";
 import { stopLive } from "../data/live-check.js";
+import { arcOut } from "../data/arc-suggest.js";
+import { aimById } from "../data/aims.js";
 
 export const EDIT_PAGE = "https://buildnewhabits.co.uk/edit-plan/";
 /** Longer than this, a QR code is too dense for a phone camera: share the link. */
@@ -79,7 +88,7 @@ export function qrSvg(text, label) {
 export function PlanLinkSendView(router, { client = relayClient(RELAY) } = {}) {
   let root = null;
   let chosen = null;          // list names ticked
-  let notes = false, name = false;
+  let notes = false, name = false, withArc = false;   // v6: Your arc, off by default
   let link = "";
   let showQr = false;
   let live = false;           // P-45: send their changes straight to this phone
@@ -92,7 +101,7 @@ export function PlanLinkSendView(router, { client = relayClient(RELAY) } = {}) {
     root = el;
     if (!isPremium()) { router.navigate("progress", { replace: true }); return; }
     chosen = ownLists().map(l => l.g);
-    notes = false; name = false; link = ""; showQr = false; live = false; liveLink = null; liveNote = ""; showLink = false;
+    notes = false; name = false; withArc = false; link = ""; showQr = false; live = false; liveLink = null; liveNote = ""; showLink = false;
     render();
     root.querySelector(".share-title")?.focus();
     makeLink();   // v4: ready before any tap
@@ -100,7 +109,7 @@ export function PlanLinkSendView(router, { client = relayClient(RELAY) } = {}) {
 
   async function makeLink() {
     const by = name ? String(store.get("name") || "").trim() : "";
-    const plan = outFromOwn(store.get("prescribedExercises") || [], { groups: chosen, notes: notes && healthAllowed(), by });
+    const plan = outFromOwn(store.get("prescribedExercises") || [], { groups: chosen, notes: notes && healthAllowed(), by, arc: withArc ? arcOut() : null });
     if (!plan) { link = ""; return link; }
     let code;
     try { code = await encodePlan(plan); } catch { link = ""; return link; }   // v4: a phone that can't compress: say so on the tap, never throw
@@ -149,6 +158,8 @@ export function PlanLinkSendView(router, { client = relayClient(RELAY) } = {}) {
           <span>Your notes<span class="sh-part__hint">${esc(health ? "They can be about anything in your lists. Off unless you choose." : "Only if you’ve said the app can keep health answers (Settings › Your data).")}</span></span></label>
         <label class="sh-part"><input type="checkbox" id="pl-name" data-also="name"${name ? " checked" : ""}>
           <span>Your first name<span class="sh-part__hint">So they know whose it is.</span></span></label>
+        ${arcOut() ? `<label class="sh-part"><input type="checkbox" id="pl-arc" data-also="arc"${withArc ? " checked" : ""}>
+          <span>Your arc<span class="sh-part__hint">${esc((aimById(arcOut().a) || {}).label || "")}. So they can see what you\u2019re working towards, and suggest changes. Off unless you choose.</span></span></label>` : ""}
         ${client.on ? `<label class="sh-part"><input type="checkbox" id="pl-live" data-also="live"${live ? " checked" : ""}>
           <span>Send their changes straight to this phone<span class="sh-part__hint">Locked so only this phone can read them. You still choose what to keep. Ends after 90 days, or when you stop it.</span></span></label>` : ""}
       </fieldset>
@@ -247,12 +258,12 @@ export function PlanLinkSendView(router, { client = relayClient(RELAY) } = {}) {
       say(`${g}: ${cb.checked ? "in" : "out"}.`);
     }));
     root.querySelectorAll("[data-also]").forEach(cb => cb.addEventListener("change", async () => {
-      if (cb.dataset.also === "notes") notes = cb.checked; else if (cb.dataset.also === "live") { live = cb.checked; liveNote = ""; } else name = cb.checked;
+      if (cb.dataset.also === "notes") notes = cb.checked; else if (cb.dataset.also === "arc") withArc = cb.checked; else if (cb.dataset.also === "live") { live = cb.checked; liveNote = ""; } else name = cb.checked;
       showLink = false;
       await makeLink();   // v4: ready for the next tap (ticking Straight to this phone opens the live link now)
       redraw = false;
       render(`#pl-${cb.dataset.also}`);
-      say(`${({ notes: "Your notes", name: "Your first name", live: "Straight to this phone" })[cb.dataset.also]}: ${cb.checked ? "on" : "off"}.`);
+      say(`${({ notes: "Your notes", name: "Your first name", arc: "Your arc", live: "Straight to this phone" })[cb.dataset.also]}: ${cb.checked ? "on" : "off"}.`);
     }));
   }
 

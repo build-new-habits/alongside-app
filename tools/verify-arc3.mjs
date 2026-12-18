@@ -1,5 +1,11 @@
 /**
  * tools/verify-arc3.mjs
+ * 18 Dec 2026 v2
+ *
+ * v2 - N13 PHYSIO-ARC. 7a re-pointed, not loosened: provenance is
+ *   "assigned" only for an arc started from a physio or trainer's suggestion
+ *   with its aim kept, else "self"; still set at acceptance.
+ *
  * 03 Sep 2026 v1
  *
  * ARC-3-SETUP. The four questions that build an arc.
@@ -147,7 +153,10 @@ check("7a. acceptance is a real step, not implied", () => {
   const at = v.indexOf('"#as-start-btn"');
   const body = v.slice(at, at + 900);
   ok(/acceptedAt:/.test(body), "acceptance is not recorded");
-  ok(/provenance: "self"/.test(body),
+  // N13 (18 Dec): "assigned" only when started from a physio's suggestion with
+  // its aim kept; otherwise "self". Re-pointed, not loosened: provenance is
+  // still set at acceptance, and "self" is still the default.
+  ok(/provenance: suggest && aimId === suggest\.aimId \? "assigned" : "self",/.test(body),
      "provenance is not set. An assigned arc that looks self-set is a consent problem, and " +
      "retrofitting this into a live feature is the expensive version.");
 });

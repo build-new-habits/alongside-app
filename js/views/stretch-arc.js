@@ -1,5 +1,10 @@
 /**
  * js/views/stretch-arc.js
+ * 18 Dec 2026 v12
+ *
+ * v12 - N13 PHYSIO-ARC. An arc taken from a physio or trainer's suggestion
+ *   says so under its week: Suggested by Sam, on 18 December.
+ *
  * 25 Nov 2026 v11
  *
  * v11 - 11b ARC-BACK-2. Back goes where you came from (Progress' Change my
@@ -108,6 +113,7 @@ import { aimById, STRANDS } from "../data/aims.js";
 import { strandReadback, arcWeek } from "../data/arc-readback.js";
 import { arcSetupMode } from "./arc-setup.js";
 import { lineIcon } from "../data/line-icons.js";
+import { suggestedLine } from "../data/arc-suggest.js";   // N13
 import { startCoachChoice } from "./plan-home.js";   // P-27
 
 const aimLabel    = id => (aimById(id) || {}).label || "";
@@ -226,7 +232,8 @@ export function StretchArcView(router) {
           </li>`;
       return `
         <h1 class="sa-title" id="sa-title" tabindex="-1">Your arc</h1>
-        ${week ? `<p class="sa-meta">Week ${week}${since ? ` \u00B7 since ${esc(since)}` : ""}</p>` : ""}
+        ${week ? `<p class="sa-meta">Week ${week}${since ? ` \u00B7 since ${esc(since)}` : ""}</p>` : ""}${suggestedLine(arc) ? `
+        <p class="sa-meta" id="sa-suggested">${esc(suggestedLine(arc))}</p>` : ""}
 
         <section class="look-card sa-card" aria-labelledby="sa-aim-h">
           <div class="sa-card__head">
