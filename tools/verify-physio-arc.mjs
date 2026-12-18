@@ -1,6 +1,12 @@
 import { createRequire as __cr } from "node:module";
 /**
  * tools/verify-physio-arc.mjs
+ * 18 Dec 2026 v2
+ *
+ * v2 - 5p: the card's lines have their own spacing. On the merged v797, in
+ *   Chromium, the aim overlapped What feeds it: share-view's .pr-range pulls
+ *   up under a heading. Red on v797.
+ *
  * 18 Dec 2026 v1
  *
  * N13 PHYSIO-ARC (spec BNH-Files Product/alongside_physio_arc_spec_17dec2026_v1.md;
@@ -143,6 +149,9 @@ await backWith(SUG);
 ok("5a. no exercise changes: What your physio or trainer suggested, and the card", txt(q("h1")) === "What your physio or trainer suggested" && !!q("#plb-arc"), txt(main).slice(0, 300));
 ok("5b. the card: who, the aim, what feeds it, how you'd know", /Sam suggests an arc/.test(txt(q("#plb-arc"))) && /Carry the shopping without my back going/.test(txt(q("#plb-arc"))) && /What feeds it:/.test(txt(q("#plb-arc"))) && /Shopping in one trip, by spring/.test(txt(q("#plb-arc"))));
 ok("5c. it says taking it starts fresh, and it's their choice", /Taking it starts a fresh arc, from week 1, in place of the one you have\. It’s your choice\./.test(txt(q("#plb-arc"))));
+ok("5p. the card's lines have their own spacing, never .pr-range (it pulls up under a heading)", [...q("#plb-arc").querySelectorAll("p")].filter(x => !x.classList.contains("sp-left")).every(x => x.classList.contains("plb-arc__line")) && !q("#plb-arc").querySelector(".pr-range"));
+const cssShare = fs.readFileSync(new URL("../css/components/progress-share.css", import.meta.url), "utf8");
+ok("5q. and that spacing is a rule, not none", /\.plb-arc__line \{ margin: 0 0 var\(--space-2\)/.test(cssShare));
 ok("5d. nothing changed yet", JSON.stringify(store.get("arc").strands) === JSON.stringify(ARC.strands) && store.get("arc").provenance === "self");
 await click(q("#plb-arc-take"));
 const today = new Date().toISOString().split("T")[0];

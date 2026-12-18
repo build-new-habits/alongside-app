@@ -1,5 +1,10 @@
 /*
  * css/components/progress-share.css
+ * 18 Dec 2026 v6
+ *
+ * v6 - N13: .plb-arc__line, a suggested arc's lines (What your physio or
+ *   trainer changed), with their own spacing.
+ *
  * 24 Nov 2026 v5
  *
  * v5 - P-45: Your live links (.pl-live); changes waiting (.px-live__list).
@@ -33,6 +38,8 @@
 .share-view .pr-range { margin-top: calc(-1 * var(--space-4)); }
 
 .sh-group { border: 0; margin: 0; padding: 0; min-width: 0; }
+/* N13. A suggested arc's lines, on What your physio or trainer changed. */
+.plb-arc__line { margin: 0 0 var(--space-2); color: var(--color-text); overflow-wrap: anywhere; }
 .share-view .sh-legend { padding: 0; margin: 0 0 var(--space-3); font-size: var(--text-lg); font-weight: 600; color: var(--color-text); }
 
 .sh-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
