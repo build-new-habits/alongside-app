@@ -1,5 +1,11 @@
 /**
  * tools/verify-mhra-wording.mjs
+ * 18 Dec 2026 v2
+ *
+ * v2 - N14 SAFETY-SIGNPOST: 7b re-pointed, not loosened. The red-flag wording
+ *   moved again on 18 Dec (one stop for everyone), so the version must be the
+ *   29 Nov one or later, never earlier.
+ *
  * 29 Nov 2026 v1
  *
  * MHRA-WORDING (Graeme, 29 Nov: "If the wording makes it hard to launch
@@ -109,7 +115,7 @@ ok("6c. the gym programme no longer passes them", !/conditionScores/.test(src("j
 const rf = await import(new URL("js/data/red-flag.js", ROOT).href);
 const rfSrc = src("js/data/red-flag.js");
 ok("7a. the introduction says \"sore\"", /You've marked an area as sore, so before you exercise/.test(rfSrc));
-ok("7b. its version moved, so everyone is asked again", rf.RED_FLAG_VERSION === "2026-11-29.1", rf.RED_FLAG_VERSION);
+ok("7b. its version moved, so everyone is asked again", rf.RED_FLAG_VERSION >= "2026-11-29.1" && /^\d{4}-\d{2}-\d{2}\.\d+$/.test(rf.RED_FLAG_VERSION), rf.RED_FLAG_VERSION);
 
 console.log(`\nVERIFY-MHRA-WORDING: ${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);

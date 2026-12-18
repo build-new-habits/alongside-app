@@ -1,5 +1,11 @@
 /**
  * tools/verify-n2-wording.mjs
+ * 18 Dec 2026 v2
+ *
+ * v2 - N14 SAFETY-SIGNPOST: 2e re-pointed, not loosened. The red-flag stop's
+ *   111 line is now the one stop's ("Call NHS 111 or speak to your GP."),
+ *   still a health worry, never the mental health option.
+ *
  * 05 Dec 2026 v1
  *
  * N2 WORDING FIXES, PART 2 (overnight queue; go-to-market v2 step 13,
@@ -175,7 +181,7 @@ console.log("\nTEST 2 - NHS 111: call 111 and choose the mental health option");
   ok("2c. both lists carry the line in their data (adults and the young versions)", (src.match(/choose the mental health option/g) || []).length >= 2);
   ok("2d. no support list says \"option 2\"", !/option 2/i.test(src.replace(/\/\*[\s\S]*?\*\//g, "")));
   const rf = read("js/data/red-flag.js");
-  ok("2e. the red-flag stop's 111 line is unchanged (a health worry, not mental health)", /Please call NHS 111 before you exercise again\. They can tell you what to do next\./.test(rf));
+  ok("2e. the red-flag stop's 111 line is unchanged (a health worry, not mental health)", /Please get checked before you exercise again\. Call NHS 111 or speak to your GP\./.test(rf) && !/mental health/i.test(rf));
 }
 
 console.log(`\n${passes} passed, ${fails} failed`);
