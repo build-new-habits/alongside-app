@@ -1,5 +1,11 @@
 /**
  * views/plan-link-back.js
+ * 18 Dec 2026 v5
+ *
+ * v5 - The suggested arc's lines have their own spacing (.plb-arc__line):
+ *   share-view's .pr-range pulls up under a heading, so the aim overlapped
+ *   What feeds it (seen in Chromium on the merged v797).
+ *
  * 18 Dec 2026 v4
  *
  * v4 - N13 PHYSIO-ARC (Graeme, 18 Dec). A back link may carry a suggested arc
@@ -134,9 +140,9 @@ export function PlanLinkBackView(router) {
     const feeds = sugg.strands.map(id => STRANDS[id].label).join(" \u00b7 ");
     return `<section class="sh-group" id="plb-arc" aria-labelledby="plb-arc-h">
       <h2 class="sh-legend" id="plb-arc-h">${sugg.by ? `${esc(sugg.by)} suggests an arc` : "They suggest an arc"}</h2>
-      <p class="pr-range"><strong>${esc(sugg.aim.label)}</strong></p>
-      <p class="pr-range">What feeds it: ${esc(feeds)}</p>
-      ${sugg.marker ? `<p class="pr-range">How you’d know: “${esc(sugg.marker)}”</p>` : ""}
+      <p class="plb-arc__line"><strong>${esc(sugg.aim.label)}</strong></p>
+      <p class="plb-arc__line">What feeds it: ${esc(feeds)}</p>
+      ${sugg.marker ? `<p class="plb-arc__line">How you’d know: “${esc(sugg.marker)}”</p>` : ""}
       <p class="sp-left">${cur.active && cur.aimId ? "Taking it starts a fresh arc, from week 1, in place of the one you have." : "You haven’t set an arc yet."} It’s your choice.</p>
       <div class="sp-acts">
         <button class="btn btn-primary btn-large btn-full" id="plb-arc-take">Take it</button>
