@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 18 Dec 2026 v795
+ *
+ * v795 - N14 SAFETY-SIGNPOST (Graeme, 18 Dec): the safety questions give one stop for everyone, whatever the answer: get checked, Call NHS 111 and Call 999, and the emergency line. No new files.
+ *
  * 17 Dec 2026 v794
  *
  * v794 - N10 and N11 (Graeme, 17 Dec): My exercises' player counts intervals ("30s hard, 60s easy, repeat": the part and its time left, a chime and a buzz at each change); a day in Your week can hold a list of My exercises as well, and Home shows it that day. One new file in the precache: js/data/intervals.js.
@@ -4495,7 +4499,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v794";
+const CACHE_NAME = "alongside-v795";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4562,7 +4566,7 @@ const SHELL_HASHES = {
   "./css/components/finish.css": "c33e298d5fcb92ae",
   "./js/app.js": "cfeebab30d0efd5a",
   "./js/router.js": "c31cedf779fc08cd",
-  "./js/store.js": "f1055d4ff03d7af3",
+  "./js/store.js": "3cc990ec756e5c10",
   "./js/session-log.js": "6134de4315842e05",
   "./js/exercise-feedback.js": "adba8549f444da2a",
   "./js/exercise-card.js": "87af7a5668137593",
@@ -4619,7 +4623,7 @@ const SHELL_HASHES = {
   "./js/views/privacy.js": "a5496c285de980de",
   "./js/views/library.js": "a1a53f601e7454c9",
   "./js/views/practices.js": "f76d5aae3596a565",
-  "./js/views/red-flag.js": "d2f857d0f8ba905f",
+  "./js/views/red-flag.js": "e20ff20e5b1f5aef",
   "./js/views/health-consent.js": "2634f15590bb0ac1",
   "./js/views/age-check.js": "167befcfd1d7e7b0",
   "./js/views/under-18.js": "dd9882ca9847db82",
@@ -4640,7 +4644,7 @@ const SHELL_HASHES = {
   "./js/data/build-lately.js": "e06714cc9d1539a6",
   "./css/components/path.css": "21cb68ef97476f25",
   "./css/components/start.css": "26f19409eabbe134",
-  "./js/data/red-flag.js": "50ae4f40c93471aa",
+  "./js/data/red-flag.js": "b41bdd844a818716",
   "./js/data/health-consent.js": "a23d005af57f179c",
   "./js/data/age-check.js": "369495a6cf2da524",
   "./js/data/age-version.js": "6610d6da289a9a23",
