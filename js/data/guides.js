@@ -1,5 +1,10 @@
 /**
  * js/data/guides.js
+ * 18 Dec 2026 v21
+ *
+ * v21 - N13. B2 gains Can they suggest what I work towards? (Your arc in the
+ *   link, off unless ticked; Take it, Change it first, Leave it).
+ *
  * 18 Dec 2026 v20
  *
  * v20 - N12. B1's last step: Choose their days (a plan with 2 or more lists
@@ -464,6 +469,7 @@ export const GUIDES = Object.freeze([
       { q: "I used their changes and want my old list back", answer: "In **My exercises**, tap **Put back my old list**. It is kept for 30 days." },
       { q: "Can they see my notes?", answer: "Only if you tick **Your notes** before you send. Anyone with the link can read what is in it." },
       { q: "Can their changes come straight to my phone?", answer: "When it is switched on, tick **Send their changes straight to this phone** before you send. Home tells you when changes arrive, and you still choose what to keep. To end it, go back to **Send a link to change** and tap **Stop this live link**." },
+      { q: "Can they suggest what I work towards?", answer: "Yes. To show them your arc, tick **Your arc** before you send (it’s off unless you do). If they suggest one, you see it after their changes: **Take it** starts it fresh, from week 1; **Change it first** lets you go through it; **Leave it** keeps yours." },
     ],
   },
   {

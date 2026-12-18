@@ -1,5 +1,13 @@
 /**
  * js/views/arc-setup.js
+ * 18 Dec 2026 v10
+ *
+ * v10 - N13 PHYSIO-ARC. Change it first (What your physio or trainer
+ *   changed) opens here with their suggestion filled in (arcSetupSuggest):
+ *   a fresh arc, the whole list of aims so the suggested one shows, its
+ *   strands and how you'd know. Nothing changes until Yes, that's mine; then,
+ *   if the aim is still theirs, provenance "assigned" and suggestedBy.
+ *
  * 13 Dec 2026 v9
  *
  * v9 - The weight and shape aims (adultOnly, released 13 Dec) are never
@@ -118,6 +126,10 @@ export function arcSetupMode(mode) {
   _nextMode = ["strands", "marker", "fresh"].includes(mode) ? mode : null;
 }
 
+// N13. A physio or trainer's suggestion to start from, read once at mount.
+let _nextSuggest = null;
+export function arcSetupSuggest(s) { _nextSuggest = s && s.aimId ? s : null; }
+
 export function ArcSetupView(router) {
 
   let step    = 1;
@@ -127,6 +139,7 @@ export function ArcSetupView(router) {
   let showAll = false;   // "none of these" -- the whole vocabulary, always one tap away
   let mode    = null;    // D-3
 
+  let suggest = null;    // N13
   // D-3. Start from the arc that is there, in the mode the arc screen asked for.
   {
     mode = _nextMode; _nextMode = null;
@@ -139,6 +152,9 @@ export function ArcSetupView(router) {
     } else {
       mode = null;
     }
+    // N13. Change it first: their suggestion, as a fresh arc to look over.
+    suggest = _nextSuggest; _nextSuggest = null;
+    if (suggest) { mode = "fresh"; aimId = suggest.aimId; chosen = suggest.strands.slice(); marker = suggest.marker || ""; step = 1; showAll = true; }
   }
   const editing = () => mode === "strands" || mode === "marker";
 
@@ -368,7 +384,9 @@ export function ArcSetupView(router) {
         strands:    chosen.slice(),
         marker:     marker.trim(),
         active:     true,
-        provenance: "self",
+        // N13. Still the aim they suggested: theirs, and who.
+        provenance: suggest && aimId === suggest.aimId ? "assigned" : "self",
+        suggestedBy: suggest && aimId === suggest.aimId && suggest.by ? suggest.by : undefined,
         acceptedAt: today,
         // Kept if one exists: restarting is a continuation, not a reset.
         // D-3. Except a fresh arc, asked for by name: it starts at week 1.

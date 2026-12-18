@@ -1,5 +1,14 @@
 /**
  * views/plan-link-back.js
+ * 18 Dec 2026 v4
+ *
+ * v4 - N13 PHYSIO-ARC (Graeme, 18 Dec). A back link may carry a suggested arc
+ *   (data/arc-suggest.js suggestionFrom: the app's aims only, never the arc
+ *   they already have). After the exercise changes are used or kept (or at
+ *   once, when there are none), They suggest an arc: the aim, what feeds it,
+ *   how you'd know, who; Take it (a fresh arc, week 1), Change it first (the
+ *   arc's set-up, filled in), Leave it. Nothing changes without a tap.
+ *
  * 24 Nov 2026 v3
  *
  * v3 - P-46 S6 WORDS. Fewer words before the first button (spec §7: about
@@ -35,6 +44,9 @@ import { isPremium } from "../auth.js";
 import { healthAllowed } from "../data/health-consent.js";
 import { exerciseById } from "../data/plan-reader.js";
 import { decodePlan, changesFrom, applyChanges } from "../data/plan-link.js";
+import { suggestionFrom, takeSuggestion } from "../data/arc-suggest.js";
+import { STRANDS } from "../data/aims.js";
+import { arcSetupSuggest } from "./arc-setup.js";
 
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const dayOf = iso => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
@@ -43,7 +55,9 @@ export function PlanLinkBackView(router) {
   let root = null;
   let code = null;
   let plan = null, changes = [], ticked = new Set();
-  let state = "reading";      // reading | bad | out | none | choose | done | free
+  let state = "reading";      // reading | bad | out | none | choose | done | kept | arc | free
+  let sugg = null;            // v4: their suggested arc, checked, or null
+  let arcState = "offer";     // v4: offer | taken | left
   let used = 0;
   let inboxKey = null;        // P-45: from the live link's waiting list
   const done = () => { if (inboxKey) { store.removeLiveInbox(inboxKey); inboxKey = null; } };
@@ -63,9 +77,10 @@ export function PlanLinkBackView(router) {
       plan = r.plan;
       changes = changesFrom(store.get("prescribedExercises") || [], plan);
       ticked = new Set(changes.map(c => c.id));
-      state = changes.length ? "choose" : "none";
+      sugg = suggestionFrom(plan.arc); arcState = "offer";
+      state = changes.length ? "choose" : sugg ? "arc" : "none";
     }
-    if (state !== "choose") done();
+    if (state !== "choose" && state !== "arc") done();
     render();
   }
 
@@ -88,7 +103,9 @@ export function PlanLinkBackView(router) {
       <p class="pr-range">Links from Alongside: Move are long. If it was cut short in a message, ask them to use Copy the link or Email it.</p>`);
     else if (state === "out") html = shell("Changes to your exercises", `<p class="pr-range">This is the link you sent, so it has no changes in it yet. When they press Send back, they get a new link to send you.</p>${acts(btn("plb-own", "My exercises", true))}`);
     else if (state === "none") html = shell("Nothing to change", `<p class="pr-range">${plan.say ? `They wrote: “${esc(plan.say)}” ` : ""}Your exercises already match what they sent back${plan.of ? ` for your list from ${esc(dayOf(plan.of))}` : ""}.</p>${acts(btn("plb-own", "My exercises", true))}`);
-    else if (state === "done") html = shell("Your exercises are changed", `<p class="pr-range">${used === 1 ? "One change used." : `${used} changes used.`} Your list as it was is kept for 30 days: <strong>My exercises › Put back my old list</strong>.</p>${acts(btn("plb-own", "My exercises", true))}`);
+    else if (state === "done") html = shell("Your exercises are changed", `<p class="pr-range">${used === 1 ? "One change used." : `${used} changes used.`} Your list as it was is kept for 30 days: <strong>My exercises › Put back my old list</strong>.</p>${arcCard()}${acts(btn("plb-own", "My exercises", !sugg || arcState !== "offer"))}`);
+    else if (state === "kept") html = shell("Your list is as it was", `<p class="pr-range">None of their changes to your exercises were used.</p>${arcCard()}${acts(btn("plb-own", "My exercises", arcState !== "offer"))}`);
+    else if (state === "arc") html = shell("What your physio or trainer suggested", `${plan.say ? `<figure class="plb-say"><figcaption>They wrote</figcaption><blockquote>${esc(plan.say)}</blockquote></figure>` : ""}<p class="pr-range">Your exercises already match what they sent back.</p>${arcCard()}${acts(btn("plb-own", "My exercises", arcState !== "offer"))}`);
     else {
       const n = ticked.size, all = n === changes.length;
       const noteLost = !healthAllowed() && changes.some(c => c.back && c.back.nt);
@@ -99,12 +116,33 @@ export function PlanLinkBackView(router) {
           ${changes.map((c, i) => `<label class="sh-part"><input type="checkbox" id="plb-c-${i}" data-change="${esc(c.id)}"${ticked.has(c.id) ? " checked" : ""}>
             <span>${c.kind === "changed" ? `<span class="plb-kind">Changed.</span> ` : ""}${esc(c.text)}</span></label>`).join("")}
         </fieldset>
+        ${sugg ? `<p class="sp-left" id="plb-arc-next">They also suggest an arc. You’ll see it next.</p>` : ""}
         ${noteLost ? `<p class="sp-left">Their notes are shown here but not kept, because you’ve said the app can’t keep health answers (Settings › Your data).</p>` : ""}
         <p class="sh-status" id="plb-status" role="status" aria-live="polite"></p>
         ${acts(btn("plb-use", n === 0 ? "Tick at least one to use" : all ? "Use all of it" : `Use the ${n} ticked`, true, n === 0 ? " disabled" : ""), btn("plb-keep", "Keep my list"))}`);
     }
     root.innerHTML = html;
     wire();
+  }
+
+  /** v4. Their suggested arc, to take, change first, or leave. */
+  function arcCard() {
+    if (!sugg) return "";
+    if (arcState === "taken") return `<p class="sp-left" role="status" id="plb-arc-done">Your arc is now: ${esc(sugg.aim.label)}. It starts at week 1.</p>`;
+    if (arcState === "left") return `<p class="sp-left" role="status" id="plb-arc-done">Their suggested arc is left. Your arc is as it was.</p>`;
+    const cur = store.get("arc") || {};
+    const feeds = sugg.strands.map(id => STRANDS[id].label).join(" \u00b7 ");
+    return `<section class="sh-group" id="plb-arc" aria-labelledby="plb-arc-h">
+      <h2 class="sh-legend" id="plb-arc-h">${sugg.by ? `${esc(sugg.by)} suggests an arc` : "They suggest an arc"}</h2>
+      <p class="pr-range"><strong>${esc(sugg.aim.label)}</strong></p>
+      <p class="pr-range">What feeds it: ${esc(feeds)}</p>
+      ${sugg.marker ? `<p class="pr-range">How you’d know: “${esc(sugg.marker)}”</p>` : ""}
+      <p class="sp-left">${cur.active && cur.aimId ? "Taking it starts a fresh arc, from week 1, in place of the one you have." : "You haven’t set an arc yet."} It’s your choice.</p>
+      <div class="sp-acts">
+        <button class="btn btn-primary btn-large btn-full" id="plb-arc-take">Take it</button>
+        <button class="btn btn-secondary btn-large btn-full" id="plb-arc-change">Change it first</button>
+        <button class="btn btn-ghost btn-full" id="plb-arc-leave">Leave it</button>
+      </div></section>`;
   }
 
   function focusTitle() { root?.querySelector("h1")?.focus(); }
@@ -122,7 +160,11 @@ export function PlanLinkBackView(router) {
     const q = s => root.querySelector(s);
     q("#plb-home")?.addEventListener("click", () => router.navigate("today"));
     q("#plb-own")?.addEventListener("click", () => router.navigate("prescribed"));
-    q("#plb-keep")?.addEventListener("click", () => { done(); router.navigate("prescribed"); });
+    q("#plb-keep")?.addEventListener("click", () => { done(); if (sugg) { state = "kept"; render(); focusTitle(); } else router.navigate("prescribed"); });
+    // v4. Their suggested arc.
+    q("#plb-arc-take")?.addEventListener("click", () => { takeSuggestion(sugg); arcState = "taken"; done(); render(); root.querySelector("#plb-arc-done")?.setAttribute("tabindex", "-1"); root.querySelector("#plb-arc-done")?.focus(); });
+    q("#plb-arc-leave")?.addEventListener("click", () => { arcState = "left"; done(); render(); root.querySelector("#plb-arc-done")?.setAttribute("tabindex", "-1"); root.querySelector("#plb-arc-done")?.focus(); });
+    q("#plb-arc-change")?.addEventListener("click", () => { done(); arcSetupSuggest(sugg); router.navigate("arc-setup"); });
     q("#plb-upgrade")?.addEventListener("click", () => router.navigate("upgrade"));
     q("#plb-use")?.addEventListener("click", use);
     root.querySelectorAll("[data-change]").forEach((cb, i) => cb.addEventListener("change", () => {

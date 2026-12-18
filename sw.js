@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 18 Dec 2026 v797
+ *
+ * v797 - N13 (Graeme, 18 Dec): a physio or trainer can suggest an arc through the link they send back; you see it after their changes and choose Take it (a fresh arc, week 1), Change it first or Leave it. Send a link to change gains Your arc (off unless ticked). Your arc says who suggested it. One new file in the precache: js/data/arc-suggest.js.
+ *
  * 18 Dec 2026 v796
  *
  * v796 - N12 (Graeme, 18 Dec: "Like the mock up"): after adding a plan with 2 or more lists, Choose their days puts them on days in Your week in one place, saying what a planned day it replaces; Your week then says what went where. No new files.
@@ -4503,7 +4507,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v796";
+const CACHE_NAME = "alongside-v797";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4570,7 +4574,7 @@ const SHELL_HASHES = {
   "./css/components/finish.css": "c33e298d5fcb92ae",
   "./js/app.js": "cfeebab30d0efd5a",
   "./js/router.js": "c31cedf779fc08cd",
-  "./js/store.js": "3cc990ec756e5c10",
+  "./js/store.js": "5850bff03d08b6b5",
   "./js/session-log.js": "6134de4315842e05",
   "./js/exercise-feedback.js": "adba8549f444da2a",
   "./js/exercise-card.js": "87af7a5668137593",
@@ -4592,8 +4596,8 @@ const SHELL_HASHES = {
   "./js/auth.js": "9b9c7a632dccada6",
   "./js/views/today.js": "049cbbc4fd03a67c",
   "./js/views/mobility-conditioning.js": "7b60688e779d5b58",
-  "./js/views/arc-setup.js": "0da4b83b1db0fa01",
-  "./js/views/stretch-arc.js": "aab4c04531021935",
+  "./js/views/arc-setup.js": "24c75b9c8aa09f93",
+  "./js/views/stretch-arc.js": "7a928362220fb0b0",
   "./js/views/checkin.js": "f59e6d3b27f36b50",
   "./js/views/checkin-mini.js": "c647f4da71feddde",
   "./js/views/coach-proposal.js": "982367f8669a5a16",
@@ -4633,6 +4637,7 @@ const SHELL_HASHES = {
   "./js/views/under-18.js": "dd9882ca9847db82",
   "./js/views/consent-update.js": "51f918f8e2c9b25a",
   "./js/data/arc-readback.js": "9b06dcba96534da0",
+  "./js/data/arc-suggest.js": "093309f913cff015",
   "./js/data/tier-table.js": "173707dd8e5f71d9",
   "./js/views/know-what.js": "e84fee3e6d9d3af0",
   "./js/views/plan-home.js": "0dbeee85fcf71c48",
@@ -4669,13 +4674,13 @@ const SHELL_HASHES = {
   "./js/views/on-the-plan.js": "2d25cce8dfb0fc9e",
   "./js/views/onboarding/start.js": "784e0d41cad7bba6",
   "./js/data/my-move.js": "5fba59a0bc60485c",
-  "./js/data/plan-link.js": "ebeb09703328fab6",
+  "./js/data/plan-link.js": "45b1f0fe158950be",
   "./js/data/live-link.js": "e8d57b2c0a7cec36",
   "./js/data/live-check.js": "8a492b3619d9c114",
   "./js/data/relay-config.js": "3b41decd73b14858",
   "./js/data/qr.js": "751dbedf04c0b444",
-  "./js/views/plan-link-send.js": "3ff250ad15bd0c01",
-  "./js/views/plan-link-back.js": "d544b32f9fcd26f7",
+  "./js/views/plan-link-send.js": "ad650d9d9be66967",
+  "./js/views/plan-link-back.js": "5dbf1a9baadd87d8",
   "./js/data/week-changes.js": "1bd0a7a6db2c338f",
   "./js/data/little-and-often.js": "0e22119a33e9ff0d",
   "./js/data/intervals.js": "4a2fd3a5c2194a02",
@@ -4686,7 +4691,7 @@ const SHELL_HASHES = {
   "./js/data/pdf-lite.js": "b924b197ae7f46fe",
   "./js/views/plan-share.js": "901020147b5edeee",
   "./js/guide.js": "5a0fdd80790faafe",
-  "./js/data/guides.js": "f434f5e64da974d7",
+  "./js/data/guides.js": "334d3604af0bbca4",
   "./js/views/help.js": "ff928fdffd2b7699",
   "./css/components/help.css": "1ea3aee117dc9aee",
   "./css/components/your-week.css": "52a2c60de02fbad9",
@@ -5014,6 +5019,7 @@ const SHELL_URLS = [
   "./js/views/under-18.js",
   "./js/views/consent-update.js",
   "./js/data/arc-readback.js",
+  "./js/data/arc-suggest.js",
   "./js/data/tier-table.js",
   "./js/views/know-what.js",
   "./js/views/plan-home.js",

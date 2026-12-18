@@ -10,6 +10,15 @@ import { sanitizeIntervals } from "./data/intervals.js";
 
 /**
  * store.js - Data persistence layer
+ * 18 Dec 2026 v148
+ *
+ * v148 - N13 PHYSIO-ARC (Schema v1.152). arc.provenance "assigned" is now
+ *   written: an arc taken from a physio or trainer's suggestion (Take it, or
+ *   Change it first with the same aim), with arc.suggestedBy, the name they
+ *   gave (1 to 40 characters) or none. On load, suggestedBy is kept only as
+ *   such a string with provenance "assigned"; provenance only "self" or
+ *   "assigned".
+ *
  * 18 Dec 2026 v147
  *
  * v147 - N14 SAFETY-SIGNPOST (Schema v1.151). redFlag.level keeps "stop", the one
@@ -2195,6 +2204,9 @@ export const store = {
           ...defaults.arc,
           ...src,
           strands: Array.isArray(src.strands) ? src.strands.slice(0, 3) : [],
+          // v148, N13. Who suggested it: only with "assigned", only a short name.
+          provenance: src.provenance === "assigned" ? "assigned" : "self",
+          suggestedBy: src.provenance === "assigned" && typeof src.suggestedBy === "string" && src.suggestedBy.trim() && src.suggestedBy.length <= 40 ? src.suggestedBy : undefined,
           zonesWorked: (typeof src.zonesWorked === "object" && src.zonesWorked !== null)
             ? src.zonesWorked : {}
         };
