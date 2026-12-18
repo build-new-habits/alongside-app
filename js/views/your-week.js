@@ -1,5 +1,10 @@
 /**
  * js/views/your-week.js
+ * 18 Dec 2026 v14
+ *
+ * v14 - N12 PLAN-INTO-WEEK. Arriving from Add a plan you already have's Which
+ *   days?, the week says once, at the top, what went where (router.weekNote).
+ *
  * 17 Dec 2026 v13
  *
  * v13 - N11 DAY-PLUS-LIST (N9 Q5; Graeme, 17 Dec: "A"). A day's screen gains
@@ -132,12 +137,15 @@ export function YourWeekView(router) {
   let dayKey = null;       // the day being edited
   let draft = null;        // the week being edited on the day screen
   let status = "";
+  let weekNote = "";      // N12: "Session A on Monday, …", from Add a plan you already have
   let picked = [];         // days chosen on the pick screen
   let trendPick = null;    // P-21: { id, activity } while following a trend into the week
 
   function mount(container) {
     root = container;
     screen = store.get("weekShape") ? "week" : "start";
+    // N12. What Which days? put in, said once at the top of the week.
+    weekNote = router.weekNote || ""; router.weekNote = null;
     render();
   }
 
@@ -282,6 +290,7 @@ export function YourWeekView(router) {
         <button class="btn btn-secondary yw-change" data-back="start" data-guide-target="yw-change">Change the week</button>
       </div>
       <h1 class="yw-title" tabindex="-1">Your week</h1>
+      ${weekNote ? `<p class="yw-note" role="status" id="yw-week-note">${esc(weekNote)}</p>` : ""}
       <p class="yw-sub">${esc(span)}. I build each day inside it.</p>
       <ol class="yw-days look-card" aria-label="Each day" data-guide-target="day-row">
         ${DAY_KEYS.map(d => {

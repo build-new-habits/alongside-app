@@ -1,5 +1,10 @@
 /**
  * js/data/guides.js
+ * 18 Dec 2026 v20
+ *
+ * v20 - N12. B1's last step: Choose their days (a plan with 2 or more lists
+ *   not On Home), or Put them into your week (one list).
+ *
  * 17 Dec 2026 v19
  *
  * v19 - N11. B1's I do one of these every day also says where a list for
@@ -426,7 +431,7 @@ export const GUIDES = Object.freeze([
       { screen: "plan-import", target: "plan-text", label: "Your plan", tap: false, say: "Paste your plan into the box called **Your plan**. One exercise to a line works best. Put each list or session’s name on its own line." },
       { screen: "plan-import", target: "read-plan", label: "Read my plan", say: "Tap **Read my plan**." },
       { screen: "plan-import", target: "add-ticked", label: "Add the ticked ones to My exercises", say: "Check the list: only ticked ones are added. Where it asks **Which is it?**, choose the one that looks like yours, or **None of these: keep it as I wrote it**. Tick any you want that aren’t ticked. Then tap **Add the ticked ones to My exercises**." },
-      { screen: "plan-import", target: "into-week", label: "Put them into your week", say: "To give each one a day, tap **Put them into your week** (the guide “I want my sessions on set days”)." },
+      { screen: "plan-import", target: "into-week", label: ["Choose their days", "Put them into your week"], say: "To give each one a day, tap **Choose their days**, tap a day for each, then **Put them in my week**. With one list, it says **Put them into your week** (the guide “I want my sessions on set days”)." },
     ] }] }],
     end: "Your exercises are in My exercises.",
     notQuite: [
