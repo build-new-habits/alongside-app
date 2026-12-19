@@ -1,5 +1,11 @@
 /**
  * privacy.js - Privacy and Terms (in-app summary)
+ * 19 Dec 2026 v14
+ *
+ * v14 - Graeme, 19 Dec: with accounts on, what our server keeps as a list,
+ *   and what it never keeps (evidence.js accountListHtml), after Where your
+ *   answers are kept. Accounts off: unchanged.
+ *
  * 03 Dec 2026 v13
  *
  * v13 - N1 WORDING FIXES (Graeme's "yes, before testers", 2 Dec). What the app
@@ -91,7 +97,7 @@
 
 import { isYoung, PRIVACY_YOUNG } from "../data/age-version.js";
 import { scopeStatementHTML } from "../data/scope-statement.js";
-import { researchPrivacyLine, noServerCopy } from "../data/evidence.js";
+import { researchPrivacyLine, noServerCopy, accountListHtml } from "../data/evidence.js";
 import { declaredUnder18 } from "../data/age-check.js";
 import { isPremium } from "../auth.js";
 
@@ -175,7 +181,7 @@ ${isYoung() ? `      <div class="privacy-section card" id="privacy-young">
         <h2 class="privacy-heading">Where your answers are kept</h2>
         <p class="text-secondary">
           On this phone, in the app&rsquo;s own storage. ${noServerCopy()} If you delete the app or clear its data, it is gone.
-        </p>
+        </p>${accountListHtml("text-secondary")}
         <p class="text-secondary" style="margin-top: var(--space-3);">
           If something in the app breaks, a short error report goes to Sentry, the
           service we use to fix faults, in Frankfurt. It says what broke and on which

@@ -1,5 +1,10 @@
 /**
  * js/views/onboarding/thread.js
+ * 19 Dec 2026 v35
+ *
+ * v35 - Graeme, 19 Dec: the agreement summary shows, with accounts on, what
+ *   our server keeps as a list and what it never keeps. Accounts off: unchanged.
+ *
  * 04 Dec 2026 v34
  *
  * v34 - N0b ONBOARD-VOICE (Graeme, 3 Dec: approved the getting-started voice
@@ -370,7 +375,7 @@ import { restoreFromFile } from '../restore-flow.js';
 import { onboardClip } from '../../data/onboard-voice.js';                                    // v34 (N0b)
 import { speakOnArrival, stopScreenVoice } from '../../screen-voice.js';
 import { restoredMessage } from '../../data/restore.js';
-import { researchPrivacyLine, noServerCopy } from '../../data/evidence.js';
+import { researchPrivacyLine, noServerCopy, accountListHtml } from '../../data/evidence.js';
 import { CONDITIONS, bodyAreasOf } from '../../data/conditions.js';   // W6-9
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -548,7 +553,7 @@ export function ThreadView(router) {
         <div class="ob-consent__summary">
           <h2 class="ob-consent__subheading">What you are agreeing to</h2>
           <ul class="ob-consent__list">
-            <li>Your answers are kept on this phone. ${noServerCopy()} We do not sell them, and we do not share them with advertisers.</li>
+            <li>Your answers are kept on this phone. ${noServerCopy()} We do not sell them, and we do not share them with advertisers.${accountListHtml()}</li>
             <li>If something in the app breaks, a short error report goes to Sentry, the service we use to fix faults. It says what broke, never what you told me.</li>
             ${researchPrivacyLine() ? `<li>${researchPrivacyLine()}</li>` : ''}
             <li>We use what you tell us to shape your sessions — that is the whole point of asking.</li>

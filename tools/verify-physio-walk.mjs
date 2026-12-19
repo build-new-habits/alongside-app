@@ -1,5 +1,14 @@
 /**
  * tools/verify-physio-walk.mjs
+ * 19 Dec 2026 v4
+ *
+ * v4 - Graeme, 19 Dec: the account's words as a list, and what it never
+ *   keeps. Re-pointed, not loosened: A3 and A4 read the list
+ *   (accountListHtml), where the five things and "nothing else" now are;
+ *   A5 and A6 also check it on each screen, as a list; A11 the never line
+ *   (card or bank details); A12 none of it with accounts off; A13 real bullets; A9 the
+ *   agreement summary takes the list too.
+ *
  * 17 Dec 2026 v3
  *
  * v3 - N11 DAY-PLUS-LIST (Graeme, 17 Dec: Q5 "A"). Re-pointed, not loosened:
@@ -126,9 +135,13 @@ ACC.setDemo(true);
 ok("Apc2. control: the developer demo stands in for accounts on", ACC.accountsOn() === true);
 const on = EV.noServerCopy();
 ok("A2. accounts on: never says there is no account", !/no account/i.test(on), on);
-ok("A3. accounts on: names what the account holds (email, Free or the Plan, trial, gift, Google Play)",
-  /email address/.test(on) && /Free or the Plan/.test(on) && /trial/.test(on) && /gift/.test(on) && /Google Play/.test(on), on);
-ok("A4. accounts on: everything else stays on this phone", /Nothing else you tell the app is copied to a server|stays on this phone/.test(on), on);
+const list = EV.accountListHtml();
+const listTxt = list.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+ok("A3. accounts on: the list names what the account holds (email, Free or the Plan, trial, gift, Google Play), one a line",
+  (list.match(/<li>/g) || []).length === 5 && /email address/.test(listTxt) && /Free or the Plan/.test(listTxt) && /free trial/.test(listTxt) && /gift/.test(listTxt) && /Google Play/.test(listTxt), listTxt);
+ok("A4. accounts on: nothing else is copied to a server", /Nothing else you tell the app is copied to a server\./.test(listTxt), listTxt);
+ok("A13. a real bulleted list: ul.account-keeps, with its bullets in the stylesheet", /<ul class="account-keeps/.test(list) && /ul\.account-keeps \{ list-style: disc;/.test(readFileSync(new URL("../css/base/global.css", import.meta.url), "utf8")));
+ok("A11. accounts on: it never keeps card or bank details", /It never keeps your card or bank details: Google Play takes the payment, and we never see them\./.test(listTxt), listTxt);
 async function privacyText() {
   main.innerHTML = "";
   await router.navigate("privacy"); await wait(60);
@@ -141,16 +154,17 @@ async function settingsDataText() {
   return txt(main);
 }
 let pv = await privacyText();
-ok("A5. the privacy screen, accounts on: what the account holds", pv.includes(on) && !/There is no account/.test(pv), pv.slice(0, 300));
+ok("A5. the privacy screen, accounts on: what the account holds, as a list", pv.includes(on) && pv.includes("If you sign in, our server keeps:") && /card or bank details/.test(pv) && document.querySelectorAll("#main-content ul li").length >= 5 && !/There is no account/.test(pv), pv.slice(0, 300));
 let sv = await settingsDataText();
-ok("A6. Settings › How your data is kept, accounts on: the same", sv.includes(on) && !/There is no account/.test(sv), sv.slice(0, 300));
+ok("A6. Settings › How your data is kept, accounts on: the same, as a list", sv.includes(on) && sv.includes("If you sign in, our server keeps:") && /card or bank details/.test(sv) && [...document.querySelectorAll(".settings-data-about li")].length === 5 && !/There is no account/.test(sv), sv.slice(0, 300));
 ACC.setDemo(false);
 pv = await privacyText();
 ok("A7. the privacy screen, accounts off: unchanged", /There is no account and no copy on a server\./.test(pv), pv.slice(0, 300));
 sv = await settingsDataText();
 ok("A8. Settings, accounts off: unchanged", /There is no account and no copy on a server\./.test(sv), sv.slice(0, 300));
 const thread = readFileSync(new URL("../js/views/onboarding/thread.js", import.meta.url), "utf8");
-ok("A9. getting started's agreement summary takes the same sentence", /Your answers are kept on this phone\. \$\{noServerCopy\(\)\}/.test(thread));
+ok("A9. getting started's agreement summary takes the same sentence, and the list", /Your answers are kept on this phone\. \$\{noServerCopy\(\)\}/.test(thread) && /\$\{accountListHtml\(\)\}<\/li>/.test(thread));
+ok("A12. accounts off: no list anywhere", EV.accountListHtml() === "" && !/our server keeps:|card or bank details/.test(pv + sv));
 fixture("free"); ACC.setDemo(true);
 pv = await privacyText();
 ok("A10. on Free too (accounts on)", pv.includes(EV.noServerCopy()) && !/There is no account/.test(pv));
