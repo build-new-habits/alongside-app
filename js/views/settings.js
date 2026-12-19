@@ -1,5 +1,10 @@
 /**
  * settings.js
+ * 19 Dec 2026 v92
+ *
+ * v92 - Graeme, 19 Dec: How your data is kept shows, with accounts on, what
+ *   our server keeps as a list and what it never keeps. Accounts off: unchanged.
+ *
  * 15 Dec 2026 v91
  *
  * v91 - N8 GIFT-PLAN (Graeme, 15 Dec: a free Plan on the account, for good).
@@ -892,7 +897,7 @@ import { accountsOn, signedIn, account as accountNow, changeEmail, confirmEmailC
 import { SESSION_KEY } from '../data/account-model.js';
 import { playPayment } from '../data/play-billing.js';
 import { WORDS as PAY_WORDS, MANAGE_PLAY_URL, paidLines } from '../data/pay-words.js';
-import { SURVEY, CANT_FIND, NOT_SENT, figuresPayload, surveyPayload, sendEvidence, researchPrivacyLine, wasAnswered, noServerCopy } from '../data/evidence.js';
+import { SURVEY, CANT_FIND, NOT_SENT, figuresPayload, surveyPayload, sendEvidence, researchPrivacyLine, wasAnswered, noServerCopy, accountListHtml } from '../data/evidence.js';
 import { conditionReadback, shortDate } from '../data/arc-readback.js';
 
 import {
@@ -2910,7 +2915,7 @@ export function SettingsView(router) {
 
         ${part !== "data" ? "" : `
         <div class="settings-data-about">
-          <p>Everything you tell Alongside is kept on this phone, in the app\u2019s own storage. ${_esc(noServerCopy())}</p>
+          <p>Everything you tell Alongside is kept on this phone, in the app\u2019s own storage. ${_esc(noServerCopy())}</p>${accountListHtml()}
           <p>If something in the app breaks, a short error report goes to Sentry, the service we use to fix faults, in Frankfurt. It says what broke and on which screen, never what you told me.</p>
           ${researchPrivacyLine() ? `<p>${_esc(researchPrivacyLine())}</p>` : ''}
           <p><strong>Download your data</strong> makes a file of all of it, your journal included, on this phone; you can lock it with a password that only you know. <strong>Delete my health answers</strong> removes check-ins, sore areas, what you told me about your body and how you\u2019ve been, weight, journal and session notes. <strong>Reset all data</strong> removes everything. <strong>Restore from a file</strong> brings your history to a new device from a file you downloaded; nothing goes through us.</p>

@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 19 Dec 2026 v799
+ *
+ * v799 - Graeme, 19 Dec: once accounts are on, the privacy words list what the account keeps, one a line, and say it never keeps card or bank details. Accounts are off, so nothing on screen changes yet. No new files.
+ *
  * 18 Dec 2026 v798
  *
  * v798 - N13 fix: on What your physio or trainer changed, a suggested arc's name no longer overlaps What feeds it. No new files.
@@ -4511,7 +4515,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v798";
+const CACHE_NAME = "alongside-v799";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4556,7 +4560,7 @@ const SHELL_HASHES = {
   "./css/components/session-shared.css": "a71069801a65054c",
   "./css/components/upgrade-door.css": "1a2deeaceb45f4f1",
   "./css/components/upgrade-page.css": "3852df24b9f03ff3",
-  "./css/base/global.css": "b8e901782637c19f",
+  "./css/base/global.css": "c7e93fb504e8b1f5",
   "./css/base/reset.css": "717c20ab5ebbd16e",
   "./css/base/typography.css": "7ef937ebd7185b4b",
   "./css/base/variables.css": "988cece14048b4ff",
@@ -4607,7 +4611,7 @@ const SHELL_HASHES = {
   "./js/views/coach-proposal.js": "982367f8669a5a16",
   "./js/views/workout.js": "d9be175dc2e0404b",
   "./js/views/progress.js": "69d3b3351f3dbe16",
-  "./js/views/settings.js": "61fa2f8f3826c4ac",
+  "./js/views/settings.js": "698749fcbe32f78a",
   "./js/views/restore-flow.js": "dc81c2e455fa472d",
   "./js/views/weekly-plan.js": "dcee06e297b402c0",
   "./js/views/reflect.js": "88231c3ae9ad6d63",
@@ -4632,7 +4636,7 @@ const SHELL_HASHES = {
   "./js/views/onboarding/frequency.js": "47e40b6e6e2f458f",
   "./js/views/programme-select.js": "115a22eeb9526be5",
   "./js/views/upgrade.js": "a5bff68f4bbaa6e8",
-  "./js/views/privacy.js": "a5496c285de980de",
+  "./js/views/privacy.js": "a54f6b82e738f1f1",
   "./js/views/library.js": "a1a53f601e7454c9",
   "./js/views/practices.js": "f76d5aae3596a565",
   "./js/views/red-flag.js": "e20ff20e5b1f5aef",
@@ -4725,7 +4729,7 @@ const SHELL_HASHES = {
   "./js/data/session-length.js": "d135da33af36c923",
   "./js/data/file-lock.js": "6428c4d49a58959b",
   "./js/data/messages.js": "410c3a5651363d4d",
-  "./js/data/evidence.js": "eca559ab5251d9d3",
+  "./js/data/evidence.js": "01e1217415b2093d",
   "./js/data/support-lines.js": "54bbe1c8c552c997",
   "./js/data/consent-version.js": "c1a39ed44cc24157",
   "./js/views/my-programme.js": "6d4ee7ee5f3927b8",
@@ -4788,7 +4792,7 @@ const SHELL_HASHES = {
   "./js/views/running-session.js": "3fcc750fa8c6214d",
   "./js/views/swim-session.js": "46f739c74e03e1f4",
   "./js/views/cycle-session.js": "b122a84cd9ccd294",
-  "./js/views/onboarding/thread.js": "72772a5c843c20cc",
+  "./js/views/onboarding/thread.js": "11deba98ae644fc2",
   "./js/views/onboarding/sheet-manager.js": "6263ce7527be6a0b",
   "./js/views/onboarding/goals.js": "ec29181741c4bc1e",
   "./js/views/onboarding/conditions.js": "f719e4e253244b9e",

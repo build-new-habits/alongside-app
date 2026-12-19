@@ -1,5 +1,15 @@
 /**
  * js/data/evidence.js
+ * 19 Dec 2026 v8
+ *
+ * v8 - Graeme, 19 Dec: what the account keeps as a list ("I prefer the
+ *   bullet point list version ... Easier to see as a customer"), and what it
+ *   never keeps ("add what we don't keep ... banking or card details").
+ *   With accounts on, noServerCopy() says a few things are kept, listed
+ *   below, and accountListHtml() is that list and the never line; each
+ *   screen puts the list after its sentence. With accounts off, "" and the
+ *   sentence as before.
+ *
  * 17 Dec 2026 v7
  *
  * v7 - N9 PHYSIO-WALK (a) NO-ACCOUNT-TRUE. noServerCopy() said "There is no
@@ -254,16 +264,32 @@ export function researchMessages() {
  * W5-13. Where answers are kept, said the same on every screen: with
  * sending on, "no copy on a server" sat beside the Frankfurt line.
  */
+/** v8. What the account keeps on our server, one thing a line. */
+export const ACCOUNT_KEEPS = [
+  "your email address",
+  "whether you\u2019re on Free or the Plan",
+  "the dates of your free trial, if you start one",
+  "whether your Plan is a gift from us",
+  "if you pay through Google Play: monthly or yearly, and the date it\u2019s paid until",
+];
+
 export function noServerCopy() {
-  if (accountsOn()) {
-    const account = "If you sign in, our server keeps your email address, whether you\u2019re on Free or the Plan, your trial\u2019s dates, whether your Plan is a gift, and a record of any Google Play payment.";
-    return enabled()
-      ? `${account} Nothing else you tell the app is copied to a server, apart from research answers you choose to send (below).`
-      : `${account} Nothing else you tell the app is copied to a server.`;
-  }
+  if (accountsOn()) return "A few things are kept on our server, listed below.";
   return enabled()
     ? "There is no account, and nothing you tell the app is copied to a server, apart from research answers you choose to send (below)."
     : "There is no account and no copy on a server.";
+}
+
+/**
+ * v8. With accounts on: what our server keeps, as a list, and what it never
+ * keeps. "" with accounts off, so those screens are exactly as before.
+ * cls goes on each element, to match the screen's own text.
+ */
+export function accountListHtml(cls = "") {
+  if (!accountsOn()) return "";
+  const c = cls ? ` class="${cls}"` : "";
+  const rest = enabled() ? "Nothing else you tell the app is copied to a server, apart from research answers you choose to send (below)." : "Nothing else you tell the app is copied to a server.";
+  return `<p${c}>If you sign in, our server keeps:</p><ul class="account-keeps${cls ? ` ${cls}` : ""}">${ACCOUNT_KEEPS.map(x => `<li>${x}</li>`).join("")}</ul><p${c}>It never keeps your card or bank details: Google Play takes the payment, and we never see them. ${rest}</p>`;
 }
 
 /**

@@ -1,5 +1,8 @@
 /*
  * css/base/global.css
+ * 19 Dec 2026 v5
+ *   v5 - .account-keeps: what the account keeps, as a bulleted list (Graeme, 19 Dec:
+ *     "I prefer the bullet point list version"), wherever the privacy words are.
  * 27 Oct 2026 v4
  *   v4 - A-6: .fig-bandq, a band coming towards you (amber dashes that thin with distance).
  *   v3 - A-6 FIGURE-PASS. Figures: .fig-water (the water surface, light and
@@ -2020,3 +2023,7 @@
 }
 
 .xcard-figure .xfig { margin-bottom: 0; }
+
+/* v5. What the account keeps: real bullets, so each thing reads as its own line. */
+ul.account-keeps { list-style: disc; padding-left: 1.4em; margin: var(--space-2, 8px) 0; }
+ul.account-keeps li { margin: 0 0 var(--space-1, 4px); }
