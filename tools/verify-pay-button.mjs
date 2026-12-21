@@ -1,5 +1,9 @@
 /**
  * tools/verify-pay-button.mjs
+ * 21 Dec 2026 v2
+ *
+ * v2 - APP-ID (21 Dec): the package is uk.co.buildnewhabits.alongside.move.
+ *
  * 14 Dec 2026 v1
  *
  * N7d PAY-BUTTON (queue N7d; master schedule row 14; Graeme, 14 Dec: Google
@@ -220,7 +224,7 @@ await block("G", async () => {
   let s = await openPlan();
   ok("G1. paid through Google Play: what and when", T(s.querySelector("#settings-play-paid")) === "The Plan, yearly. Renews on 14 December 2027. Paid through Google Play.", T(s.querySelector("#settings-play-paid")));
   const m = s.querySelector("#settings-manage-play");
-  ok("G2. Manage in Google Play: Google's own subscriptions page for Alongside, safely", T(m) === "Manage in Google Play" && m.getAttribute("href") === "https://play.google.com/store/account/subscriptions?sku=alongside_plan&package=uk.co.buildnewhabits.alongside" && /noopener/.test(m.rel) && /noreferrer/.test(m.rel));
+  ok("G2. Manage in Google Play: Google's own subscriptions page for Alongside, safely", T(m) === "Manage in Google Play" && m.getAttribute("href") === "https://play.google.com/store/account/subscriptions?sku=alongside_plan&package=uk.co.buildnewhabits.alongside.move" && /noopener/.test(m.rel) && /noreferrer/.test(m.rel));
   ok("G3. ...and no beta lines with it", !/In the beta you pay nothing|aren't live yet/.test(T(s)));
   store.set("planPayment", { via: "play", period: "monthly", until: "2027-01-14", renewing: false });
   s = await openPlan();

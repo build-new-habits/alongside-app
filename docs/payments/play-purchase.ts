@@ -1,4 +1,8 @@
 // docs/payments/play-purchase.ts
+// 21 Dec 2026 v2
+//
+// v2 - APP-ID (21 Dec): the package is uk.co.buildnewhabits.alongside.move.
+//
 // 14 Dec 2026 v1
 //
 // N7b PLAY-BILLING (row 14, route B). Our server's check of a Google Play
@@ -20,7 +24,7 @@
 
 import { checkPlayPurchase } from "./play-check.mjs";
 
-const PACKAGE = "uk.co.buildnewhabits.alongside";   // native/capacitor.config.json appId
+const PACKAGE = "uk.co.buildnewhabits.alongside.move";   // native/capacitor.config.json appId
 const ORIGINS = new Set(["https://localhost"]);    // the Android app (Capacitor's own address)
 const env = (k: string) => Deno.env.get(k) ?? "";
 

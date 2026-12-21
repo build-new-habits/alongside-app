@@ -1,5 +1,9 @@
 /**
  * tools/verify-play-billing.mjs
+ * 21 Dec 2026 v3
+ *
+ * v3 - APP-ID (21 Dec): the package is uk.co.buildnewhabits.alongside.move.
+ *
  * 14 Dec 2026 v2
  *
  * v2 - N7d PAY-BUTTON. M1 re-pointed: N7d now draws the button, so the
@@ -364,7 +368,7 @@ await block("J", async () => {
 // ══ K ══════════════════════════════════════════════════════════════════════
 await block("K", async () => {
   console.log("\nK. Our server's check, with a stand-in Google");
-  const PKG = "uk.co.buildnewhabits.alongside";
+  const PKG = "uk.co.buildnewhabits.alongside.move";
   const TOKEN = "play-token-" + "h".repeat(40);
   const now = new Date("2026-12-14T09:00:00Z");
   function google(sub, { status = 200, ackStatus = 200 } = {}) {
