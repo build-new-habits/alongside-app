@@ -1,5 +1,13 @@
 /**
  * settings.js
+ * 21 Dec 2026 v93
+ *
+ * v93 - MSG-DOT (Graeme, 21 Dec, on his phone: "The green dot was there, but
+ *   it needs a green dot on the 'message'"). The Messages card in the
+ *   Settings index carries the same dot as the Settings tab while there is
+ *   something unread, on the corner of its icon. The card already says "New"
+ *   in words, so the dot is never the only sign (aria-hidden, like the tab's).
+ *
  * 19 Dec 2026 v92
  *
  * v92 - Graeme, 19 Dec: How your data is kept shows, with accounts on, what
@@ -1325,7 +1333,7 @@ export function SettingsView(router) {
             <h2 class="settings-index__h">
               <button class="settings-idx settings-idx--${SECTION_KIND[id]}" data-section="${id}"
                       ${id === 'messages' ? 'data-open="messages"' : `data-section-open="${id}"`} data-guide-target="settings-${id}">
-                ${_tile(id)}
+                ${id === 'messages' && hasUnread() ? _tile(id).replace('<span class="settings-tile"', '<span class="settings-tile settings-tile--new"').replace(/<\/span>$/, '<span class="settings-tile__dot"></span></span>') : _tile(id)}
                 <span class="settings-idx__text">
                   <span class="settings-sec__title">${_esc(SECTION_TITLES[id])}</span>
                   <span class="settings-sec__sub">${_esc(_sectionSummary(id, c))}</span>

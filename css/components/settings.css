@@ -1,5 +1,9 @@
 /*
  * css/components/settings.css
+ * 21 Dec 2026 v20
+ *   MSG-DOT. .settings-tile--new and .settings-tile__dot: the unread dot on
+ *   the Messages card's icon, matching the Settings tab's .nav-dot.
+ *
  * 18 Oct 2026 v19
  *   GS-EDIT. What you told me at the start: .settings-background__group
  *   (as the capability groups), .settings-checks and .settings-check, one
@@ -1302,3 +1306,13 @@ button.settings-row:focus-visible { outline: 3px solid var(--color-border-focus)
 }
 .settings-check input { width: 22px; height: 22px; flex: none; accent-color: var(--color-primary); }
 .settings-check:focus-within { outline: 3px solid var(--color-border-focus); outline-offset: 2px; }
+
+/* MSG-DOT (21 Dec 2026). The unread dot on the Messages card's icon, the
+   same dot as the Settings tab. The card says "New" in words too. */
+.settings-tile--new { position: relative; }
+.settings-tile__dot {
+  position: absolute; top: -4px; right: -4px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--color-primary);
+  border: 2px solid var(--color-bg-card);
+}
