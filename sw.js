@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 21 Dec 2026 v803
+ *
+ * v803 - Graeme, 21 Dec, testing on his phone. SCREEN-TOP (both tiers): every new screen opens at the top, the steps inside Settings, Your week, practices, classes and sessions too. COUNTDOWN: the wait for another code counts down on screen. START-BACK (the Plan): Start your Plan says what to do with it, and if closed before it is finished Home keeps Finish setting up your Plan. NEW FILE precached: js/screen-top.js.
+ *
  * 21 Dec 2026 v802
  *
  * v802 - Graeme, 21 Dec: the Messages card's dot moves to the right, before the arrow (settings.js v94, settings.css v21). No new files.
@@ -4527,7 +4531,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v802";
+const CACHE_NAME = "alongside-v803";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4560,7 +4564,7 @@ const SHELL_HASHES = {
   "./css/components/red-flag.css": "3934b0b0d770419b",
   "./css/components/know-what.css": "6f1d7faff6783932",
   "./css/components/nav-fix.css": "9385e9e7d7ea4738",
-  "./css/components/onboarding-thread.css": "7a2a62939c3d5be8",
+  "./css/components/onboarding-thread.css": "6b49f39dd9243c3b",
   "./css/components/sheet-manager.css": "ea1daa96e07ff080",
   "./css/components/settings-reflection.css": "37c435fb6fe23db7",
   "./css/components/checkin-conversation.css": "ce65a87176d427d5",
@@ -4592,7 +4596,7 @@ const SHELL_HASHES = {
   "./css/components/club-rooms.css": "f1c069c5b8eaf09e",
   "./css/components/capture.css": "343b4ae0dc6fe6ea",
   "./css/components/finish.css": "c33e298d5fcb92ae",
-  "./js/app.js": "cfeebab30d0efd5a",
+  "./js/app.js": "1edab99f6ddbd9e8",
   "./js/router.js": "c31cedf779fc08cd",
   "./js/store.js": "5850bff03d08b6b5",
   "./js/session-log.js": "6134de4315842e05",
@@ -4660,7 +4664,7 @@ const SHELL_HASHES = {
   "./js/data/arc-suggest.js": "093309f913cff015",
   "./js/data/tier-table.js": "173707dd8e5f71d9",
   "./js/views/know-what.js": "e84fee3e6d9d3af0",
-  "./js/views/plan-home.js": "0dbeee85fcf71c48",
+  "./js/views/plan-home.js": "77423b0f63340295",
   "./js/views/path.js": "13c7064ac443354e",
   "./js/plan-look.js": "7674d8fbf5101aa9",
   "./js/views/plan-finish.js": "d3901b6355f55542",
@@ -4671,7 +4675,7 @@ const SHELL_HASHES = {
   "./js/data/swap-search.js": "5f0f0e4d112f92ea",
   "./js/views/build-session.js": "763317cec8c62e83",
   "./js/data/build-lately.js": "e06714cc9d1539a6",
-  "./css/components/path.css": "21cb68ef97476f25",
+  "./css/components/path.css": "26ac59ddcffe646e",
   "./css/components/start.css": "26f19409eabbe134",
   "./js/data/red-flag.js": "b41bdd844a818716",
   "./js/data/health-consent.js": "a23d005af57f179c",
@@ -4693,7 +4697,7 @@ const SHELL_HASHES = {
   "./js/views/free-home.js": "c5bbe902e42f5b09",
   "./js/views/on-the-plan.js": "2d25cce8dfb0fc9e",
   "./js/views/onboarding/start.js": "784e0d41cad7bba6",
-  "./js/data/my-move.js": "5fba59a0bc60485c",
+  "./js/data/my-move.js": "eb237a38a4e07fc2",
   "./js/data/plan-link.js": "45b1f0fe158950be",
   "./js/data/live-link.js": "e8d57b2c0a7cec36",
   "./js/data/live-check.js": "8a492b3619d9c114",
@@ -4711,6 +4715,7 @@ const SHELL_HASHES = {
   "./js/data/pdf-lite.js": "b924b197ae7f46fe",
   "./js/views/plan-share.js": "901020147b5edeee",
   "./js/guide.js": "5a0fdd80790faafe",
+  "./js/screen-top.js": "dcedf8177d1d67e8",
   "./js/data/guides.js": "334d3604af0bbca4",
   "./js/views/help.js": "ff928fdffd2b7699",
   "./css/components/help.css": "1ea3aee117dc9aee",
@@ -4786,7 +4791,7 @@ const SHELL_HASHES = {
   "./js/data/account-config.js": "c5822e7ce034ba9b",
   "./js/data/account-model.js": "644a73b602bffa93",
   "./js/data/account-demo.js": "9de1fb5c6ff2b9b0",
-  "./js/views/account-step.js": "d7f102ada374dc50",
+  "./js/views/account-step.js": "51f1656828f6b32d",
   "./js/coach-audio.js": "d201650f60b33617",
   "./js/hold-voice.js": "4801164cbddca872",
   "./js/views/guide-me.js": "eed24714732918fc",
@@ -4795,15 +4800,15 @@ const SHELL_HASHES = {
   "./js/views/gym-programme.js": "a341ff09f79ce649",
   "./js/views/prescribed.js": "58fdb3f2751f35d6",
   "./js/views/prescribed-session.js": "36e72121dd92ab3b",
-  "./js/views/quiet-session.js": "b1306407a0008bc0",
+  "./js/views/quiet-session.js": "ea2d0b0255bb2376",
   "./js/views/breathing-session.js": "7e26e3e6d3249d62",
   "./js/views/morning-session.js": "3524eea608bf2a87",
   "./js/views/core-session.js": "d75994073d6f9cb5",
   "./js/views/yoga-session.js": "b7ef68945113cbda",
-  "./js/views/walk-session.js": "44e27a8e479da4d8",
-  "./js/views/running-session.js": "3fcc750fa8c6214d",
-  "./js/views/swim-session.js": "46f739c74e03e1f4",
-  "./js/views/cycle-session.js": "b122a84cd9ccd294",
+  "./js/views/walk-session.js": "499989d21a18df6b",
+  "./js/views/running-session.js": "acabce2b9856fa88",
+  "./js/views/swim-session.js": "ee6cae7a48ed0c7d",
+  "./js/views/cycle-session.js": "5569a607fedecebf",
   "./js/views/onboarding/thread.js": "11deba98ae644fc2",
   "./js/views/onboarding/sheet-manager.js": "6263ce7527be6a0b",
   "./js/views/onboarding/goals.js": "ec29181741c4bc1e",
@@ -5093,6 +5098,7 @@ const SHELL_URLS = [
   "./js/data/pdf-lite.js",
   "./js/views/plan-share.js",
   "./js/guide.js",
+  "./js/screen-top.js",
   "./js/data/guides.js",
   "./js/views/help.js",
   "./css/components/help.css",
