@@ -1,5 +1,12 @@
 /**
  * js/data/pay-words.js
+ * 21 Dec 2026 v3
+ *
+ * v3 - APP-ID (Graeme, 21 Dec): the Android app id is now
+ *   uk.co.buildnewhabits.alongside.move, so each Alongside app gets its own
+ *   (alongside.home, alongside.learn ...). Changed before any upload to Google
+ *   Play, where an id can never change. Nothing on screen changes.
+ *
  * 15 Dec 2026 v2
  *
  * v2 - N8 GIFT-PLAN (Graeme, 15 Dec). The two lines for a Plan given by
@@ -27,7 +34,7 @@ import { PLAY } from "./payments-config.js";
 export const TERMS_URL = "https://buildnewhabits.co.uk/terms/";
 export const REFUND_EMAIL = "hello@buildnewhabits.co.uk";
 /** Google Play's own page for this subscription: cancel or change the card there. */
-export const MANAGE_PLAY_URL = `https://play.google.com/store/account/subscriptions?sku=${PLAY.product}&package=uk.co.buildnewhabits.alongside`;
+export const MANAGE_PLAY_URL = `https://play.google.com/store/account/subscriptions?sku=${PLAY.product}&package=uk.co.buildnewhabits.alongside.move`;
 
 export const WORDS = Object.freeze({
   chooseLegend: "Choose how often",

@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 21 Dec 2026 v800
+ *
+ * v800 - Graeme, 21 Dec: the Android app id is now uk.co.buildnewhabits.alongside.move, so each Alongside app can have its own. Changed before any Google Play upload; nothing on screen changes. No new files.
+ *
  * 19 Dec 2026 v799
  *
  * v799 - Graeme, 19 Dec: once accounts are on, the privacy words list what the account keeps, one a line, and say it never keeps card or bank details. Accounts are off, so nothing on screen changes yet. No new files.
@@ -4515,7 +4519,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v799";
+const CACHE_NAME = "alongside-v800";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4767,7 +4771,7 @@ const SHELL_HASHES = {
   "./js/data/payments-config.js": "4d29a432653ff3b5",
   "./js/data/play-billing.js": "ada5ea13ce5ee4f2",
   "./js/data/pay-buttons.js": "aa1f7ac0accf38c4",
-  "./js/data/pay-words.js": "20c07a2d66a24bcd",
+  "./js/data/pay-words.js": "4e152340408cff7a",
   "./js/data/plan-trial-model.js": "1018114a973dad8a",
   "./js/data/account.js": "0b7e12f8db5c0130",
   "./js/data/account-client.js": "b3d37f61d2abdb69",
