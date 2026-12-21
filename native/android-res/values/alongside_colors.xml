@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 21 Dec 2026 v1 · STATUS-BAR: the strip behind the phone's status and navigation bars -->
+<resources>
+    <color name="alongside_bars">#0F172A</color>
+</resources>

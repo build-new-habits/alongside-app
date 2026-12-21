@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 21 Dec 2026 v801
+ *
+ * v801 - Graeme, 21 Dec, on his phone: MSG-DOT, the unread dot on the Messages card in Settings (settings.js v93, settings.css v20). Also STATUS-BAR in the Android shell only (native/), which leaves the web page unchanged. No new files.
+ *
  * 21 Dec 2026 v800
  *
  * v800 - Graeme, 21 Dec: the Android app id is now uk.co.buildnewhabits.alongside.move, so each Alongside app can have its own. Changed before any Google Play upload; nothing on screen changes. No new files.
@@ -4519,7 +4523,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v800";
+const CACHE_NAME = "alongside-v801";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4544,7 +4548,7 @@ const SHELL_HASHES = {
   "./css/components/quiet-session.css": "34a8b26534013674",
   "./css/components/noticing.css": "f7d98b66333ab59f",
   "./css/components/coach-proposal.css": "37688fdc312b1a0e",
-  "./css/components/settings.css": "ebad4d7b9dfe7160",
+  "./css/components/settings.css": "d3b9f66ffcc86a55",
   "./css/components/weekly-plan-v2.css": "4f70501241fc4fa0",
   "./css/components/gym-programme.css": "79be04064c6bd328",
   "./css/components/journal-entry.css": "dd51da5425ee545b",
@@ -4615,7 +4619,7 @@ const SHELL_HASHES = {
   "./js/views/coach-proposal.js": "982367f8669a5a16",
   "./js/views/workout.js": "d9be175dc2e0404b",
   "./js/views/progress.js": "69d3b3351f3dbe16",
-  "./js/views/settings.js": "698749fcbe32f78a",
+  "./js/views/settings.js": "5d1d020760c64d66",
   "./js/views/restore-flow.js": "dc81c2e455fa472d",
   "./js/views/weekly-plan.js": "dcee06e297b402c0",
   "./js/views/reflect.js": "88231c3ae9ad6d63",

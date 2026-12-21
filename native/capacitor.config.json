@@ -9,6 +9,11 @@
   "plugins": {
     "LocalNotifications": {
       "iconColor": "#0F172A"
+    },
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "contain",
+      "style": "DARK"
     }
   }
 }
