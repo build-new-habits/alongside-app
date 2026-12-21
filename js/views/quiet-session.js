@@ -1,6 +1,11 @@
 /**
  * quiet-session.js - Something Quieter View
  *
+ * 21 Dec 2026 v16
+ *
+ * v16 - SCREEN-TOP (Graeme, 21 Dec). Says which step it is on, so each one
+ *   opens at the top (js/screen-top.js). Nothing else changes.
+ *
  * 10 Dec 2026 v15
  *
  * v15 - N4g HOW-TO GUIDES, Wellbeing, support first. A guide marker only,
@@ -187,6 +192,7 @@
  * Credits: 20 per breathing or mindful exercise completed. Journaling: 15. Rest: 10.
  */
 
+import { markStep } from "../screen-top.js";
 import { store }  from "../store.js";
 import { planLook } from "../plan-look.js";
 import { lineIcon } from "../data/line-icons.js";
@@ -826,6 +832,7 @@ function startMindfulSession() {
   const content = document.getElementById("quiet-session-content");
   if (content) {
     content.innerHTML = renderMindfulSession(session[0]);
+    sayStep();
     document.getElementById("quiet-mindful-stop-btn")?.addEventListener("click", stopMindful);
     // W6-18. Begin is gone from the page: focus the first practice's name
     // (it dropped to the page body).
@@ -1055,8 +1062,14 @@ function logPartialMindfulSession() {
 
 // ── Mount ─────────────────────────────────────────────────────────────────────
 
+/** SCREEN-TOP. The heading stays through a practice, so this says which step it is. */
+function sayStep() {
+  markStep([mode, selectedBreathing || "", breathingComplete ? "done" : "", mindfulStarted ? "on" : "", mindfulComplete ? "done" : ""].join("."));
+}
+
 export function onMount() {
   mode = store.get("quietMode") || "selector";
+  sayStep();
 
   // BUNDLE-TRUE, 01 Oct 2026. The journal lives in journal-entry, behind the
   // health consent and beside the support lines. An old journal-mode link

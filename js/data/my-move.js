@@ -1,5 +1,13 @@
 /**
  * data/my-move.js
+ * 21 Dec 2026 v7
+ *
+ * v7 - START-BACK (Graeme, 21 Dec: the list "needs instructions" and "to be
+ *   retrievable if I choose it from the home screen. Unless I complete it").
+ *   startDone(): Making my Move, what you're working towards and the week are
+ *   done (a physio's exercises are only for people who have some). startBack():
+ *   the list was closed with something left, so Home offers it again.
+ *
  * 17 Dec 2026 v6
  *
  * v6 - N9 PHYSIO-WALK (b) START-ORDER (Graeme, 16 Dec). Start your Plan:
@@ -223,6 +231,10 @@ export function startItems() {
 }
 /** S5. Start your Plan shows until closed. */
 export const startOpen = () => !(store.get("myMove") || {}).startClosed;
+/** v7. Set up: everything but the physio's or trainer's exercises, which not everybody has. */
+export const startDone = () => startItems().every(i => i.done || i.id === "own");
+/** v7. Closed with something left: Home keeps a way back to it. */
+export const startBack = () => !startOpen() && !startDone();
 
 /**
  * S6. An in-between day: the check-in's mood is Low (3), and it is not a

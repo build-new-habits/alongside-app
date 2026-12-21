@@ -1,5 +1,9 @@
 /**
  * css/components/onboarding-thread.css
+ * 21 Dec 2026 v12
+ *
+ * v12 - COUNTDOWN. .hc-wait: the seconds keep their width as they count.
+ *
  * 25 Nov 2026 v11
  *
  * v11 - P-46 Wave 8 (2.12). The short ask again (.hc-reask): its
@@ -983,6 +987,8 @@
 
 .hc-title { font-size: var(--text-2xl); margin: 0; }
 .hc-text  { color: var(--color-text); line-height: 1.6; margin: 0; }
+/* The wait before another code: the numbers don't jump about. */
+.hc-wait { font-variant-numeric: tabular-nums; }
 /* P-46 Wave 8 (2.12). The short ask again. */
 .hc-reask .hc-listen { padding-left: var(--space-3); border-left: 3px solid var(--color-primary); }
 .hc-error { color: var(--color-danger); font-size: var(--text-sm); font-weight: var(--font-medium); min-height: 1.2em; margin: 0; }

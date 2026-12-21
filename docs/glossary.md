@@ -1,5 +1,7 @@
 # Alongside: Move — Glossary
-## 17 Dec 2026 v16
+## 21 Dec 2026 v17
+
+v17 - START-BACK (Graeme, 21 Dec). *Finish setting up your Plan*: the way back to *Start your Plan* when it was closed before it was finished.
 
 v16 - N9 PHYSIO-WALK (Graeme, 16 Dec). A pasted plan's parts are **lists**, not days. *Start your Plan*: your physio's lists before *Plan your week*.
 
@@ -72,7 +74,7 @@ Taken from the words on every screen (`node tools/chromium-words.mjs`, 95 screen
 | Undoing their changes | **Put back my old list** | Undo, Revert, Restore | P-44. 30 days, asked once |
 | On the edit page, the professional's button | **Send back** | Submit, Save, Done | P-44. Makes the link to return |
 | On the edit page, removing one | **Take it out** / **Put it back** | Delete, Remove | P-44 |
-| What to do first on a new Plan, under Today on Home | **Start your Plan** | Getting started, Setup, Checklist, Onboarding | P-39 S5 (P-35 folded in). *Making my Move*, *Set what you're working towards*, *Add exercises from your physio or trainer*, *Plan your week* (N9: the week can only use lists that exist). Done ones ticked; never on a hard day |
+| What to do first on a new Plan, under Today on Home | **Start your Plan** | Getting started, Setup, Checklist, Onboarding | P-39 S5 (P-35 folded in). *Making my Move*, *Set what you're working towards*, *Add exercises from your physio or trainer*, *Plan your week* (N9: the week can only use lists that exist). Done ones ticked; never on a hard day. Closed before it is finished, Home keeps **Finish setting up your Plan**, which opens it again |
 | Putting the list away | **Close this list** | Dismiss, Hide, Done | P-39 S5. The list does not come back. Making my Move, the arc and the week stay in Settings › Your plan; own exercises in My exercises |
 | A day the check-in or the person says is hard | **a hard day** | bad day (for this), low day | P-39. *Bad* stays the sore-area word. In Change today: **It's a hard day** (S6; no longer a standing button on Home); its way out, on Home: **Show my usual Home** |
 | A short taste of a purpose before choosing it | **Try it first** | Preview, demo | P-39. A figure and one coach line |

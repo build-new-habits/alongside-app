@@ -1,6 +1,11 @@
 /**
  * cycle-session.js - Guided Cycle Session
  *
+ * 21 Dec 2026 v12
+ *
+ * v12 - SCREEN-TOP (Graeme, 21 Dec). Says which step it is on (markStep), so
+ *   each step opens at the top (js/screen-top.js). Nothing else changes.
+ *
  * 04 Dec 2026 v11
  *
  * v11 - N0 TIMER-CLOCK. The session's time keeps true time, in the
@@ -85,6 +90,7 @@
  * Credits: 50 base + 10 per prompt dismissed
  */
 
+import { markStep } from "../screen-top.js";
 import { store } from "../store.js";
 import { isPremium } from "../auth.js";
 import { lineIcon } from "../data/line-icons.js";
@@ -569,6 +575,7 @@ function rerender() {
 }
 
 export function onMount() {
+  markStep(phase);   // SCREEN-TOP
   if (_beforeStart() && badDayIds().length) {
     wireBadDayDoor(document.getElementById("main-content") || document, resetSession);
     return;

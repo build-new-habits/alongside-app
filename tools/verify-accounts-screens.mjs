@@ -1,5 +1,9 @@
 /**
  * tools/verify-accounts-screens.mjs
+ * 21 Dec 2026 v2
+ *
+ * v2 - COUNTDOWN. 3g2 to 3g4: the wait for another code counts down on screen.
+ *
  * 28 Nov 2026 v1
  *
  * Row 13a ACCOUNTS, S2 (mock-up v2 approved by Graeme 28 Nov:
@@ -153,7 +157,16 @@ await block("3", async () => {
   type("#ac-code", "000000"); tap("#ac-sign-in"); await wait(30);
   ok("3f. a wrong code (Screen 3): That code didn't work, tied and announced, focus on the field", /That code didn't work\. Check the 6 digits, or send another code\./.test(T($("#ac-error"))) && $("#ac-code").getAttribute("aria-invalid") === "true" && document.activeElement === $("#ac-code"));
   tap("#ac-another"); await wait(30);
-  ok("3g. another code within 60 seconds: how long, in words, no ticking", /^You can send another code in \d+ seconds?\.$/.test(T($("#ac-error"))), T($("#ac-error")));
+  ok("3g. another code within 60 seconds: how long, in words, announced once", /^You can send another code in \d+ seconds?\.$/.test(T($("#ac-error"))), T($("#ac-error")));
+  {   // COUNTDOWN (Graeme, 21 Dec): it counts down on screen, by the clock.
+    const w = () => $("#ac-wait"), n = () => Number(/\d+/.exec(T(w()))?.[0]), said = T($("#ac-error"));
+    const first = n();
+    ok("3g2. the seconds are on screen, hidden from a screen reader (the alert has said them), focus on the button", w().getAttribute("aria-hidden") === "true" && first > 50 && first <= 60 && $("#ac-error").classList.contains("sr-only") && document.activeElement === $("#ac-another"));
+    await wait(1600);
+    ok("3g3. they count down without a press; the alert does not", n() < first && n() >= first - 3 && T($("#ac-error")) === said, `${first} > ${n()}`);
+    const real = Date.now; Date.now = () => real() + 61000; await wait(400); Date.now = real;
+    ok("3g4. at nought: You can send another code now, in ordinary text", !w() && T($("#ac-error")) === V.SAY.now && !$("#ac-error").classList.contains("hc-error") && !$("#ac-error").classList.contains("sr-only"), T($("#ac-error")));
+  }
   tap("#ac-different"); await wait(20);
   ok("3h. Use a different email: Screen 1, the address there to change", T($("h1")) === "Your email" && $("#ac-email").value === "sam@example.com");
   store.set("account", { pending: { ...store.get("account").pending, sentAt: new Date(Date.now() - 120000).toISOString() } });   // a couple of minutes on
@@ -295,10 +308,10 @@ await block("8", async () => {
 });
 
 // ── 9 ─────────────────────────────────────────────────────────────────────
-console.log("\nTEST 9 - No timer on screen; the thirty days gone");
+console.log("\nTEST 9 - One countdown only; the thirty days gone");
 await block("9", async () => {
   const v = read("js/views/account-step.js");
-  ok("9a. the email step draws no countdown (no setInterval, no ticking seconds)", !/setInterval|requestAnimationFrame/.test(v));
+  ok("9a. one countdown, the wait for another code (Graeme, 21 Dec); none on the 15 minutes a code works for", (v.match(/setInterval\(/g) || []).length === 1 && !/requestAnimationFrame/.test(v) && !/CODE_MINUTES[^`]*(setInterval|secondsLeft)/.test(v));
   ok("9b. Your plan on Free no longer says thirty days before paying", !/Thirty days before you pay anything/.test(read("js/views/settings.js")) && /No minimum term\./.test(read("js/views/settings.js")));
 });
 

@@ -1,6 +1,12 @@
 import { createRequire as __cr } from "node:module";
 /**
  * tools/verify-my-move-close.mjs
+ * 21 Dec 2026 v4
+ *
+ * v4 - START-BACK (Graeme, 21 Dec: instructions on the list, and a way back
+ *   to it unless it is finished). 1g, 3f, 3g and 4f to 4k are new; 4c, 4d and
+ *   4e now include Finish setting up your Plan.
+ *
  * 17 Dec 2026 v3
  *
  * v3 - N9 PHYSIO-WALK (b) START-ORDER. Re-pointed, not loosened: 1b still
@@ -143,6 +149,8 @@ ok("1d. it sits under Today, in the Making my Move bar, so it is not a seventh w
 ok("1e. the list replaces the one-line way in (one way in, not two)", main.querySelectorAll('[data-action="mm-open"]').length === 1);
 ok("1f. Close this list is there", !!main.querySelector('[data-action="start-close"]'));
 
+ok("1g. it says what to do with it", txt(startList().querySelector(".path-start__how")) === "Work down this list to set up your Plan. Skip anything you don't need.");
+
 console.log("\nTEST 2 - each goes where it says");
 for (const [i, view] of [[0, "my-move"], [1, "arc-setup"], [2, "prescribed"], [3, "your-week"]]) {
   fixture({ arc: false }); home(); click(items()[i].querySelector("button"));
@@ -154,6 +162,7 @@ fixture({ arc: true, week: "day" }); set({ purposes: ["stronger"], most: "strong
 store.set("prescribedExercises", [{ id: "l1", name: "Morning", exercises: [{ name: "Cat-cow" }] }]); home();
 ok("3a. all four done: ticked and said as done", items().length === 4 && items().every(li => li.classList.contains("is-done") && /, done$/.test(txt(li.querySelector("button")))), items().map(li => txt(li)).join("|"));
 ok("3b. the tick is hidden from screen readers (the words say it)", items().every(li => li.querySelector(".path-start__mark[aria-hidden=true] svg")));
+ok("3f. and says so", txt(startList().querySelector(".path-start__how")) === "Your Plan is set up. You can close this list.");
 click(items()[0].querySelector("button"));
 ok("3c. a done one can be done again", navs.at(-1) === "my-move");
 fixture({ arc: false }); set({ purposes: ["stronger"] }); home();
@@ -168,11 +177,22 @@ const before = Date.now();
 click(main.querySelector('[data-action="start-close"]'));
 const sc = store.get("myMove").startClosed;
 ok("4b. saved, when", typeof sc === "string" && Math.abs(new Date(sc) - before) < 5000, sc);
-ok("4c. Home redrawn, focus on the doors", navs.at(-1) === "today" && fakeRouter.homeFocus === "doors", JSON.stringify({ navs, f: fakeRouter.homeFocus }));
+ok("4c. Home redrawn, focus on the way back to it", navs.at(-1) === "today" && fakeRouter.homeFocus === "again", JSON.stringify({ navs, f: fakeRouter.homeFocus }));
 home();
-ok("4d. the list is gone; with no arc yet, only Set what you're working towards stays (S6: no Change what Alongside is for)", !startList() && txt(mmBar()) === "Set what you're working towards", txt(mmBar()));
+ok("4d. the list is gone; with no arc yet, Set what you're working towards stays, and the way back to the list (S6: no Change what Alongside is for)", !startList() && [...mmBar().querySelectorAll("button")].map(txt).join("|") === "Set what you're working towards|Finish setting up your Plan", txt(mmBar()));
+ok("4f. the way back has focus", document.activeElement === main.querySelector('[data-action="start-again"]'));
+click(main.querySelector('[data-action="start-again"]'));
+ok("4g. pressed: open again, kept, Home redrawn", store.get("myMove").startClosed === null && navs.at(-1) === "today");
+home();
+ok("4h. the list is back, with what was done still ticked, its heading focused", !!startList() && items()[0].classList.contains("is-done") && document.activeElement === main.querySelector("#path-start-h"));
+fixture({ arc: true, week: "day" }); set(MY); home();
+ok("4i. set up without a physio's exercises: said as set up", /Your Plan is set up/.test(txt(startList())));
+click(main.querySelector('[data-action="start-close"]')); home();
+ok("4j. closed once set up: gone, no link left, focus on the doors", !startList() && !main.querySelector('[data-action="start-again"]') && document.activeElement === main.querySelector("#path-doors-h"));
+fixture({ arc: false, checkin: { energy: 2, mood: 3 } }); set(MY); store.setMyMove({ startClosed: new Date().toISOString() }); home();
+ok("4k. never on a hard day", !main.querySelector('[data-action="start-again"]') && /Show my usual Home/.test(txt(mmBar())));
 fixture({ arc: false }); store.setMyMove({ startClosed: new Date().toISOString() }); home();
-ok("4e. closed before Making my Move: the one-line way in still shows", !startList() && /Make Home yours, in about a minute/.test(txt(mmBar())));
+ok("4e. closed before Making my Move: the one-line way in still shows", !startList() && /Make Home yours, in about a minute/.test(txt(mmBar())) && !!main.querySelector('[data-action="start-again"]'));
 
 console.log("\nTEST 5 - a hard day");
 fixture({ arc: false, checkin: { energy: 2, mood: 3 } }); set(MY); home();

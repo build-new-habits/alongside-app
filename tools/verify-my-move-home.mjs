@@ -1,6 +1,12 @@
 import { createRequire as __cr } from "node:module";
 /**
  * tools/verify-my-move-home.mjs
+ * 21 Dec 2026 v5
+ *
+ * v5 - START-BACK (Graeme, 21 Dec). A list closed before it is finished leaves
+ *   Finish setting up your Plan on Home, so the quiet good day here is one
+ *   with the week set too (set up); verify-my-move-close tests the link.
+ *
  * 24 Nov 2026 v4
  *
  * v4 - P-46 S4 FREE HOME. Free Home is its own now (free-home.js: coach-led,
@@ -146,7 +152,7 @@ click(main.querySelector('[data-action="mm-open"]'));
 ok("1c. it opens Making my Move", navs.at(-1) === "my-move", JSON.stringify(navs));
 
 console.log("\nTEST 2 - a good day, my doors");
-fixture({ checkin: { energy: 7, mood: 7 } }); set(MY); home();
+fixture({ checkin: { energy: 7, mood: 7 }, week: "day" }); set(MY); home();
 ok("2a. only the chosen doors", doorIds() === "stronger,stretch", doorIds());
 const calm = main.querySelector('.path-doors [data-route="noticing"]');
 ok("2b. Calm my mind, a row into Wellbeing", !!calm && /Calm my mind/.test(txt(calm)) && calm.dataset.requiresCheckin === "false", txt(calm));

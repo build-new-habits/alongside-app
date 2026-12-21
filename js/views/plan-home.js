@@ -1,5 +1,12 @@
 /**
  * views/plan-home.js
+ * 21 Dec 2026 v25
+ *
+ * v25 - START-BACK (Graeme, 21 Dec, on his phone). Start your Plan says what
+ *   to do with it, and once set up says so. Closed before it is finished, it
+ *   leaves one link, Finish setting up your Plan, which opens it again; gone
+ *   once finished, and never on a hard day.
+ *
  * 09 Dec 2026 v24
  *
  * v24 - N4d HOW-TO GUIDES. Guide markers only on the doors (door-stronger,
@@ -227,7 +234,7 @@ import { setTodaysLength } from "../data/session-length.js";
 import { fiveOf } from "../data/progress-report.js";
 import { EFFORT, ZONE2_ACTIVITIES, zone2Week, zone2HardDoneThisWeek } from "../data/trend-recipes.js";
 import { dueAskLater, askLaterCard } from "../data/ask-later.js";   // P-46 S3 (bound by today.js attachEvents)
-import { goodDayDoors, HARD_OFFERED, homeDay, setToday, arcNext, startItems, startOpen, askHardToday, reviewDue, reviewBlock, setReviewed } from "../data/my-move.js";
+import { goodDayDoors, HARD_OFFERED, homeDay, setToday, arcNext, startItems, startOpen, startDone, startBack, askHardToday, reviewDue, reviewBlock, setReviewed } from "../data/my-move.js";
 
 // ── The doors ──────────────────────────────────────────────────────────────
 
@@ -531,7 +538,8 @@ function hardToday(mm) {
 function startList() {
   const items = startItems();
   return `<section class="path-start" aria-labelledby="path-start-h">
-      <h2 class="path-start__h" id="path-start-h">Start your Plan</h2>
+      <h2 class="path-start__h" id="path-start-h" tabindex="-1">Start your Plan</h2>
+      <p class="path-start__how">${startDone() ? "Your Plan is set up. You can close this list." : "Work down this list to set up your Plan. Skip anything you don't need."}</p>
       <ul class="path-start__list">${items.map(i => `<li class="${i.done ? "is-done" : ""}">
         <span class="path-start__mark" aria-hidden="true">${i.done ? lineIcon("tick", 18) : ""}</span>
         <button type="button" class="path-link" data-action="${i.action}"${i.guide ? ` data-guide-target="${i.guide}"` : ""}>${esc(i.label)}${i.done ? '<span class="sr-only">, done</span>' : ""}</button>
@@ -562,14 +570,16 @@ function myMoveBar(mm) {
   const asks = mm.ask ? ask("ask-hard", "You said your mood is low today. Keep today to what you chose for hard days?", "Yes", "No, as planned")
     : mm.review ? ask("ask-review", `${reviewBlock() * 12} weeks into your arc. Still what you want Alongside for?`, "Have a look", "Yes, still right") : "";
   if (startOpen() && mm.day !== "hard") return `<div class="path-mm">${asks}${startList()}</div>`;
+  // v25. The list, closed before it was finished: the way back to it.
+  const again = mm.day !== "hard" && startBack() ? `<button type="button" class="path-link" data-action="start-again">Finish setting up your Plan</button>` : "";
   if (mm.day === "unmade") {
     return `<div class="path-mm"><p class="path-mm__line">Make Home yours, in about a minute.</p>
-      <button type="button" class="path-link" data-action="mm-open">Making my Move</button></div>`;
+      <button type="button" class="path-link" data-action="mm-open">Making my Move</button>${again}</div>`;
   }
   // S6: on a hard day, the one way back; on a good day, nothing standing.
   const usual = mm.day === "hard" ? `<button type="button" class="path-link" data-action="mm-usual">Show my usual Home</button>` : "";
   const arcLink = arcNext() ? `<button type="button" class="path-link" data-action="mm-arc">Set what you're working towards</button>` : "";
-  const inside = asks + usual + arcLink;
+  const inside = asks + usual + arcLink + again;
   return inside ? `<div class="path-mm">${inside}</div>` : "";
 }
 
@@ -741,7 +751,12 @@ export function wirePlanHome(container, router) {
   container.querySelector('[data-action="mm-own"]')?.addEventListener("click", () => router.navigate("prescribed"));
   container.querySelector('[data-action="start-close"]')?.addEventListener("click", () => {
     store.setMyMove({ startClosed: new Date().toISOString() });
-    router.homeFocus = "doors";
+    router.homeFocus = startBack() ? "again" : "doors";
+    router.navigate("today");
+  });
+  container.querySelector('[data-action="start-again"]')?.addEventListener("click", () => {
+    store.setMyMove({ startClosed: null });
+    router.homeFocus = "start";
     router.navigate("today");
   });
   container.querySelector('[data-action="hard-coach"]')?.addEventListener("click", () => startCoachChoice(router));
@@ -773,6 +788,8 @@ export function wirePlanHome(container, router) {
   if (focus) {
     router.homeFocus = null;
     const el = focus === "doors" ? container.querySelector("#path-doors-h")
+      : focus === "again" ? container.querySelector('[data-action="start-again"]')
+      : focus === "start" ? container.querySelector("#path-start-h")
       : focus === "mm" ? container.querySelector('[data-action="mm-usual"]')
       : container.querySelector('[data-action="undo-change"]') || container.querySelector('[data-action="change-today"]');
     el?.focus();   // the router keeps focus a view has placed (router.js W4-18)
