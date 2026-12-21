@@ -1,4 +1,9 @@
 # .github/workflows/build-android.yml
+# 21 Dec 2026 v2
+#
+# v2 - ANDROID-ICON: copies native/android-res/ (the real icon) over the
+#   placeholder that `cap add android` starts with.
+#
 # 12 Dec 2026 v1
 #
 # N6 WRAP (13b): the Android shell. Capacitor wraps the web app, unchanged,
@@ -56,6 +61,10 @@ jobs:
         working-directory: native
         run: |
           npx cap add android
+          # ANDROID-ICON (21 Dec 2026): Capacitor starts with its placeholder icon;
+          # put the real Alongside: Move icon in before syncing.
+          cp -r android-res/. android/app/src/main/res/
+          rm -f android/app/src/main/res/README.md
           npx cap sync android
       - name: Build the debug app
         working-directory: native/android
