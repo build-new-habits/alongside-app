@@ -1,6 +1,11 @@
 /**
  * settings.js
- * 21 Dec 2026 v93
+ * 21 Dec 2026 v94
+ *
+ * v94 - MSG-DOT moved (Graeme, 21 Dec: "Hard to see on the messages icon on
+ *   the left. I naturally assumed it would be on the right"). The dot now
+ *   sits on the right of the Messages card, just before the arrow, where the
+ *   eye ends; still aria-hidden, the card still says New in words.
  *
  * v93 - MSG-DOT (Graeme, 21 Dec, on his phone: "The green dot was there, but
  *   it needs a green dot on the 'message'"). The Messages card in the
@@ -1333,11 +1338,11 @@ export function SettingsView(router) {
             <h2 class="settings-index__h">
               <button class="settings-idx settings-idx--${SECTION_KIND[id]}" data-section="${id}"
                       ${id === 'messages' ? 'data-open="messages"' : `data-section-open="${id}"`} data-guide-target="settings-${id}">
-                ${id === 'messages' && hasUnread() ? _tile(id).replace('<span class="settings-tile"', '<span class="settings-tile settings-tile--new"').replace(/<\/span>$/, '<span class="settings-tile__dot"></span></span>') : _tile(id)}
+                ${_tile(id)}
                 <span class="settings-idx__text">
                   <span class="settings-sec__title">${_esc(SECTION_TITLES[id])}</span>
                   <span class="settings-sec__sub">${_esc(_sectionSummary(id, c))}</span>
-                </span>
+                </span>${id === 'messages' && hasUnread() ? '<span class="settings-idx__dot" aria-hidden="true"></span>' : ''}
                 <span class="settings-row__chevron" aria-hidden="true">&rsaquo;</span>
               </button>
             </h2>
