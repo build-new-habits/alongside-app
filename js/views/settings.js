@@ -1342,8 +1342,7 @@ export function SettingsView(router) {
                 <span class="settings-idx__text">
                   <span class="settings-sec__title">${_esc(SECTION_TITLES[id])}</span>
                   <span class="settings-sec__sub">${_esc(_sectionSummary(id, c))}</span>
-                </span>
-                ${id === 'messages' && hasUnread() ? '<span class="settings-idx__dot" aria-hidden="true"></span>' : ''}
+                </span>${id === 'messages' && hasUnread() ? '<span class="settings-idx__dot" aria-hidden="true"></span>' : ''}
                 <span class="settings-row__chevron" aria-hidden="true">&rsaquo;</span>
               </button>
             </h2>
