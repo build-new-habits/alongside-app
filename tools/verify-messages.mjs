@@ -1,6 +1,8 @@
 /**
  * tools/verify-messages.mjs
- * 21 Dec 2026 v3
+ * 21 Dec 2026 v4
+ *
+ * v4 - MSG-DOT moved to the right of the card, before the arrow (5i).
  *
  * v3 - MSG-DOT (Graeme, 21 Dec): the Messages card in the Settings index has
  *   the dot on its icon while something is unread (5i), hidden from screen
@@ -145,10 +147,11 @@ main.innerHTML = ""; SettingsView({ navigate() {}, back() {} }).mount(main); awa
 const row = main.querySelector('[data-open="messages"]');
 ok("5pc. positive control: Messages is one tap from the Settings index (W4-23: its own section)", !!row && row.dataset.section === "messages");
 ok("5a. it says New, in words", /New/.test(txt(row)) && !/\d/.test(txt(row)), txt(row));
-const cardDot = row.querySelector(".settings-tile--new .settings-tile__dot");
-ok("5i. MSG-DOT: unread, the Messages card's icon carries the dot, hidden from screen readers (the words say New)",
-   !!cardDot && !!cardDot.closest('[aria-hidden="true"]') && txt(cardDot) === "");
-ok("5i-c. control: no other card in the index has a dot", main.querySelectorAll(".settings-tile__dot").length === 1);
+const cardDot = row.querySelector(".settings-idx__dot");
+const chev = row.querySelector(".settings-row__chevron");
+ok("5i. MSG-DOT: unread, the Messages card has the dot on its right, just before the arrow, hidden from screen readers (the words say New)",
+   !!cardDot && cardDot.getAttribute("aria-hidden") === "true" && txt(cardDot) === "" && cardDot.nextElementSibling === chev);
+ok("5i-c. control: no other card in the index has a dot, and none on the icon", main.querySelectorAll(".settings-idx__dot").length === 1 && !main.querySelector(".settings-tile__dot"));
 click(row); await wait(20);
 const items = main.querySelectorAll(".settings-message");
 ok("5b. the screen lists the message, as a heading and text", items.length === 1 && items[0].querySelector("h2")?.textContent === "A change to Progress");
@@ -164,7 +167,7 @@ ok("5g. Dismiss removes it", !/A change to Progress/.test(txt(main.querySelector
 localStorage.clear(); store.init(); store.set("onboardingComplete", true);
 main.innerHTML = ""; SettingsView({ navigate() {}, back() {} }).mount(main); await wait(20);
 ok("5h. with nothing new, the row says so", /Nothing new/.test(txt(main.querySelector('[data-open="messages"]'))));
-ok("5j. MSG-DOT: with nothing new, no dot on the card", !main.querySelector('[data-open="messages"] .settings-tile__dot'));
+ok("5j. MSG-DOT: with nothing new, no dot on the card", !main.querySelector('[data-open="messages"] .settings-idx__dot'));
 
 // ── 6. NO NOTIFICATIONS ─────────────────────────────────────────────────
 console.log("\nTEST 6 - never a notification, badge or vibration");
