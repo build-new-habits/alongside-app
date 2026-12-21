@@ -1,12 +1,12 @@
 {
-  "_version": "21 Dec 2026 v2",
+  "_version": "21 Dec 2026 v3",
   "_howTo": "Messages for Settings › Messages. Each message: id (lower-case letters, numbers, hyphens; never reuse one), kind (app, research or news), title (up to 80 characters), body (up to 600, plain text, no < or >), publishedAt (YYYY-MM-DD), optional link { text, href } to https://buildnewhabits.co.uk or a named charity listed in js/data/messages.js, optional audience { tier: any|free|plan, minSessions }. News shows only to people who turned on News from Build New Habits. Never safety or medical content, never an offer of the Plan, never a deadline.",
   "messages": [
     {
-      "id": "test-messages-21dec2026",
+      "id": "test-dot-21dec2026",
       "kind": "app",
-      "title": "Testing Messages",
-      "body": "This is a test. If you can read this, Messages works.",
+      "title": "Testing the dot",
+      "body": "A second test. You should have seen a dot on Settings and on this Messages card.",
       "publishedAt": "2026-12-21",
       "audience": {
         "tier": "any"
