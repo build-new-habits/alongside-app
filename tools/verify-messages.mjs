@@ -1,6 +1,10 @@
 /**
  * tools/verify-messages.mjs
- * 21 Dec 2026 v4
+ * 22 Dec 2026 v5
+ *
+ * v5 - MSG-LIVE (2e to 2h): inside the Android app the live file is asked
+ *   first, with the same no-cookie request, and the built-in copy if that
+ *   fails; the web app still makes one relative request (2a).
  *
  * v4 - MSG-DOT moved to the right of the card, before the arrow (5i).
  *
@@ -98,6 +102,25 @@ ok("2b. not from the browser's cache, no cookies, no body", calls[0].opts?.cache
 ok("2c. only checked messages are kept", (store.get("messages.list") || []).map(x => x.id).join() === "m1" && !!store.get("messages.fetchedAt"));
 await M.refreshMessages(async () => { throw new Error("offline"); });
 ok("2d. offline: the last list stays", (store.get("messages.list") || []).length === 1);
+// MSG-LIVE (v5): the Android app asks the live file first.
+window.Capacitor = { isNativePlatform: () => true };
+calls = [];
+await M.refreshMessages(fakeFetch([msg({ id: "live1" })]));
+ok("2e. MSG-LIVE: in the Android app, one request, to the live file on the app's own website",
+   calls.length === 1 && calls[0].url === "https://app.buildnewhabits.co.uk/messages.json" && M.LIVE_MESSAGES_URL === calls[0].url, JSON.stringify(calls.map(c => c.url)));
+ok("2f. MSG-LIVE: the same request as the web app's: no browser cache, no cookies, no body",
+   calls[0].opts?.cache === "no-store" && calls[0].opts?.credentials === "omit" && !("body" in (calls[0].opts || {})) && (store.get("messages.list") || [])[0]?.id === "live1");
+calls = [];
+await M.refreshMessages(async (url, opts) => { calls.push({ url, opts }); if (/^https:/.test(url)) throw new Error("offline"); return { ok: true, json: async () => ({ messages: [msg({ id: "built-in" })] }) }; });
+ok("2g. MSG-LIVE: if the live file can't be reached, the copy built into the app is used",
+   calls.map(c => c.url).join() === "https://app.buildnewhabits.co.uk/messages.json,messages.json" && (store.get("messages.list") || [])[0]?.id === "built-in");
+calls = [];
+await M.refreshMessages(async (url) => { calls.push({ url }); return { ok: false }; });
+ok("2h. MSG-LIVE: both fail, the last list stays", calls.length === 2 && (store.get("messages.list") || [])[0]?.id === "built-in");
+delete window.Capacitor;
+calls = [];
+await M.refreshMessages(fakeFetch([msg()]));
+ok("2i. control: back on the web, one relative request again", calls.length === 1 && calls[0].url === "messages.json");
 
 // ── 3. WHO SEES WHAT ────────────────────────────────────────────────────
 console.log("\nTEST 3 - who sees what, decided on the device");

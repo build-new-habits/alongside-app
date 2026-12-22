@@ -1,6 +1,14 @@
 /**
  * js/data/messages.js
- * 26 Nov 2026 v5
+ * 22 Dec 2026 v6
+ *
+ * v6 - MSG-LIVE (Graeme, 22 Dec: "Yes please" to the Android app reading
+ *   messages from the live website). Inside the Android app the relative
+ *   address meant the copy built into the app, so a new message only arrived
+ *   with an app update. There, the app now asks the live file first
+ *   (LIVE_MESSAGES_URL, the same file the web app reads, same request: no
+ *   cookies, nothing about the person) and falls back to the built-in copy
+ *   if that fails. The web app is unchanged: one relative request.
  *
  * v5 - P-41 S2 rule 6. Nothing fetched or shown in the 16-17 version
  *   (messagesAllowed), so no survey, Share my figures or news either.
@@ -59,6 +67,19 @@ import { store } from "../store.js";
 import { messagesAllowed } from "./age-version.js";
 
 export const MESSAGES_URL = "messages.json";
+/** MSG-LIVE (v6): where the Android app reads messages, so they arrive without an app update. */
+export const LIVE_MESSAGES_URL = "https://app.buildnewhabits.co.uk/messages.json";
+
+function _inAndroidApp() {
+  try {
+    const C = globalThis.window?.Capacitor;
+    return !!(C && typeof C.isNativePlatform === "function" && C.isNativePlatform() === true);
+  } catch { return false; }
+}
+/** The addresses to try, in order: the live file first inside the Android app. */
+export function messageSources() {
+  return _inAndroidApp() ? [LIVE_MESSAGES_URL, MESSAGES_URL] : [MESSAGES_URL];
+}
 export const KINDS = ["app", "research", "news"];
 /** Named charities' own sites are added here as Graeme names them. */
 export const ALLOWED_LINK_HOSTS = ["buildnewhabits.co.uk"];
@@ -116,9 +137,14 @@ export async function refreshMessages(fetchImpl = globalThis.fetch) {
   if ((store.get("consent") || {}).ageConfirmed === false) return false;
   if (!messagesAllowed()) return false;   // P-41 S2 rule 6: none in the 16-17 version
   try {
-    const res = await fetchImpl(MESSAGES_URL, { cache: "no-store", credentials: "omit" });
-    if (!res || !res.ok) return false;
-    const json = await res.json();
+    let json = null;
+    for (const url of messageSources()) {
+      try {
+        const res = await fetchImpl(url, { cache: "no-store", credentials: "omit" });
+        if (res && res.ok) { json = await res.json(); break; }
+      } catch { /* MSG-LIVE: try the next address */ }
+    }
+    if (!json) return false;
     // W6-16. A download that lands after an under-18 answer keeps nothing.
     if ((store.get("consent") || {}).ageConfirmed === false) return false;
     const raw = Array.isArray(json?.messages) ? json.messages : [];
