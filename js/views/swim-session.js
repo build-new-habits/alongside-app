@@ -1,6 +1,11 @@
 /**
  * swim-session.js - Guided Swim Session
  *
+ * 21 Dec 2026 v13
+ *
+ * v13 - SCREEN-TOP (Graeme, 21 Dec). Says which step it is on (markStep), so
+ *   each step opens at the top (js/screen-top.js). Nothing else changes.
+ *
  * 12 Dec 2026 v12
  *
  * v12 - HEALTH-CLAIMS (Graeme, 12 Dec). The sore lower back note no longer
@@ -89,6 +94,7 @@
  * Credits: 50 base + 10 per prompt dismissed
  */
 
+import { markStep } from "../screen-top.js";
 import { store } from "../store.js";
 import { isPremium } from "../auth.js";
 import { lineIcon } from "../data/line-icons.js";
@@ -567,6 +573,7 @@ function rerender() {
 }
 
 export function onMount() {
+  markStep(phase);   // SCREEN-TOP
   if (_beforeStart() && badDayIds().length) {
     wireBadDayDoor(document.getElementById("main-content") || document, resetSession);
     return;

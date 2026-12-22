@@ -1,6 +1,12 @@
 import { createRequire as __cr } from "node:module";
 /**
  * tools/verify-my-move-quiet.mjs
+ * 21 Dec 2026 v2
+ *
+ * v2 - START-BACK (Graeme, 21 Dec). A list closed before it is finished leaves
+ *   Finish setting up your Plan on Home, so the quiet good day here is one
+ *   with the week set too (set up); verify-my-move-close tests the link.
+ *
  * 23 Nov 2026 v1
  *
  * P-39 MAKING MY MOVE, S6 QUIET HOME (Graeme, 23 Nov: "I'd like them to
@@ -130,7 +136,7 @@ fixture({ tier: "free", checkin: LOWMOOD }); home();
 ok("0a. Free: no question on Home", !q() && !/Keep today/.test(txt(main)));
 
 console.log("\nTEST 1 - a good day");
-fixture({ checkin: { energy: 7, mood: 7 } }); set(MY); home();
+fixture({ checkin: { energy: 7, mood: 7 }, week: "day" }); set(MY); home();
 ok("1a. nothing standing under Today", !mmBar() && !q());
 ok("1b. no It's a hard day, no Change what Alongside is for", !/It's a hard day|Change what Alongside is for/.test(txt(main)));
 

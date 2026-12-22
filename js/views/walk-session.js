@@ -1,6 +1,11 @@
 /**
  * walk-session.js - Coached Walk Session
  *
+ * 21 Dec 2026 v15
+ *
+ * v15 - SCREEN-TOP (Graeme, 21 Dec). Says which step it is on (markStep), so
+ *   each step opens at the top (js/screen-top.js). Nothing else changes.
+ *
  * 12 Dec 2026 v14
  *
  * v14 - HEALTH-CLAIMS (Graeme, 12 Dec). The Nature walk's coach opening
@@ -122,6 +127,7 @@
  * Credits: 40 base + 10 per completed prompt interaction
  */
 
+import { markStep } from "../screen-top.js";
 import { store } from "../store.js";
 import { isPremium } from "../auth.js";
 import { lineIcon } from "../data/line-icons.js";
@@ -709,6 +715,7 @@ function formatMMSS(seconds) {
 // ── Mount ─────────────────────────────────────────────────────────────────────
 
 export function onMount() {
+  markStep(phase);   // SCREEN-TOP
   if (_beforeStart() && badDayIds().length) {
     wireBadDayDoor(document.getElementById("main-content") || document, resetSession);
     return;

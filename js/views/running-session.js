@@ -1,6 +1,11 @@
 /**
  * running-session.js - Guided Running Session
  *
+ * 21 Dec 2026 v21
+ *
+ * v21 - SCREEN-TOP (Graeme, 21 Dec). Says which step it is on (markStep), so
+ *   each step opens at the top (js/screen-top.js). Nothing else changes.
+ *
  * 31 Oct 2026 v20
  *
  * v20 - STAGE PATH Session 9 (CLOSE; P-12 F4, F5; Graeme, 31 Oct: "‹ Back,
@@ -172,6 +177,7 @@
  * Credits: 50 base + 10 per prompt dismissed
  */
 
+import { markStep } from "../screen-top.js";
 import { store } from "../store.js";
 import { isPremium } from "../auth.js";
 import { lineIcon } from "../data/line-icons.js";
@@ -1135,6 +1141,7 @@ function rerender() {
 // ── Mount ─────────────────────────────────────────────────────────────────────
 
 export function onMount() {
+  markStep(phase);   // SCREEN-TOP
   // W5-14. The Bad-day choice (views/bad-day-door.js).
   if (["type", "duration", "overview"].includes(phase) && badDayIds().length) {
     wireBadDayDoor(document.getElementById("main-content") || document, resetSession);

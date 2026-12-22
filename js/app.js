@@ -1,5 +1,10 @@
 /**
  * app.js - Application entry point
+ * 21 Dec 2026 v23
+ *
+ * v23 - SCREEN-TOP (Graeme, 21 Dec). Every new screen opens at the top,
+ *   steps inside a view too (js/screen-top.js).
+ *
  * 14 Dec 2026 v22
  *
  * v22 - N7b PLAY-BILLING. Then, without waiting, in the Android app only,
@@ -125,6 +130,7 @@ import { declaredUnder18, heldOnPhone, deleteForUnder18 } from './data/age-check
 import './data/evidence.js';   // B5: registers the two research messages (only while sending is on)
 import { warmViews } from './data/warm-views.js';
 import { initGuides } from './guide.js';
+import { initScreenTop } from './screen-top.js';
 import { checkTrial } from './data/plan-trial.js';
 import { checkAccount } from './data/account.js';
 import { checkPlayPlan } from './data/play-billing.js';
@@ -270,6 +276,7 @@ const App = {
     checkPlayPlan().catch(() => {});   // N7b: switched off until payments are on
     router.init();
     initGuides(router);
+    initScreenTop();
     registerServiceWorker();
 
     // Nav escape-hatch icon — single click handler, wired once.
