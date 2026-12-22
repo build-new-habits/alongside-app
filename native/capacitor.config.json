@@ -1,6 +1,6 @@
 {
   "appId": "uk.co.buildnewhabits.alongside.move",
-  "appName": "Alongside: Move",
+  "appName": "Move",
   "webDir": "www",
   "android": {
     "allowMixedContent": false,

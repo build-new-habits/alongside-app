@@ -1,5 +1,14 @@
 # .github/workflows/build-android.yml
-# 21 Dec 2026 v2
+# 22 Dec 2026 v3
+#
+# v3 - TEST-KEY (Graeme, 22 Dec: "How come these actions don't just update
+#   the app and I need to uninstall", then yes to keeping the key as a
+#   secret). Every debug build is now signed with the same TEST key, kept in
+#   the repo secret ANDROID_TEST_KEY and written only to the place the Android
+#   tools look for their debug key, so a new build installs over the last one
+#   with Update and keeps the phone's data. Without the secret the build
+#   still works, with a new key and a warning. This key is a test key only:
+#   it never signs anything for Google Play.
 #
 # v2 - ANDROID-ICON: copies native/android-res/ (the real icon) over the
 #   placeholder that `cap add android` starts with.
@@ -14,10 +23,10 @@
 # Where to find it: the run's page › Artifacts › alongside-android-debug.
 #
 # What this never does (verify-native-shell checks it): sign a release,
-# make or store a signing key, read any secret, or upload anything to
-# Google Play. Signing keys, the Play developer account and the upload are
-# Graeme's. The debug build is signed only with the throwaway debug key the
-# Android tools make on the build machine, which is gone when the run ends.
+# make or store a signing key in the repository, read any secret but the
+# test key, or upload anything to Google Play. The Google Play key, the Play
+# developer account and the upload are Graeme's. The debug build is signed
+# with the test key (v3), or a throwaway one when that secret is missing.
 name: Build the Android app
 
 on:
@@ -66,6 +75,17 @@ jobs:
           cp -r android-res/. android/app/src/main/res/
           rm -f android/app/src/main/res/README.md
           npx cap sync android
+      - name: Use the test key, so each build installs over the last
+        env:
+          ANDROID_TEST_KEY: ${{ secrets.ANDROID_TEST_KEY }}
+        run: |
+          mkdir -p ~/.android
+          if [ -n "$ANDROID_TEST_KEY" ]; then
+            printf '%s' "$ANDROID_TEST_KEY" | base64 -d > ~/.android/debug.keystore
+            echo "Signed with the test key: this build installs over the last one."
+          else
+            echo "::warning::No ANDROID_TEST_KEY secret, so this build gets a new key and won't install over the last one."
+          fi
       - name: Build the debug app
         working-directory: native/android
         run: ./gradlew assembleDebug --no-daemon --stacktrace
