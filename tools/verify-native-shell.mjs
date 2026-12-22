@@ -1,6 +1,12 @@
 /**
  * tools/verify-native-shell.mjs
- * 12 Dec 2026 v1
+ * 22 Dec 2026 v2
+ *
+ * v2 - TEST-KEY and APP-NAME (Graeme, 22 Dec). C6 now allows exactly one
+ *   secret, ANDROID_TEST_KEY, written only to ~/.android/debug.keystore (where
+ *   the Android tools read their debug key) and nothing else signed; C6b
+ *   proves a release signature or any other secret still fails. C10b: the
+ *   name under the icon is "Move" (each Alongside app shows its own word).
  *
  * N6 WRAP (13b): the Android shell, and timers that sound with the screen off.
  *
@@ -240,7 +246,17 @@ console.log("\nC. The shell builds the web app unchanged, and never signs or upl
   const wf = read(".github/workflows/build-android.yml");
   const code = wf.split("\n").filter(l => !/^\s*#/.test(l)).join("\n");
   ok(/assembleDebug/.test(code) && !/assembleRelease|bundleRelease|bundle\b/.test(code), "C5 the workflow builds a debug app only");
-  ok(!/secrets\.|keystore|signingConfig|jarsigner|apksigner|storePassword|keyPassword/i.test(code), "C6 the workflow reads no secret and signs nothing");
+  const signsOnlyTestKey = c => {
+    const secrets = c.match(/secrets\.[A-Za-z_]+/g) || [];
+    const stores = c.match(/[^\s"'>]*\.keystore/g) || [];
+    return secrets.length === 1 && secrets[0] === "secrets.ANDROID_TEST_KEY"
+      && stores.length > 0 && stores.every(k => k === "~/.android/debug.keystore")
+      && !/signingConfig|jarsigner|apksigner|storePassword|keyPassword/i.test(c);
+  };
+  ok(signsOnlyTestKey(code), "C6 the only secret is the test key, written only where the debug key lives, and nothing else is signed");
+  ok(!signsOnlyTestKey(code + "\n  x: ${{ secrets.PLAY_UPLOAD_KEY }}") && !signsOnlyTestKey(code + "\n  jarsigner -keystore release.keystore"),
+    "C6b self-check: another secret, or a release signature, fails C6");
+  ok(JSON.parse(read("native/capacitor.config.json")).appName === "Move", "C10b the name under the icon is Move (22 Dec: Alongside: Move was cut off)");
   ok(!/upload-google-play|androidpublisher|fastlane|supply\b|play\.google/i.test(code), "C7 the workflow uploads nothing to Google Play");
   ok(/permissions:\s*\n\s*contents:\s*read/.test(code) && /upload-artifact@/.test(code) && /app-debug\.apk/.test(code), "C8 read-only, and the debug app kept as the run's artifact");
 
