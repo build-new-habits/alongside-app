@@ -1,6 +1,10 @@
 /**
  * tools/verify-website.mjs
- * 29 Nov 2026 v4
+ * 22 Dec 2026 v5
+ *
+ * v5 - Test 12: Alongside: Home is hidden from the website until its own
+ *   launch (Graeme, 22 Dec 2026). Only Home's own unlisted pages, which the
+ *   Home app opens, may name it or link to it.
  *
  * v4 - The Alongside family site (Graeme, 28-29 Nov 2026). The front page
  *   is now the family page; Move's pages moved to /move/ and /move/how-it-
@@ -233,6 +237,24 @@ ok(tries.length >= 2 && tries.every(t => t.href === APP_URL), `11b. ${tries.leng
 const home = doc[MOVE] ? visible(doc[MOVE]) : "";
 ok(/Still being built/.test(home), "11c. Home says the app is still being built");
 ok(/Install app/.test(home) && /Add to Home Screen/.test(home), "11d. Home gives the Android and iPhone install steps");
+
+// 12 ─ Home is hidden until its own launch
+console.log("\nTEST 12 - Alongside: Home is hidden, and its own pages are unlisted");
+const homePages = pages.filter(p => p.startsWith("home/"));
+const HOME_WORDS = /Alongside:\s*Home|\bHearth\b|Home-OS|\b(both|two) apps\b/i;
+for (const p of pages.filter(p => !p.startsWith("home/"))) {
+  const d = doc[p];
+  const said12 = [visible(d), d.title, d.querySelector('meta[name="description"]')?.getAttribute("content") || "",
+    ...[...d.querySelectorAll("[alt],[aria-label]")].map(e => `${e.getAttribute("alt") || ""} ${e.getAttribute("aria-label") || ""}`)].join(" | ");
+  const m = said12.match(HOME_WORDS);
+  ok(!m, `12a. ${p} does not name Home`, m ? `says "${m[0]}"` : "");
+  const links = [...d.querySelectorAll("[href],[src]")].map(e => e.getAttribute("href") || e.getAttribute("src"))
+    .filter(h => /(^|\/)home(\/|$)|\/home-(privacy|terms)\.pdf|Home-OS/i.test(h));
+  ok(!links.length, `12b. ${p} does not link to Home or show its screens`, links.join(", "));
+}
+ok(homePages.length > 0 && homePages.every(p => /noindex/.test(doc[p].querySelector('meta[name="robots"]')?.getAttribute("content") || "")),
+  `12c. Home's own ${homePages.length} pages ask not to be listed`);
+ok(!/<loc>[^<]*\/home\//.test(fs.readFileSync(path.join(SITE, "sitemap.xml"), "utf8")), "12d. the sitemap lists no Home page");
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
