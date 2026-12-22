@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 22 Dec 2026 v804
+ *
+ * v804 - Graeme, 22 Dec: MSG-LIVE, inside the Android app messages come from the live website, so they arrive without an app update (messages.js v6). The web app is unchanged. No new files.
+ *
  * 21 Dec 2026 v803
  *
  * v803 - Graeme, 21 Dec, testing on his phone. SCREEN-TOP (both tiers): every new screen opens at the top, the steps inside Settings, Your week, practices, classes and sessions too. COUNTDOWN: the wait for another code counts down on screen. START-BACK (the Plan): Start your Plan says what to do with it, and if closed before it is finished Home keeps Finish setting up your Plan. NEW FILE precached: js/screen-top.js.
@@ -4531,7 +4535,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v803";
+const CACHE_NAME = "alongside-v804";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4745,7 +4749,7 @@ const SHELL_HASHES = {
   "./js/data/general-routine.js": "30dd1899fa187d6a",
   "./js/data/session-length.js": "d135da33af36c923",
   "./js/data/file-lock.js": "6428c4d49a58959b",
-  "./js/data/messages.js": "410c3a5651363d4d",
+  "./js/data/messages.js": "87eab20c66ae3af9",
   "./js/data/evidence.js": "01e1217415b2093d",
   "./js/data/support-lines.js": "54bbe1c8c552c997",
   "./js/data/consent-version.js": "c1a39ed44cc24157",
