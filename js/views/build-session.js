@@ -1,5 +1,10 @@
 /**
  * js/views/build-session.js
+ * 27 Dec 2026 v2
+ *
+ * v2 - MANY-A-DAY (Graeme, 27 Dec). Every week, on a day: the session
+ *   goes with whatever the day holds, and says so (it took its place).
+ *
  * 02 Nov 2026 v1
  *
  * P-26 ONE-BUILD-PAGE (master schedule v621). Build a session, the Plan
@@ -47,7 +52,7 @@ import { saveSession, updateSavedSession, savedById, resolveSavedSession, planSa
 import { latelyFor, groupOfMovement, LATELY_GROUPS } from "../data/build-lately.js";
 import { lastPlace } from "../data/path-context.js";
 import { getWeek, localDay } from "../data/week-shape.js";
-import { DAY_KEYS, DAY_NAMES, sanitizeWeekShape } from "../data/week-shape-model.js";
+import { DAY_KEYS, DAY_NAMES, sanitizeWeekShape, sessionsOf, daysOf, setSessions, MAX_A_DAY } from "../data/week-shape-model.js";
 
 const BY_ID = new Map([...EXERCISES, ...PATH_MOVEMENTS].map(e => [e.id, e]));
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -194,38 +199,42 @@ export function BuildSessionView(router) {
     return latelyFor({ log: store.completedSessions(store.get("activityLog") || []), byId: BY_ID, chosen });
   }
 
+  const andList = a => a.length < 2 ? (a[0] || "") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
+
   // ── Your week ──────────────────────────────────────────────────────────
   function weekdayOf(savedId) {
     const w = getWeek();
     if (!w) return null;
     const tid = Object.values(w.templates).find(t => t.saved === savedId)?.id;
-    return tid ? DAY_KEYS.find(k => w.days[k] === tid) || null : null;
+    return tid ? daysOf(w, tid)[0] || null : null;
   }
-  /** Every week on this day: the saved session as that day's plan. Says what it replaced. */
+  /** Every week on this day, with whatever the day holds already (MANY-A-DAY). Says what it goes with, or that it was a rest day. */
   function putOnWeekday(rec, day) {
     const w = getWeek() || { templates: {}, days: {} };
+    if (sessionsOf(w, day).filter(id => w.templates[id]?.saved !== rec.id).length >= MAX_A_DAY) return { full: true };
     const templates = { ...w.templates };
     let tid = Object.values(templates).find(t => t.saved === rec.id)?.id;
     if (!tid) { let n = 1; while (templates[`saved-${n}`]) n++; tid = `saved-${n}`; }
     const mins = LENGTHS.reduce((a, b) => Math.abs(b - (rec.durationMins || 30)) < Math.abs(a - (rec.durationMins || 30)) ? b : a, 30);
     templates[tid] = { id: tid, name: rec.name.slice(0, 40), mix: [], intensity: "steady", mins, place: rec.place || "gym", saved: rec.id };
     const was = w.days?.[day];
-    const days = { ...(w.days || {}) };
-    for (const k of DAY_KEYS) if (days[k] === tid) days[k] = null;   // one weekday, as chosen
-    days[day] = tid;
-    store.set("weekShape", sanitizeWeekShape({ ...w, templates, days, setAt: w.setAt || localDay() }));
-    if (was === "rest") return "a rest day";
-    const wasT = was ? w.templates[was] : null;
-    return wasT && wasT.id !== tid ? wasT.name : null;
+    const next = { ...w, templates, days: { ...(w.days || {}) }, sessions: { ...(w.sessions || {}) }, setAt: w.setAt || localDay() };
+    for (const k of daysOf(next, tid)) if (k !== day) { setSessions(next, k, sessionsOf(next, k).filter(id => id !== tid)); if (next.days[k] === "rest") next.days[k] = null; }   // one weekday, as chosen
+    const withIt = sessionsOf(next, day).filter(id => id !== tid);
+    setSessions(next, day, [...withIt, tid]);
+    store.set("weekShape", sanitizeWeekShape(next));
+    if (was === "rest") return { rest: true };
+    return withIt.length ? { names: withIt.map(id => templates[id].name) } : null;
   }
   function offWeek(savedId) {
     const w = getWeek();
     if (!w) return;
     const ids = Object.values(w.templates).filter(t => t.saved === savedId).map(t => t.id);
     if (!ids.length) return;
-    const templates = Object.fromEntries(Object.entries(w.templates).filter(([k]) => !ids.includes(k)));
-    const days = Object.fromEntries(DAY_KEYS.map(k => [k, ids.includes(w.days[k]) ? null : w.days[k]]));
-    store.set("weekShape", sanitizeWeekShape({ ...w, templates, days }));
+    const next = { ...w, days: { ...w.days }, sessions: { ...(w.sessions || {}) } };
+    for (const k of DAY_KEYS) if (sessionsOf(w, k).some(id => ids.includes(id))) { setSessions(next, k, sessionsOf(w, k).filter(id => !ids.includes(id))); if (next.days[k] === "rest") next.days[k] = null; }
+    next.templates = Object.fromEntries(Object.entries(w.templates).filter(([k]) => !ids.includes(k)));
+    store.set("weekShape", sanitizeWeekShape(next));
   }
 
   // ── Mount ──────────────────────────────────────────────────────────────
@@ -373,9 +382,9 @@ export function BuildSessionView(router) {
     const days = nextDays();
     const custom = !days.includes(st.date);
     const w = getWeek();
-    const onDay = st.when === "week" && w && w.days[st.weekday];
-    const wasT = onDay && onDay !== "rest" ? w.templates[onDay] : null;
-    const replaces = onDay === "rest" ? "a rest day" : wasT && !(st.editId && wasT.saved === st.editId) ? wasT.name : null;
+    const rest = st.when === "week" && w && w.days[st.weekday] === "rest";
+    const has = st.when === "week" && w ? sessionsOf(w, st.weekday).map(id => w.templates[id]).filter(t => !(st.editId && t.saved === st.editId)).map(t => t.name) : [];
+    const beside = rest ? ` ${DAY_NAMES[st.weekday]} is a rest day now.` : has.length ? ` ${DAY_NAMES[st.weekday]} has ${andList(has)} already. It keeps that too.` : "";
     return `<button type="button" class="btn btn-ghost plan-back" id="bs-back">‹ Back</button>
       <div class="path-head"><h1 class="path-h1" tabindex="-1">Save this session</h1></div>
       <div class="bs-field">
@@ -392,7 +401,7 @@ export function BuildSessionView(router) {
         <div class="bs-opt${st.when === "week" ? " is-on" : ""}">
           <label class="bs-radio"><input type="radio" name="bs-when" value="week"${st.when === "week" ? " checked" : ""}> Every week, on…</label>
           ${st.when === "week" ? `${seg("bs-day", "Which day?", DAY_KEYS.map(k => [k, DAY_NAMES[k]]), st.weekday)}
-          <p class="path-small">It goes into Your week on that day, until you change it.${replaces ? ` ${esc(DAY_NAMES[st.weekday])} is “${esc(replaces)}” now; this takes its place.` : ""}</p>` : `<p class="path-small bs-opt__sub">Goes into Your week on that day.</p>`}
+          <p class="path-small">It goes into Your week on that day, until you change it.${esc(beside)}</p>` : `<p class="path-small bs-opt__sub">Goes into Your week on that day.</p>`}
         </div>
         <div class="bs-opt${st.when === "keep" ? " is-on" : ""}">
           <label class="bs-radio"><input type="radio" name="bs-when" value="keep"${st.when === "keep" ? " checked" : ""}> Just keep it</label>
@@ -465,7 +474,8 @@ export function BuildSessionView(router) {
     } else if (st.when === "week") {
       planSavedSession(rec.id, null);
       const was = putOnWeekday(savedById(rec.id) || rec, st.weekday);
-      msg = `Saved for every ${DAY_NAMES[st.weekday]}, in Your week.${was ? ` It takes the place of “${was}”.` : ""}`;
+      msg = `Saved for every ${DAY_NAMES[st.weekday]}, in Your week.${was?.names ? ` It goes with ${andList(was.names)}.` : was?.rest ? " It was a rest day." : ""}`;
+      if (was?.full) msg = `${DAY_NAMES[st.weekday]} has six sessions already, which is the most a day holds, so it isn’t in Your week.`;
     } else {
       planSavedSession(rec.id, null); offWeek(rec.id);
       msg = "Saved. It’s in Saved sessions, for any day.";

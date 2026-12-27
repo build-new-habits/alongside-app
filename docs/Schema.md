@@ -1,4 +1,8 @@
 # Alongside — Data Schema Reference
+## 27 Dec 2026 v1.153
+
+> **v1.153, 27 Dec 2026 — MANY-A-DAY, schema first** (`store.js` v149; `data/week-shape-model.js` v11; Graeme, 27 Dec: *"I should be able to hold multiple sessions in a day"*). **`weekShape.lists` (v1.150) is replaced by `weekShape.sessions`.** **`sessions`** `{ [day]: [templateId, …] }`, default `{}`: for a day (`mon` … `sun`) with two or more sessions, their day plans in the person's order, each once, at most 6 (`MAX_A_DAY`). **Absent for a day with one**, which is `days[day]` as before. `days[day]` stays the day's plan and, of several, is the one the day is mostly for: a coach's, built or trend session before a list, a list before a walk, then the one on the fewest days, worked out on load. When `sessions[day]` does not hold `days[day]`, `days` wins. **On load:** an old `lists[day]` becomes a day plan that is that list, added to the day (a rest day with a list becomes a day with that list); `lists` is not kept. **One addition to a day plan: `walk`** `"mindful"` · `"gentle"` · `"brisk"` · `"nature"`, optional: the day plan is that walk. A week now holds up to 42 day plans (was 14). **One addition to `weekChanges.days[day]`: `add`** `true`, optional, with `kind: "plan"`: the session goes with what the day holds instead of taking its place. **Written by** Your week, *Which days?* (*Add a plan you already have*) and *Build a session* (every week, on a day); **read through** `sessionsOf()` and `dayInWeek().sessions`. Which are done is never stored: `sessionsDone()` reads the log and My exercises. Gated by `tools/verify-many-a-day.mjs`.
+
 ## 18 Dec 2026 v1.152
 
 > **v1.152, 18 Dec 2026 — N13 PHYSIO-ARC, schema first** (`store.js` v148; spec BNH-Files `Product/alongside_physio_arc_spec_17dec2026_v1.md`; Graeme, 18 Dec: yes, a fresh arc, off by default, say who). **`arc.provenance`** `"self"` or `"assigned"` (declared since August, never written as `"assigned"` until now): `"assigned"` when the arc was taken from a physio or trainer's suggestion (*What your physio or trainer changed* › **Take it**, or **Change it first** keeping the suggested aim). **One addition, `arc.suggestedBy`** (string, 1 to 40 characters, optional): the name they gave with the suggestion. **Written only by** `data/arc-suggest.js` (Take it) and `views/arc-setup.js` (Change it first). **Read by** Your arc (*Suggested by Sam, on 18 Dec*). **On load:** provenance anything else is `"self"`; suggestedBy kept only as such a string with `"assigned"`. Taking a suggestion starts a fresh arc (week 1). The suggestion itself is never stored until taken. The link's `arc` (aim, strands, how you'd know, who) is in `data/plan-link.js` v4, not the store. Gated by `tools/verify-physio-arc.mjs`.
@@ -1149,7 +1153,7 @@
 
 ## 06 Sep 2026 v1.51
 
-**File:** `js/store.js` (confirmed live version: **v148, 18 Dec 2026**)
+**File:** `js/store.js` (confirmed live version: **v149, 27 Dec 2026**)
 
 > **v1.47, 06 Sep 2026 — CR-1.** `conditions[]` gains three ids and loses one. `chronic-fatigue` is **retired**; `persistent-fatigue`, `me-cfs` and `long-covid` replace it. No field shape changed — `conditions` is still `string[]` and `conditionMeta` is still keyed by condition id.
 >

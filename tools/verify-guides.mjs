@@ -469,7 +469,8 @@ const FIX = {
   "B2:always": { tier: "personal", own: true },   // P-44 S5: the physio link
   "C1:noWeek": { tier: "personal", own: true },
   "C1:hasWeek": { tier: "personal", own: true, week: "own" },
-  "C2:always": { tier: "personal", own: true },
+  "C2:noWeek": { tier: "personal", own: true },   // MANY-A-DAY, 27 Dec
+  "C2:hasWeek": { tier: "personal", own: true, week: "own" },
   "E3:noArc": { tier: "personal" },
   "E3:hasArc": { tier: "personal", arc: true },
   // N4a. Settings, both tiers (Free walked again in TEST 9).

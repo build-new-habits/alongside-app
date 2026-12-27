@@ -1,5 +1,11 @@
 /**
  * tools/verify-plan-into-week.mjs
+ * 27 Dec 2026 v2
+ *
+ * v2 - MANY-A-DAY (27 Dec): a day goes to any number of lists (2f was the
+ *   fault: Monday was taken off Session A), a day keeps what it has (3c, 3e),
+ *   and a list called Daily starts on every day. More in verify-many-a-day.
+ *
  * 18 Dec 2026 v1
  *
  * N12 PLAN-INTO-WEEK (N9 Q3; mock-up 17 Dec; Graeme, 18 Dec: "Like the mock
@@ -101,16 +107,17 @@ fixture();
 await addPlan(PLAN);
 await click(btnText(/^Choose their days$/));
 ok("2pc. control: Which days?", /Which days\?/.test(txt($("h1"))));
-ok("2a. no week: it says the days chosen become the week", /You haven't planned your week yet\. The days you choose become your week; the others are rest\./.test(txt(main)));
+ok("2a. no week: it says so: chosen where the plan said, empty days are rest", /The days your plan gave are chosen\. Tap the rest\. A day can have more than one\. Days you leave empty are rest\./.test(txt(main)), txt(main).slice(0, 300));
 ok("2b. one labelled row of seven days a list", $$('[role="group"]').length === 8 && $$('[role="group"]').every(s => s.querySelectorAll("[data-pick-day]").length === 7 && s.getAttribute("aria-labelledby")));
-ok("2c. nothing chosen: each says it stays in My exercises", $$("p.yw-hint").filter(p => /Not on a day: it stays in My exercises\./.test(txt(p))).length === 8);
+ok("2c. Daily Hips and Back starts on every day; the seven others say they stay in My exercises", $$("p.yw-hint").filter(p => /Not on a day: it stays in My exercises\./.test(txt(p))).length === 7 && ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].every(d => day(d, "Daily Hips and Back").getAttribute("aria-pressed") === "true"));
+await click($$("[data-pick-every]").find(b => b.dataset.pickEvery === "Daily Hips and Back"));
 await click($("#pi-days-save"));
 ok("2d. saving with nothing chosen says so, and keeps the week empty", /Choose a day for at least one/.test(txt($("#pi-error"))) && !store.get("weekShape"));
 await click(day("mon", "Session A")); await click(day("wed", "Session B")); await click(day("fri", "Session C"));
 ok("2e. chosen days are pressed", ["mon", "wed", "fri"].every((d, i) => day(d, ["Session A", "Session B", "Session C"][i]).getAttribute("aria-pressed") === "true"));
 await click(day("mon", "Session B"));
-ok("2f. a day goes to one list: Monday moves from Session A to Session B", day("mon", "Session B").getAttribute("aria-pressed") === "true" && day("mon", "Session A").getAttribute("aria-pressed") === "false");
-await click(day("mon", "Session A"));
+ok("2f. a day goes to more than one list: Monday is Session B and still Session A", day("mon", "Session B").getAttribute("aria-pressed") === "true" && day("mon", "Session A").getAttribute("aria-pressed") === "true");
+await click(day("mon", "Session B"));
 ok("2g. nothing stored before Put them in my week", !store.get("weekShape"));
 await click($("#pi-days-save"), 150);
 const w = store.get("weekShape") || { days: {}, templates: {} };
@@ -126,17 +133,18 @@ const WM = await import(B + "data/week-shape-model.js");
 fixture({ weekShape: WM.sanitizeWeekShape({ templates: { u: T("u", "Upper day") }, days: { mon: "rest", tue: "rest", wed: "u", thu: "rest", fri: "u", sat: "rest", sun: "rest" }, setAt: "2026-12-14" }) });
 await addPlan(PLAN);
 await click(btnText(/^Choose their days$/));
-ok("3a. a week already: Tap a day for each", /Tap a day for each\. A day already in your week says what it is\./.test(txt(main)));
-ok("3b. Wednesday is marked planned, and named for a screen reader", day("wed", "Session B").classList.contains("pi-busy") && /now Upper day/.test(txt(day("wed", "Session B"))) && !day("tue", "Session B").classList.contains("pi-busy"));
+ok("3a. a week already: Tap a day for each", /A day can have more than one\./.test(txt(main)));
+ok("3b. Wednesday is marked planned, and named for a screen reader", day("wed", "Session B").classList.contains("pi-busy") && /has Upper day/.test(txt(day("wed", "Session B"))) && !day("tue", "Session B").classList.contains("pi-busy"));
 await click(day("wed", "Session B"));
-ok("3c. choosing it says what it replaces", /Wednesday is Upper day\. This takes its place\./.test(txt(main)));
+ok("3c. choosing it says the day keeps what it has", /Wednesday has Upper day already\. It keeps that too\./.test(txt(main)));
 const before = JSON.stringify(store.get("weekShape"));
 await click(btnText(/^Not now$/));
 ok("3d. Not now: back to Added to My exercises, the week unchanged", /Added to My exercises/.test(txt(main)) && JSON.stringify(store.get("weekShape")) === before);
 await click(btnText(/^Choose their days$/));
+await click($$("[data-pick-every]").find(b => b.dataset.pickEvery === "Daily Hips and Back"));
 await click(day("wed", "Session B")); await click($("#pi-days-save"), 150);
 const w3 = store.get("weekShape");
-ok("3e. saved: Wednesday is Session B; Friday still Upper day; Monday still rest", (w3.templates[w3.days.wed] || {}).own === "Session B" && w3.templates[w3.days.fri].name === "Upper day" && w3.days.mon === "rest", JSON.stringify(w3.days));
+ok("3e. saved: Wednesday is Upper day and Session B; Friday still Upper day; Monday still rest", WM.sessionsOf(w3, "wed").map(id => w3.templates[id].name).join() === "Upper day,Session B" && w3.templates[w3.days.fri].name === "Upper day" && w3.days.mon === "rest", JSON.stringify(w3.days));
 
 console.log(`\n${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);

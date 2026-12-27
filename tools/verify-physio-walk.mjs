@@ -257,8 +257,8 @@ const ticked = $$("[data-take]").filter(c => c.checked).length;
 ok("E5. Graeme's result: 55 of 56 ticked", ticked === 55 && $$("[data-take]").length === 56, `${ticked} of ${$$("[data-take]").length}`);
 ok("E6. and one Which is it?", $$("fieldset.pi-choose").length === 1, String($$("fieldset.pi-choose").length));
 
-console.log("\nF - EVERY-DAY-POINTER: a list done every day goes On Home");
-const EVERY = /A list you do every day goes On Home, in My exercises\. A list for some days can go with those days, in Your week\./;
+console.log("\nF - EVERY-DAY-POINTER: a day can hold more than one (MANY-A-DAY, 27 Dec)");
+const EVERY = /A day can hold more than one: a morning list, a walk and a gym session, say\. Change any day in Your week\./;
 ok("Fpc. control: no pointer before adding", !EVERY.test(rv));
 await click($("#pi-add"));
 const dn = txt(main);
@@ -270,9 +270,9 @@ await click($('[data-day="mon"]'));
 await click($('[data-kind="own"]'));
 const yw = txt(main);
 ok("Fpc3. control: Monday is My exercises, Which of My exercises shown", /Which of My exercises/.test(yw), yw.slice(0, 300));
-ok("F2. a day's My exercises choice: the line", EVERY.test(yw), yw.slice(0, 500));
+ok("F2. a day's My exercises choice: Add to this day, with the other lists and Every day", /Add to this day/.test(yw) && /\+ Session A/.test(yw) && !!$("[data-every]"), yw.slice(0, 500));
 await click($('[data-kind="session"]'));
-ok("F3. a session day: the line, with And a list from My exercises", EVERY.test(txt(main)) && /And a list from My exercises/.test(txt(main)));
+ok("F3. a session day: Add to this day, with every list", /Add to this day/.test(txt(main)) && $$("[data-add-own]").length === 8);
 
 // ── G ────────────────────────────────────────────────────────────────────
 console.log("\nG - Q6: a Quite sore day names the moves that work the area, softly");

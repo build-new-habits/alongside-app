@@ -1,5 +1,14 @@
 /**
  * js/data/little-and-often.js
+ * 27 Dec 2026 v8
+ *
+ * v8 - MANY-A-DAY (Graeme, 27 Dec). A day in Your week holds several
+ *   sessions, and Home shows them together, so a list Home already shows
+ *   from the week is not shown again here (it was, twice). On a hard day,
+ *   when the week's sessions step aside, homeItems({ week: true }) keeps the
+ *   day's own lists here, first. EVERY_DAY_LINE says a day can hold several.
+ *   weekRoutines() leaves out a list the day already names.
+ *
  * 17 Dec 2026 v7
  *
  * v7 - N11 DAY-PLUS-LIST. homeItems(): the list Your week gives today
@@ -62,12 +71,12 @@
 
 import { store } from "../store.js";
 import { ON_HOME, DAY_KEYS } from "./week-shape-model.js";
-import { ownGroups } from "./week-shape.js";
+import { ownGroups, dayInWeek } from "./week-shape.js";
 import { soreConditionFor } from "./sore-rule.js";
 
 export const MAX_ON_HOME_SHOWN = 3;
 /** N9 (f). A day in Your week holds one thing; a list done every day goes On Home. */
-export const EVERY_DAY_LINE = "A list you do every day goes On Home, in My exercises. A list for some days can go with those days, in Your week.";
+export const EVERY_DAY_LINE = "A day can hold more than one: a morning list, a walk and a gym session, say. Change any day in Your week.";
 
 export const ON_HOME_CHOICES = [
   { id: "off", label: "Not on Home" },
@@ -160,7 +169,7 @@ export function onHomeCount() {
 }
 
 /** Home's Little and often: [{ group, when, count, done, sore }], at most three. */
-export function homeItems(d = new Date()) {
+export function homeItems(d = new Date(), { week = false } = {}) {
   const choices = store.get("myExercisesOnHome") || {};
   const groups = ownGroups().filter(g => ON_HOME.includes(choices[g]));
   const part = partOfDay(d);
@@ -168,17 +177,20 @@ export function homeItems(d = new Date()) {
   const days = store.get("onHomeDays") || {};
   const onDay = part ? groups.filter(g => choices[g] === part && Array.isArray(days[g]) && days[g].includes(_key(d))) : [];
   const turn = part ? turnFor(part, d) : null;
-  // N11. The list Your week gives today, first, On Home or not.
-  const wl = ((store.get("weekShape") || {}).lists || {})[_key(d)];
-  const weekList = wl && ownGroups().includes(wl) ? wl : null;
-  const ordered = [...new Set([...(weekList ? [weekList] : []), ...onDay, ...(turn ? [turn.group] : []), ...groups.filter(g => choices[g] === "any")])]
+  // v8. The lists Your week gives today: on Home already, so not here; or, on a hard day, first here.
+  const today = dayInWeek(_key(d), d);
+  const several = (today?.sessions || []).length > 1;
+  const mine = (today?.sessions || []).filter(s => s.template.own && ownGroups().includes(s.template.own));
+  const weekLists = mine.filter(s => !week || several && s.id !== today.value).map(s => s.template.own);
+  const ordered = [...new Set([...(week ? weekLists : []), ...onDay, ...(turn ? [turn.group] : []), ...groups.filter(g => choices[g] === "any")])]
+    .filter(g => week || !weekLists.includes(g))
     .slice(0, MAX_ON_HOME_SHOWN);
   const all = store.get("prescribedExercises") || [];
   return ordered.map(group => {
     const items = all.filter(e => e.group === group);
     return {
       group,
-      when: group === weekList ? "day" : choices[group],
+      when: week && weekLists.includes(group) ? "day" : choices[group],
       next: turn && turn.group === group ? turn.next : null,
       count: items.length,
       done: items.length > 0 && items.every(e => store.ownDoneToday(e)),
@@ -206,7 +218,8 @@ export function weekRoutines() {
   for (const d of DAY_KEYS) {
     const bits = [];
     for (const [part, word] of [["morning", "Mornings"], ["evening", "Evenings"]]) {
-      const lists = by(part);
+      const shown = (dayInWeek(d)?.sessions || []).map(s => s.template.own);
+      const lists = by(part).filter(g => !shown.includes(g));
       const on = lists.filter(g => Array.isArray(daysOf[g]) && daysOf[g].includes(d));
       const turns = lists.filter(g => !Array.isArray(daysOf[g]));
       if (!on.length && !turns.length) continue;

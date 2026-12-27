@@ -10,6 +10,13 @@ import { sanitizeIntervals } from "./data/intervals.js";
 
 /**
  * store.js - Data persistence layer
+ * 27 Dec 2026 v149
+ *
+ * v149 - MANY-A-DAY (Schema v1.153). weekShape.sessions: several sessions a
+ *   day, in order; weekShape.lists (v1.150) is turned into it on load. A day
+ *   plan may be a walk. weekChanges.days[].add. All cleaned, as before, by
+ *   week-shape-model.js (v11); no change to this file's code.
+ *
  * 18 Dec 2026 v148
  *
  * v148 - N13 PHYSIO-ARC (Schema v1.152). arc.provenance "assigned" is now

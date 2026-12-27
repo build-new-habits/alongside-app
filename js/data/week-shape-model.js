@@ -1,5 +1,20 @@
 /**
  * js/data/week-shape-model.js
+ * 27 Dec 2026 v11
+ *
+ * v11 - MANY-A-DAY (Graeme, 27 Dec: "I should be able to hold multiple
+ *   sessions in a day ... a morning stretch or physio exercises ... then a
+ *   lunchtime mindful walk, then a gym session in one day"). Schema v1.153.
+ *   sessions: { [day]: [templateId, ...] }, in the person's order, two to
+ *   MAX_A_DAY; absent for a day with one. days[d] stays what it was: the
+ *   day's plan, and of several the one the day is mostly for (mainOf: a
+ *   session before a list, a list before a walk; then the one on fewest
+ *   days, so Gym A rather than a daily list). lists (v10) is read and
+ *   turned into sessions, and no longer written. walk: a day plan may be a
+ *   walk (WALKS), opened as that walk. sessionsOf(), setSessions(),
+ *   daysOf(), dropUnused(), nameOf(): every reader and writer uses these.
+ *   daysIn(): the days a phrase names ("every day", "Tue and Thu").
+ *
  * 17 Dec 2026 v10
  *
  * v10 - N11 DAY-PLUS-LIST (N9 Q5; Graeme, 17 Dec: "A"). A week may carry
@@ -161,7 +176,9 @@ export const BALANCE_IDS = [
 ];
 
 const MAX_MIX = 4;
-const MAX_TEMPLATES = 14;
+const MAX_TEMPLATES = 42;   // v11: six a day, every day different
+/** v11. The most sessions a day holds. */
+export const MAX_A_DAY = 6;
 const MAX_FAVOURITES = 6;
 const NAME_MAX = 40;
 
@@ -169,6 +186,13 @@ const _str = (s, n) => (typeof s === "string" ? s.replace(/[<>]/g, "").trim().sl
 const _id = s => (typeof s === "string" && /^[a-z0-9-]{1,40}$/.test(s) ? s : null);
 /** P-26. A saved session's id, as saved-sessions.js makes them (own_<ISO time>_<4 letters>). */
 const _savedId = s => (typeof s === "string" && /^own_[0-9A-Za-z:.\-]{1,40}_[a-z0-9]{1,8}$/.test(s) ? s : null);
+
+/** v11. The walks a day can hold: walk-session.js's own types. */
+export const WALKS = Object.freeze([
+  { id: "mindful", label: "Mindful walk" }, { id: "gentle", label: "Gentle walk" },
+  { id: "brisk", label: "Brisk walk" }, { id: "nature", label: "Nature walk" },
+]);
+export const walkById = id => WALKS.find(w => w.id === id) || null;
 
 /** A template made safe: unknown values dropped, missing ones defaulted. */
 export function sanitizeTemplate(t, id) {
@@ -192,6 +216,7 @@ export function sanitizeTemplate(t, id) {
     own: _str(t.own, NAME_MAX) || null,
     ...(cleanTrend(t.trend) ? { trend: cleanTrend(t.trend) } : {}),
     ...(_savedId(t.saved) ? { saved: t.saved } : {}),
+    ...(walkById(t.walk) ? { walk: t.walk } : {}),
   };
 }
 
@@ -305,6 +330,74 @@ export function weekFromTrend(trendId, picked, { activity = null } = {}, today =
   return sanitizeWeekShape({ templates, days, setAt: today.toISOString().slice(0, 10) });
 }
 
+// ── v11 MANY-A-DAY ─────────────────────────────────────────────────────
+
+/** The day's sessions, as day plan ids, in the person's order ([] on a rest day or with nothing planned). */
+export function sessionsOf(w, day) {
+  const v = w && w.days && w.days[day];
+  if (!v || v === "rest") return [];
+  const many = w.sessions && w.sessions[day];
+  return Array.isArray(many) && many.length > 1 ? [...many] : [v];
+}
+
+/** The days a day plan is on, in week order. */
+export const daysOf = (w, id) => DAY_KEYS.filter(d => sessionsOf(w, d).includes(id));
+
+/** Of several, the one the day is mostly for: a session, then a list, then a walk; then the one on fewest days. */
+function mainOf(ids, templates, uses) {
+  const rank = id => (templates[id].walk ? 2 : templates[id].own ? 1 : 0);
+  return [...ids].sort((a, b) => rank(a) - rank(b) || uses(a) - uses(b) || ids.indexOf(a) - ids.indexOf(b))[0];
+}
+
+/** Say what a day holds, on a week being edited. None: a rest day. Changes w. */
+export function setSessions(w, day, ids) {
+  const list = [...new Set(ids)].filter(id => w.templates[id]).slice(0, MAX_A_DAY);
+  w.sessions = { ...(w.sessions || {}) };
+  w.days[day] = list[0] || "rest";
+  if (list.length > 1) w.sessions[day] = list; else delete w.sessions[day];
+  return w;
+}
+
+/** Day plans no day uses any more are let go. Changes w. */
+export function dropUnused(w) {
+  const used = new Set(DAY_KEYS.flatMap(d => sessionsOf(w, d)));
+  for (const id of Object.keys(w.templates)) if (!used.has(id)) delete w.templates[id];
+  return w;
+}
+
+/** The day plan for one list of My exercises, made if the week has none. Changes w; its id. */
+export function ownTemplateIn(w, group) {
+  const had = Object.values(w.templates).find(t => t.own === group);
+  if (had) return had.id;
+  const t = { ...newTemplate(Object.keys(w.templates), group), own: group };
+  w.templates[t.id] = t;
+  return t.id;
+}
+
+const _DAY_WORD = "(?:mon(?:day)?s?|tue(?:s(?:day)?)?s?|wed(?:nesday|s)?s?|thu(?:r(?:s(?:day)?)?)?s?|fri(?:day)?s?|sat(?:urday)?s?|sun(?:day)?s?)";
+const _DAYS_RE = new RegExp(`^${_DAY_WORD}(?:\\s*(?:,|&|\\+|/|\\band\\b)+\\s*(?:and\\s+)?${_DAY_WORD})*$`, "i");
+const _RANGE_RE = new RegExp(`^(${_DAY_WORD})\\s*(?:-|–|—|to)\\s*(${_DAY_WORD})$`, "i");
+const _key3 = s => DAY_KEYS.find(k => s.toLowerCase().startsWith(k)) || null;
+/**
+ * The days a phrase names, or null when it is anything else: "every day",
+ * "daily", "weekdays", "Tuesday", "Tue and Thu", "Mon, Wed, Fri", "Mon-Fri".
+ * The whole phrase has to be days, so nothing is guessed from a sentence.
+ */
+export function daysIn(phrase) {
+  const t = String(phrase || "").trim().replace(/^(?:days?\s*[:\-–—]|on\b|(?:each|every)(?!\s*day\b))\s*/i, "").replace(/[.\s]+$/, "").trim();
+  if (/^(?:every\s*day|daily|each\s+day|all\s+week|7\s+days(?:\s+a\s+week)?)$/i.test(t)) return [...DAY_KEYS];
+  if (/^(?:week\s*days?)$/i.test(t)) return DAY_KEYS.slice(0, 5);
+  if (/^(?:week\s*ends?)$/i.test(t)) return DAY_KEYS.slice(5);
+  const r = t.match(_RANGE_RE);
+  if (r) {
+    const a = DAY_KEYS.indexOf(_key3(r[1])), b = DAY_KEYS.indexOf(_key3(r[2]));
+    return DAY_KEYS.filter((_, i) => (a <= b ? i >= a && i <= b : i >= a || i <= b));
+  }
+  if (!_DAYS_RE.test(t)) return null;
+  const said = (t.match(new RegExp(_DAY_WORD, "gi")) || []).map(_key3);
+  return DAY_KEYS.filter(d => said.includes(d));
+}
+
 /** The whole week made safe, or null when there is no usable week. */
 export function sanitizeWeekShape(w) {
   if (!w || typeof w !== "object") return null;
@@ -318,19 +411,29 @@ export function sanitizeWeekShape(w) {
     const v = w.days && w.days[d];
     days[d] = v === "rest" ? "rest" : (v && templates[v] ? v : null);
   }
+  // v11. Several a day. days[d] wins when the two disagree, so a writer that
+  // only knows days is never undone by an old list. v10's lists come in here.
+  const many = {};
+  for (const d of DAY_KEYS) {
+    const said = (Array.isArray(w.sessions && w.sessions[d]) ? w.sessions[d] : []).filter((id, i, a) => typeof id === "string" && templates[id] && a.indexOf(id) === i);
+    let ids = days[d] && days[d] !== "rest" ? (said.includes(days[d]) ? said : [days[d]]) : [];
+    const g = w.lists && w.lists[d];
+    if (typeof g === "string" && _str(g, NAME_MAX) && g.length <= NAME_MAX && !ids.some(id => templates[id].own === g)) {
+      if (Object.keys(templates).length < MAX_TEMPLATES || Object.values(templates).some(t => t.own === g)) ids = [...ids, ownTemplateIn({ templates }, g)];
+    }
+    ids = ids.slice(0, MAX_A_DAY);
+    if (ids.length) days[d] = ids[0];
+    if (ids.length > 1) many[d] = ids;
+  }
+  const uses = id => DAY_KEYS.filter(d => (many[d] || [days[d]]).includes(id)).length;
+  for (const d of Object.keys(many)) days[d] = mainOf(many[d], templates, uses);
   if (!Object.values(days).some(Boolean)) return null;
   const dismissed = {};
   for (const [k, v] of Object.entries(w.dismissed || {})) {
     if (/^[a-z]{1,12}$/.test(k) && /^\d{4}-\d{2}-\d{2}$/.test(String(v))) dismissed[k] = v;
   }
-  // v10, N11. A list of My exercises as well as the day.
-  const lists = {};
-  for (const d of DAY_KEYS) {
-    const g = w.lists && w.lists[d];
-    if (typeof g === "string" && g.trim() && g.length <= 40) lists[d] = g;
-  }
   return {
-    templates, days, dismissed, lists,
+    templates, days, dismissed, sessions: many,
     setAt: /^\d{4}-\d{2}-\d{2}/.test(String(w.setAt || "")) ? String(w.setAt).slice(0, 10) : null,
   };
 }
@@ -430,6 +533,7 @@ export function mixLine(t) {
   if (!t) return "";
   if (t.trend) return `From your trend: ${WEEK_TRENDS[t.trend.id].name}`;
   if (t.saved) return "A session you built";
+  if (t.walk) return ["mindful", "nature"].includes(t.walk) ? "Something to notice as you go" : "Any length you like";
   if (t.own) return t.own === "all" ? "Your own list: all of My exercises" : `Your own list: ${t.own}`;
   const parts = [...t.mix].sort((a, b) => b.level - a.level)
     .map(m => `${LEVELS[m.level].toLowerCase()} ${focusById(m.focus).label.toLowerCase()}`);
@@ -442,6 +546,7 @@ export function detailLine(t) {
   if (!t) return "";
   if (t.own) return "As you wrote it";
   if (t.saved) return "As you built it";
+  if (t.walk) return "You choose how long when you start";
   return `${intensityById(t.intensity).label} · ${t.mins} min · ${PLACES.find(p => p.id === t.place)?.label.toLowerCase() || ""}`;
 }
 
@@ -548,6 +653,7 @@ export function sanitizeWeekChanges(c, week, today = new Date()) {
       const other = x.kind === "plan" ? x.from : x.to;
       if (!_id(x.value) || !week.templates[x.value] || !DAY_KEYS.includes(other) || other === d) continue;
       days[d] = { kind: x.kind, value: x.value, [x.kind === "plan" ? "from" : "to"]: other };
+      if (x.kind === "plan" && x.add === true) days[d].add = true;   // v11: as well as the day's own
       if (x.caught === true) days[d].caught = true;
     } else {
       days[d] = { kind: x.kind };

@@ -1,5 +1,16 @@
 /**
  * js/views/your-week.js
+ * 27 Dec 2026 v15
+ *
+ * v15 - MANY-A-DAY (Graeme, 27 Dec: "I should be able to hold multiple
+ *   sessions in a day"). A day's screen lists what is on it, in order: pick
+ *   one to change it below, move it earlier, put it on every day, or take it
+ *   off; Add to this day adds a list, a walk, a session or another day's plan,
+ *   on a rest day too.
+ *   What this day is gains A walk. The day's row names every session, each
+ *   ticked when done. Replaces N11's one list beside a day. The day's name
+ *   never breaks in the middle ("We / d", on Graeme's phone).
+ *
  * 18 Dec 2026 v14
  *
  * v14 - N12 PLAN-INTO-WEEK. Arriving from Add a plan you already have's Which
@@ -112,7 +123,7 @@
  */
 
 import { store } from "../store.js";
-import { weekRoutines, EVERY_DAY_LINE } from "../data/little-and-often.js";
+import { weekRoutines } from "../data/little-and-often.js";
 import { isYoung, hardDaysInWeek, HARD_DAYS_MOST, HARD_DAYS_LINE } from "../data/age-version.js";
 import { isPremium } from "../auth.js";
 import { lineIcon } from "../data/line-icons.js";
@@ -120,10 +131,10 @@ import { EXERCISES } from "../data/exercises/index.js";
 import {
   DAY_KEYS, DAY_NAMES, DAY_SHORT, FOCUSES, focusById, LEVELS, INTENSITIES, LENGTHS, PLACES, EXTRAS,
   READY_WEEKS, weekFromReady, newTemplate, sanitizeWeekShape, mixLine, detailLine,
-  WEEK_TRENDS, weekFromTrend,
+  WEEK_TRENDS, weekFromTrend, WALKS, walkById, MAX_A_DAY, sessionsOf, daysOf, setSessions, dropUnused, ownTemplateIn,
 } from "../data/week-shape-model.js";
 import { ZONE2_ACTIVITIES, MAIN_ACTIVITIES, mainActivityFrom } from "../data/trend-recipes.js";
-import { weekDates, dayKeyOf, doneThisWeek, balanceGap, addGap, leaveGap, primaryFocus, ownGroups } from "../data/week-shape.js";
+import { weekDates, dayKeyOf, doneThisWeek, balanceGap, addGap, leaveGap, primaryFocus, ownGroups, sessionsDone } from "../data/week-shape.js";
 
 const esc = s => String(s == null ? "" : s)
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -136,6 +147,7 @@ export function YourWeekView(router) {
   let screen = null;       // start | pick | week | day
   let dayKey = null;       // the day being edited
   let draft = null;        // the week being edited on the day screen
+  let curId = null;        // of the day's sessions, the one shown below
   let status = "";
   let weekNote = "";      // N12: "Session A on Monday, …", from Add a plan you already have
   let picked = [];         // days chosen on the pick screen
@@ -299,6 +311,7 @@ export function YourWeekView(router) {
           const f = t ? (t.own ? { kind: "teal", icon: "list" } : t.saved ? { kind: "teal", icon: "keep" } : primaryFocus(t)) : null;
           const kind = t ? f.kind : v === "rest" ? "green" : "slate";
           const icon = t ? f.icon : v === "rest" ? "rest" : "plus";
+          const many = sessionsOf(w, d).map(id => w.templates[id]);
           const name = t ? t.name : v === "rest" ? "Rest" : "Nothing planned";
           const isToday = d === today;
           const rl = routines.days[d] || "";
@@ -309,10 +322,9 @@ export function YourWeekView(router) {
             <span class="yw-day__key${isToday ? " is-today" : ""}" aria-hidden="true">${DAY_SHORT[d]}</span>
             <span class="kind-tile kind-tile--sm k-${kind}">${lineIcon(icon, 20)}</span>
             <span class="yw-day__text">
-              <span class="yw-day__name">${esc(name)}</span>
-              ${t ? `<span class="yw-day__line">${esc(mixLine(t))}</span><span class="yw-day__line">${esc(detailLine(t))}</span>`
+              ${many.length > 1 ? renderMany(d, dates) : `<span class="yw-day__name">${esc(name)}</span>`}
+              ${many.length > 1 ? "" : t ? `<span class="yw-day__line">${esc(mixLine(t))}</span><span class="yw-day__line">${esc(detailLine(t))}</span>`
                   : v === "rest" ? `<span class="yw-day__line">Rest counts.</span>` : `<span class="yw-day__line">Tap to say what this day is for.</span>`}
-              ${(w.lists || {})[d] ? `<span class="yw-day__line yw-day__routines">And ${esc(w.lists[d])}</span>` : ""}
               ${rl ? `<span class="yw-day__line yw-day__routines">${esc(rl)}</span>` : ""}
               ${isToday ? `<span class="yw-tag yw-tag--today" aria-hidden="true">Today</span>` : ""}
             </span>
@@ -343,51 +355,105 @@ export function YourWeekView(router) {
       </section>` : ""}`;
   }
 
+  /** A day with several: each by name, in order, ticked when done that day. */
+  function renderMany(d, dates) {
+    const w = store.get("weekShape");
+    const list = sessionsOf(w, d).map(id => ({ id, template: w.templates[id] }));
+    const iso = dates.find(x => x.key === d).iso;
+    const did = sessionsDone(list, iso);
+    return list.map((s, i) => `<span class="yw-day__name yw-day__many">${esc(s.template.name)}${did.has(s.id) ? ` <span class="yw-day__tick">${lineIcon("tick", 16)}<span class="sr-only">done</span></span>` : ""}${i < list.length - 1 ? '<span class="sr-only">, then </span>' : ""}</span>`).join("");
+  }
+
   // ── day ─────────────────────────────────────────────────────────────
   function renderDay() {
+    const ids = sessionsOf(draft, dayKey);
+    if (!ids.includes(curId)) curId = ids[0] || null;
     const v = draft.days[dayKey];
-    const t = v && v !== "rest" ? draft.templates[v] : null;
-    const usedOn = t ? DAY_KEYS.filter(k => draft.days[k] === t.id) : [];
-    const others = Object.values(draft.templates).filter(x => !t || x.id !== t.id);
+    const t = curId ? draft.templates[curId] : null;
+    const usedOn = t ? daysOf(draft, t.id) : [];
+    const others = Object.values(draft.templates).filter(x => !ids.includes(x.id));
     const btn = (attr, on, label, cls = "yw-chip") => `<button class="${cls}${on ? " is-on" : ""}" ${attr} aria-pressed="${on}">${label}</button>`;
     return `
       ${header("Your week", null, "week")}
       <h1 class="yw-title" tabindex="-1">${DAY_NAMES[dayKey]}</h1>
+      ${t ? renderOnDay(ids) : ""}
+      ${ids.length > 1 ? `<h2 class="yw-title2" id="yw-this-h">${esc(t.name)}</h2>` : ""}
       ${t && t.trend ? `<p class="yw-note" id="yw-trend-note">This day follows ${esc(WEEK_TRENDS[t.trend.id].name)}: ${esc(t.name)}. On the day, Home opens it.</p>
         <button class="btn btn-secondary" id="yw-untrend">Make it an ordinary session</button>` : ""}
       ${t && t.saved ? `<p class="yw-note" id="yw-saved-note">This day is a session you built: ${esc(t.name)}. On the day, Home opens it as you built it.</p>
         <button class="btn btn-secondary" id="yw-edit-saved">Change this session</button>` : ""}
-      <div class="yw-chips" role="group" aria-label="This day is">
-        ${btn('data-kind="session"', !!t && !t.own && !t.saved, "A session")}
+      <div class="yw-chips" role="group" aria-label="${ids.length > 1 ? "This one is" : "This day is"}">
+        ${btn('data-kind="session"', !!t && !t.own && !t.saved && !t.walk, "A session")}
         ${btn('data-kind="own" data-guide-target="day-own"', !!(t && t.own), "My exercises")}
-        ${btn('data-kind="rest"', v === "rest", "Rest")}
+        ${btn('data-kind="walk"', !!(t && t.walk), "A walk")}
+        ${ids.length > 1 ? "" : btn('data-kind="rest"', v === "rest", "Rest")}
       </div>
-      ${others.length && t ? `
+      ${others.length && t && ids.length === 1 ? `
         <h2 class="look-label" id="yw-use-h">Or use another day's plan</h2>
         <div class="yw-chips" role="group" aria-labelledby="yw-use-h">
           ${others.map(o => `<button class="yw-chip" data-use="${o.id}">${esc(o.name)}</button>`).join("")}
         </div>` : ""}
-      ${t ? (t.own ? renderOwn(t, usedOn) : t.saved ? "" : renderEditor(t, usedOn)) : ""}
-      ${renderDayList()}
+      ${t ? (t.own ? renderOwn(t, usedOn) : t.saved ? "" : t.walk ? renderWalk(t, usedOn) : renderEditor(t, usedOn)) : ""}
+      ${renderAdd(ids, others)}
       <button class="btn btn-primary btn-large btn-full" id="yw-save" data-guide-target="save-day">Save ${DAY_NAMES[dayKey]}</button>
       <p class="yw-foot">Back saves nothing.</p>`;
   }
 
-  /** N11. A list of My exercises as well as what the day is; and where an every-day list goes. */
-  function renderDayList() {
-    const groups = ownGroups();
-    if (!groups.length || !draft.days[dayKey]) return "";
-    const now = (draft.lists || {})[dayKey] || "";
-    const btn = (attr, on, label) => `<button class="yw-chip${on ? " is-on" : ""}" ${attr} aria-pressed="${on}">${label}</button>`;
+  /** What is on this day, in order. With one, only the way to put it on every day. */
+  function renderOnDay(ids) {
+    const every = t => {
+      const all = daysOf(draft, t.id).length === 7;
+      return `<button class="yw-chip${all ? " is-on" : ""}" data-every="${t.id}"${t.id === curId ? ' data-guide-target="day-every"' : ""} aria-pressed="${all}">Every day<span class="sr-only">: ${esc(t.name)}</span></button>`;
+    };
+    const ts = ids.map(id => draft.templates[id]);
+    if (ts.length === 1) return ts[0].own || ts[0].walk || ts[0].saved ? `<div class="yw-chips" id="yw-on-h" tabindex="-1">${every(ts[0])}</div>` : "";
     return `
-      <section class="look-card yw-card" aria-labelledby="yw-list-h">
-        <h2 class="yw-card__h" id="yw-list-h">And a list from My exercises</h2>
-        <div class="yw-chips" role="group" aria-labelledby="yw-list-h">
-          ${btn('data-day-list=""', !now, "None")}
-          ${groups.map(g => btn(`data-day-list="${esc(g)}"`, now === g, esc(g))).join("")}
-        </div>
-        <p class="yw-hint" id="yw-every-day">${EVERY_DAY_LINE}</p>
+      <section class="look-card yw-card" aria-labelledby="yw-on-h">
+        <h2 class="yw-card__h" id="yw-on-h" tabindex="-1">On this day, in order</h2>
+        <ol class="yw-on">
+          ${ts.map((t, i) => `<li class="yw-on__item${t.id === curId ? " is-on" : ""}">
+            <button class="yw-on__name" data-cur="${t.id}" aria-pressed="${t.id === curId}">${esc(t.name)}</button>
+            <div class="yw-on__do">
+              ${every(t)}
+              ${i ? `<button class="btn btn-ghost yw-inline" data-up="${t.id}" aria-label="Move earlier: ${esc(t.name)}">Move earlier</button>` : ""}
+              <button class="btn btn-ghost yw-inline" data-off="${t.id}" aria-label="Take off: ${esc(t.name)}">Take off</button>
+            </div></li>`).join("")}
+        </ol>
+        <p class="yw-hint">Tap a name to change it below.</p>
       </section>`;
+  }
+
+  /** Add to this day: another list, a walk, a session, or another day's plan. */
+  function renderAdd(ids, others) {
+    if (ids.length >= MAX_A_DAY) return `<p class="yw-note">That's ${MAX_A_DAY}, the most a day holds.</p>`;
+    const has = g => ids.some(id => draft.templates[id].own === g);
+    const lists = ownGroups().filter(g => !has(g));
+    const plans = others.filter(o => !o.own);   // a list is offered as a list
+    return `
+      <section class="look-card yw-card" aria-labelledby="yw-add2-h">
+        <h2 class="yw-card__h" id="yw-add2-h">Add to this day</h2>
+        <div class="yw-chips" role="group" aria-labelledby="yw-add2-h" data-guide-target="day-add">
+          ${lists.map(g => `<button class="yw-chip" data-add-own="${esc(g)}">+ ${esc(g)}</button>`).join("")}
+          ${plans.map(o => `<button class="yw-chip" data-add-plan="${o.id}">+ ${esc(o.name)}</button>`).join("")}
+          <button class="yw-chip" data-add="walk">+ A walk</button>
+          <button class="yw-chip" data-add="session">+ A new session</button>
+        </div>
+      </section>`;
+  }
+
+  /** A walk: which kind, and its name. How long is asked when it starts. */
+  function renderWalk(t, usedOn) {
+    return `
+      ${usedOn.length > 1 && usedOn.length < 7 ? `<p class="yw-note">Used on ${usedOn.map(k => DAY_NAMES[k]).join(" and ")}.</p>` : ""}
+      <section class="look-card yw-card" aria-labelledby="yw-walk-h">
+        <h2 class="yw-card__h" id="yw-walk-h">Which walk</h2>
+        <div class="yw-chips" role="group" aria-labelledby="yw-walk-h">
+          ${WALKS.map(w => `<button class="yw-chip${t.walk === w.id ? " is-on" : ""}" data-walk="${w.id}" aria-pressed="${t.walk === w.id}">${w.label}</button>`).join("")}
+        </div>
+        <p class="yw-hint">You choose how long when you start.</p>
+      </section>
+      <label class="yw-label" for="yw-name">Name</label>
+      <input class="yw-input" id="yw-name" maxlength="40" value="${esc(t.name)}" autocomplete="off">`;
   }
 
   /** D-7. A day that is the person's own list: which part, and its name. */
@@ -396,7 +462,7 @@ export function YourWeekView(router) {
     const any = (store.get("prescribedExercises") || []).length > 0;
     const btn = (attr, on, label) => `<button class="yw-chip${on ? " is-on" : ""}" ${attr} aria-pressed="${on}">${label}</button>`;
     return `
-      ${usedOn.length > 1 ? `<p class="yw-note">Used on ${usedOn.map(k => DAY_NAMES[k]).join(" and ")}.</p>` : ""}
+      ${usedOn.length > 1 && usedOn.length < 7 ? `<p class="yw-note">Used on ${usedOn.map(k => DAY_NAMES[k]).join(" and ")}.</p>` : ""}
       <section class="look-card yw-card" aria-labelledby="yw-own-h">
         <h2 class="yw-card__h" id="yw-own-h">Which of My exercises</h2>
         ${any ? `
@@ -551,10 +617,10 @@ export function YourWeekView(router) {
     // week
     $$("[data-day]").forEach(b => b.addEventListener("click", () => {
       dayKey = b.dataset.day;
-      draft = clone(store.get("weekShape"));
+      draft = clone(store.get("weekShape")); curId = null;
       if (!draft.days[dayKey]) {
         const t = newTemplate(Object.keys(draft.templates), `${DAY_NAMES[dayKey]} plan`);
-        draft.templates[t.id] = t; draft.days[dayKey] = t.id;
+        draft.templates[t.id] = t; setSessions(draft, dayKey, [t.id]);
       }
       go("day");
     }));
@@ -565,13 +631,18 @@ export function YourWeekView(router) {
     $("#yw-gap-leave")?.addEventListener("click", () => { leaveGap(balanceGap()); go("week", "Left as it is this week."); });
 
     // day
-    const cur = () => { const v = draft.days[dayKey]; return v && v !== "rest" ? draft.templates[v] : null; };
+    const ids = () => sessionsOf(draft, dayKey);
+    const cur = () => (draft && ids().includes(curId) ? draft.templates[curId] : null);
+    // The one shown below becomes another plan, in the same place in the day.
+    const swapCur = id => { const l = ids(); setSessions(draft, dayKey, l.length ? l.map(x => (x === curId ? id : x)) : [id]); curId = id; };
+    const addOne = id => { setSessions(draft, dayKey, [...ids(), id]); curId = id; };
+    const made = (name, extra = {}) => { const t = { ...newTemplate(Object.keys(draft.templates), name), ...extra }; draft.templates[t.id] = t; return t.id; };
     // P-21. A trend day made ordinary: a copy for this day, without the trend.
     $("#yw-untrend")?.addEventListener("click", () => {
       const c = cur(); if (!c) return;
       const copy = { ...clone(c), id: newTemplate(Object.keys(draft.templates)).id, name: `${DAY_NAMES[dayKey]} plan` };
       delete copy.trend;
-      draft.templates[copy.id] = copy; draft.days[dayKey] = copy.id;
+      draft.templates[copy.id] = copy; swapCur(copy.id);
       render(); root.querySelector("#yw-name")?.focus();
     });
     // The name is kept as it is typed, into the plan on screen; reading it
@@ -583,41 +654,82 @@ export function YourWeekView(router) {
     $$("[data-kind]").forEach(b => b.addEventListener("click", () => {
       keepName();
       const k = b.dataset.kind, c = cur();
-      if (k === "rest") draft.days[dayKey] = "rest";
-      else if (k === "session" && (!c || c.own || c.saved)) {
-        const t = newTemplate(Object.keys(draft.templates), `${DAY_NAMES[dayKey]} plan`);
-        draft.templates[t.id] = t; draft.days[dayKey] = t.id;
-      } else if (k === "own" && !(c && c.own)) {
-        // D-7. A new day plan: a day of an imported plan, else all of them.
-        const g = ownGroups()[0] || null;
-        const t = { ...newTemplate(Object.keys(draft.templates), g || "My exercises"), own: g || "all" };
-        draft.templates[t.id] = t; draft.days[dayKey] = t.id;
-      }
+      if (k === "rest") { setSessions(draft, dayKey, []); curId = null; }
+      else if (k === "session" && (!c || c.own || c.saved || c.walk)) swapCur(made(`${DAY_NAMES[dayKey]} plan`));
+      else if (k === "own" && !(c && c.own)) {
+        // D-7. A day of an imported plan, one not on this day already; else all of them.
+        const g = ownGroups().find(x => !ids().some(id => draft.templates[id].own === x)) || null;
+        swapCur(g ? ownTemplateIn(draft, g) : made("My exercises", { own: "all" }));
+      } else if (k === "walk" && !(c && c.walk)) swapCur(made("Mindful walk", { walk: "mindful" }));
       redraw(`[data-kind="${k}"]`);
     }));
     $$("[data-own]").forEach(b => b.addEventListener("click", () => {
       const t = cur(); if (!t) return;
       const was = t.own;
+      if (was === b.dataset.own) return;
+      // Which list this day has, not what other days have: a list shared with another day is left as it is there.
+      if (daysOf(draft, t.id).length > 1) {
+        const g = b.dataset.own;
+        swapCur(g === "all" ? made("My exercises", { own: "all" }) : ownTemplateIn(draft, g));
+        redraw(null);
+        [...root.querySelectorAll("[data-own]")].find(x => x.dataset.own === g)?.focus();
+        return;
+      }
       t.own = b.dataset.own;
       // The name follows the choice until the person has named it.
       if (!t.name || t.name === was || t.name === "My exercises" || t.name === "All of them") t.name = t.own === "all" ? "My exercises" : t.own;
       redraw(null);
       [...root.querySelectorAll("[data-own]")].find(x => x.dataset.own === t.own)?.focus();
     }));
-    // N11. The day's list, as well as what the day is.
-    $$("[data-day-list]").forEach(b => b.addEventListener("click", () => {
+    // MANY-A-DAY. What is on the day: which is shown, its order, every day, off, and as well.
+    const after = () => { redraw(null); (root.querySelector("#yw-on-h") || root.querySelector("#yw-name"))?.focus(); };
+    $$("[data-cur]").forEach(b => b.addEventListener("click", () => { keepName(); curId = b.dataset.cur; redraw(`[data-cur="${curId}"]`); }));
+    $$("[data-up]").forEach(b => b.addEventListener("click", () => {
       keepName();
-      draft.lists = { ...(draft.lists || {}) };
-      if (b.dataset.dayList) draft.lists[dayKey] = b.dataset.dayList; else delete draft.lists[dayKey];
-      redraw(null);
-      [...root.querySelectorAll("[data-day-list]")].find(x => x.dataset.dayList === (b.dataset.dayList || ""))?.focus();
+      const l = ids(), i = l.indexOf(b.dataset.up), id = l[i];
+      l.splice(i, 1); l.splice(i - 1, 0, id);
+      setSessions(draft, dayKey, l);
+      redraw(null); setStatus(`${draft.templates[id].name} is number ${i}.`);
+      (root.querySelector(`[data-up="${id}"]`) || root.querySelector(`[data-cur="${id}"]`))?.focus();
     }));
-    $$("[data-use]").forEach(b => b.addEventListener("click", () => { keepName(); draft.days[dayKey] = b.dataset.use; redraw("#yw-name"); }));
+    $$("[data-off]").forEach(b => b.addEventListener("click", () => {
+      keepName(); const name = draft.templates[b.dataset.off].name;
+      setSessions(draft, dayKey, ids().filter(id => id !== b.dataset.off));
+      after(); setStatus(`${name} is off ${DAY_NAMES[dayKey]}.`);
+    }));
+    $$("[data-every]").forEach(b => b.addEventListener("click", () => {
+      keepName();
+      const id = b.dataset.every, all = daysOf(draft, id).length === 7;
+      const full = all ? [] : DAY_KEYS.filter(d => !sessionsOf(draft, d).includes(id) && sessionsOf(draft, d).length >= MAX_A_DAY);
+      for (const d of DAY_KEYS) {
+        if (d === dayKey || full.includes(d)) continue;
+        const l = sessionsOf(draft, d);
+        // On: first in the day where this day has it first, else last. Off: this day keeps it.
+        if (all) setSessions(draft, d, l.filter(x => x !== id));
+        else if (!l.includes(id)) setSessions(draft, d, ids()[0] === id ? [id, ...l] : [...l, id]);
+      }
+      redraw(`[data-every="${id}"]`);
+      setStatus(all ? `Only on ${DAY_NAMES[dayKey]} now.` : full.length ? `On every day but ${full.map(d => DAY_NAMES[d]).join(" and ")}, which ${full.length > 1 ? "are" : "is"} full.` : "On every day.");
+    }));
+    $$("[data-add-own]").forEach(b => b.addEventListener("click", () => { keepName(); addOne(ownTemplateIn(draft, b.dataset.addOwn)); after(); }));
+    $$("[data-add-plan]").forEach(b => b.addEventListener("click", () => { keepName(); addOne(b.dataset.addPlan); after(); }));
+    $$("[data-add]").forEach(b => b.addEventListener("click", () => {
+      keepName();
+      addOne(b.dataset.add === "walk" ? made("Mindful walk", { walk: "mindful" }) : made(`${DAY_NAMES[dayKey]} plan`));
+      after();
+    }));
+    $$("[data-walk]").forEach(b => b.addEventListener("click", () => {
+      const t = cur(), was = walkById(t.walk).label;
+      t.walk = b.dataset.walk;
+      if (!t.name || t.name === was) t.name = walkById(t.walk).label;   // the name follows until the person has named it
+      redraw(`[data-walk="${t.walk}"]`);
+    }));
+    $$("[data-use]").forEach(b => b.addEventListener("click", () => { keepName(); swapCur(b.dataset.use); redraw("#yw-name"); }));
     $("#yw-own")?.addEventListener("click", () => {
       keepName();
       const t = cur();
       const copy = { ...clone(t), id: newTemplate(Object.keys(draft.templates)).id, name: `${t.name} (${DAY_SHORT[dayKey]})` };
-      draft.templates[copy.id] = copy; draft.days[dayKey] = copy.id;
+      draft.templates[copy.id] = copy; swapCur(copy.id);
       redraw("#yw-name");
     });
     $$("[data-mix]").forEach(b => b.addEventListener("click", () => {
@@ -652,14 +764,15 @@ export function YourWeekView(router) {
     $("#yw-save")?.addEventListener("click", () => {
       keepName();
       // Day plans no day uses any more are let go.
-      const used = new Set(Object.values(draft.days).filter(v => v && v !== "rest"));
-      for (const id of Object.keys(draft.templates)) if (!used.has(id)) delete draft.templates[id];
-      const saved = sanitizeWeekShape(draft);
+      const saved = sanitizeWeekShape(dropUnused(draft));
       // P-41 S2 rule 4: two hard days a week at most in the 16-17 version.
       if (saved && isYoung() && hardDaysInWeek(saved) > HARD_DAYS_MOST) {
-        const e = $("#yw-int-error");
+        // MANY-A-DAY: the hard one, if another of the day's is on screen.
+        const hard = ids().find(id => draft.templates[id].intensity === "hard" && !draft.templates[id].own && !draft.templates[id].walk && !draft.templates[id].saved);
+        if (!$("#yw-int-error") && hard) { curId = hard; render(); }
+        const e = root.querySelector("#yw-int-error");
         if (e) e.textContent = "That would be more than two hard days this week. Choose an easier level for this day.";
-        $("#yw-int-h")?.scrollIntoView?.({ block: "center" });
+        root.querySelector("#yw-int-h")?.scrollIntoView?.({ block: "center" });
         return;
       }
       if (saved) store.set("weekShape", saved);
@@ -668,6 +781,8 @@ export function YourWeekView(router) {
       go("week", `Saved ${name}.`);
     });
   }
+
+  function setStatus(msg) { status = msg; const el = root?.querySelector("#yw-status"); if (el) el.textContent = msg; }
 
   function onUnmount() { root = null; }
 

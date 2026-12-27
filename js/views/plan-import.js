@@ -1,5 +1,16 @@
 /**
  * js/views/plan-import.js
+ * 27 Dec 2026 v10
+ *
+ * v10 - MANY-A-DAY (Graeme, 27 Dec: "I copied and pasted the daily morning
+ *   and 3 gym sessions ... then choose the days, then I have to re-choose the
+ *   days. That's not helpful or smart"). Which days?: a day can go to any
+ *   number of lists (giving Tuesday to Gym A took it off Morning 15, without
+ *   a word); each list has Every day; the days the plan gave are chosen
+ *   already, and the screen comes straight up when it gave them all; a list
+ *   already in the week shows its days. What a day has stays: the list goes
+ *   with it. The review says which days it read.
+ *
  * 18 Dec 2026 v9
  *
  * v9 - N12 PLAN-INTO-WEEK (N9 Q3; mock-up 17 Dec, Graeme: "Like the mock up",
@@ -83,7 +94,7 @@ import { isPremium } from "../auth.js";
 import { healthAllowed } from "../data/health-consent.js";
 import { lineIcon } from "../data/line-icons.js";
 import { setOnHome, onHomeFor, EVERY_DAY_LINE } from "../data/little-and-often.js";
-import { DAY_KEYS, DAY_NAMES, DAY_SHORT, newTemplate, sanitizeWeekShape } from "../data/week-shape-model.js";
+import { DAY_KEYS, DAY_NAMES, DAY_SHORT, sanitizeWeekShape, sessionsOf, setSessions, dropUnused, ownTemplateIn, MAX_A_DAY } from "../data/week-shape-model.js";
 import { readIntervals } from "../data/intervals.js";
 
 /** N10. A timed line whose note says intervals (30s hard, 60s easy, repeat): kept as intervals, not a health answer. */
@@ -107,7 +118,7 @@ export function PlanImportView(router) {
   let text = "";          // H2: in memory only
   let plan = null;        // what readPlan found, with the person's edits
   let added = null;       // { count, days }
-  let picks = {};         // N12: day -> list, on Which days?
+  let picks = null;       // v10: list -> [days], on Which days?
   let status = "";
   let error = "";
 
@@ -117,7 +128,7 @@ export function PlanImportView(router) {
     render();
   }
 
-  function go(next, msg = "") { if (next !== "days") picks = {}; screen = next; status = msg; error = ""; render(); }   // N12: leaving Which days? forgets its taps
+  function go(next, msg = "") { if (next !== "days") picks = null; else if (!picks) picks = startPicks(); screen = next; status = msg; error = ""; render(); }   // N12: leaving Which days? forgets its taps
 
   function header(label, back) {
     return `<div class="yw-header"><button class="btn btn-ghost yw-back plan-back" data-back="${back}">‹ Back</button></div>`;
@@ -200,6 +211,7 @@ export function PlanImportView(router) {
           <label class="yw-label" for="pi-day-${di}">Name for this list</label>
           <input class="yw-input" id="pi-day-${di}" data-dayname="${di}" maxlength="40" value="${esc(d.name)}" autocomplete="off">
           ${ownGroups.has(d.name) ? `<p class="yw-note">${esc(d.name)} is already in My exercises: adding replaces it.</p>` : ""}
+          ${d.on ? `<p class="yw-note">${esc(dayWords(d.on))}, as the plan says.</p>` : ""}
           ${d.onHome ? `<p class="yw-note">On Home, ${esc(ON_HOME_WORDS[d.onHome] || "any time")}, as the plan says.</p>` : ""}
           <ul class="pi-items">${d.items.map((it, ii) => renderItem(it, di, ii)).join("")}</ul>
         </section>`).join("")}
@@ -246,14 +258,14 @@ export function PlanImportView(router) {
       <h1 class="yw-title" tabindex="-1">Added to My exercises</h1>
       <p class="yw-sub">${added.count} exercise${added.count === 1 ? "" : "s"}, in ${added.days.map(esc).join(", ")}.</p>
       <p class="yw-sub">${esc(HEALTH_LINES.yours)}</p>
-      ${offer().length >= 2 ? `
+      ${(offer().length >= 2 || offer().some(g => added.on[g])) ? `
       <section class="look-card yw-card" aria-labelledby="pi-offer-h">
-        <h2 class="yw-card__h" id="pi-offer-h">Your plan has ${offer().length} lists</h2>
+        <h2 class="yw-card__h" id="pi-offer-h">Your plan has ${offer().length} list${offer().length === 1 ? "" : "s"}</h2>
         <p class="yw-card__p">${esc(andList(offer()))}. Put them on days in your week?</p>
         <button class="btn btn-primary btn-large btn-full" data-go="days" data-guide-target="into-week">Choose their days</button>
       </section>` : ""}
       <p class="yw-hint" id="pi-every-day">${EVERY_DAY_LINE}</p>
-      ${offer().length >= 2 ? "" : `<button class="btn btn-primary btn-large btn-full" data-route-to="your-week" data-guide-target="into-week">Put them into your week</button>`}
+      ${(offer().length >= 2 || offer().some(g => added.on[g])) ? "" : `<button class="btn btn-primary btn-large btn-full" data-route-to="your-week" data-guide-target="into-week">Put them into your week</button>`}
       <button class="btn btn-secondary btn-full" data-route-to="prescribed">Open My exercises</button>
       <button class="btn btn-ghost btn-full" data-go="paste">Add another plan</button>`;
   }
@@ -261,55 +273,68 @@ export function PlanImportView(router) {
   // ── N12: which days ─────────────────────────────────────────────────
   /** The lists just added that aren't On Home: the ones that could go on days. */
   function offer() { return added ? added.days.filter(g => !onHomeFor(g) || onHomeFor(g) === "off") : []; }
+  /** v10. The days in words: Every day, or Monday and Thursday. */
+  const dayWords = ds => ds.length === 7 ? "Every day" : andList(ds.map(d => DAY_NAMES[d]));
+  /** v10. What is chosen to begin with: the plan's own days, else the days the list has in the week already. */
+  function startPicks() {
+    const w = store.get("weekShape");
+    return Object.fromEntries(offer().map(g => [g, added.on[g] ? [...added.on[g]] : w ? DAY_KEYS.filter(d => sessionsOf(w, d).some(id => w.templates[id]?.own === g)) : []]));
+  }
   const andList = a => a.length < 2 ? (a[0] || "") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
-  /** What a day of Your week is now, in words, or "" when nothing is planned. */
+  /** What a day of Your week holds besides these lists, in words, or "". */
   function dayNow(w, d) {
-    const v = w && w.days[d];
-    return v === "rest" ? "" : v && w.templates[v] ? w.templates[v].name : "";
+    const mine = offer();
+    return w ? andList(sessionsOf(w, d).map(id => w.templates[id]).filter(t => !mine.includes(t.own)).map(t => t.name)) : "";
   }
   function renderDays() {
     const w = store.get("weekShape");
+    const said = offer().filter(g => added.on[g]).length;
+    const both = DAY_KEYS.filter(d => dayNow(w, d) && offer().some(g => picks[g].includes(d)));
     return `
       ${header("Back", "done")}
       <h1 class="yw-title" tabindex="-1">Which days?</h1>
-      <p class="yw-sub">${w ? "Tap a day for each. A day already in your week says what it is." : "You haven't planned your week yet. The days you choose become your week; the others are rest."}</p>
+      <p class="yw-sub">${!said ? "Tap the days for each list." : said === offer().length ? "These are the days in your plan. Change any you like." : "The days your plan gave are chosen. Tap the rest."} A day can have more than one.${w ? "" : " Days you leave empty are rest."}</p>
       ${offer().map((g, gi) => {
-        const mine = DAY_KEYS.filter(d => picks[d] === g);
+        const mine = picks[g];
         return `<section class="look-card yw-card" role="group" aria-labelledby="pi-dg-${gi}">
           <h2 class="yw-card__h" id="pi-dg-${gi}">${esc(g)}</h2>
-          <div class="yw-chips">${DAY_KEYS.map(d => {
-            const on = picks[d] === g, busy = dayNow(w, d);
-            return `<button class="yw-chip${on ? " is-on" : ""}${busy ? " pi-busy" : ""}" data-pick-day="${d}" data-pick-list="${esc(g)}" aria-pressed="${on}">${DAY_SHORT[d]}${busy ? `<span class="sr-only">, now ${esc(busy)}</span>` : ""}</button>`;
+          <div class="yw-chips">
+            <button class="yw-chip${mine.length === 7 ? " is-on" : ""}" data-pick-every="${esc(g)}" aria-pressed="${mine.length === 7}">Every day</button>
+            ${DAY_KEYS.map(d => {
+            const on = mine.includes(d), busy = dayNow(w, d);
+            return `<button class="yw-chip${on ? " is-on" : ""}${busy ? " pi-busy" : ""}" data-pick-day="${d}" data-pick-list="${esc(g)}" aria-pressed="${on}">${DAY_SHORT[d]}${busy ? `<span class="sr-only">, has ${esc(busy)}</span>` : ""}</button>`;
           }).join("")}</div>
-          ${mine.filter(d => dayNow(w, d)).map(d => `<p class="yw-note">${DAY_NAMES[d]} is ${esc(dayNow(w, d))}. This takes its place.</p>`).join("")}
           ${mine.length ? "" : `<p class="yw-hint">Not on a day: it stays in My exercises.</p>`}
         </section>`;
       }).join("")}
+      ${both.map(d => `<p class="yw-note">${DAY_NAMES[d]} has ${esc(dayNow(w, d))} already. It keeps that too.</p>`).join("")}
       <p class="yw-error" id="pi-error" role="alert">${esc(error)}</p>
       <button class="btn btn-primary btn-large btn-full" id="pi-days-save">Put them in my week</button>
       <button class="btn btn-ghost btn-full" data-go="done">Not now</button>`;
   }
 
-  /** N12. The chosen days into Your week: each list a My exercises day; with no week yet, the rest are rest. */
+  /** The chosen days into Your week: each list goes with whatever else the day holds; with no week yet, the rest are rest. */
   function saveDays() {
-    const chosen = DAY_KEYS.filter(d => picks[d]);
-    if (!chosen.length) return fail("Choose a day for at least one, or tap Not now.", "[data-pick-day]");
+    if (!offer().some(g => picks[g].length)) return fail("Choose a day for at least one, or tap Not now.", "[data-pick-day]");
     const had = store.get("weekShape");
     const w = had ? JSON.parse(JSON.stringify(had)) : { templates: {}, days: Object.fromEntries(DAY_KEYS.map(d => [d, "rest"])), setAt: new Date().toISOString().slice(0, 10) };
-    const ids = {};
-    for (const d of chosen) {
-      const g = picks[d];
-      if (!ids[g]) { const t = { ...newTemplate(Object.keys(w.templates), g), own: g }; w.templates[t.id] = t; ids[g] = t.id; }
-      w.days[d] = ids[g];
+    const lists = offer();
+    // Its place in the day is its place in the plan; what was there already keeps its place, first.
+    const next = {};
+    for (const d of DAY_KEYS) {
+      const was = sessionsOf(w, d);
+      const stay = was.filter(id => { const own = w.templates[id].own; return !lists.includes(own) || picks[own].includes(d); });
+      const come = lists.filter(g => picks[g].includes(d)).map(g => ownTemplateIn(w, g)).filter(id => !stay.includes(id));
+      if (stay.length + come.length > MAX_A_DAY) return fail(`${DAY_NAMES[d]} would have more than ${MAX_A_DAY} sessions, which is the most a day holds. Take one off.`, "[data-pick-day]");
+      next[d] = { was, ids: [...stay, ...come] };
     }
-    const used = new Set(Object.values(w.days).filter(v => v && v !== "rest"));
-    for (const id of Object.keys(w.templates)) if (!used.has(id)) delete w.templates[id];
-    const saved = sanitizeWeekShape(w);
+    for (const d of DAY_KEYS) if (next[d].ids.length || next[d].was.length) setSessions(w, d, next[d].ids);
+    const saved = sanitizeWeekShape(dropUnused(w));
     if (!saved) return fail("That week couldn't be saved. Try again.", "#pi-days-save");
     store.set("weekShape", saved);
-    const said = offer().map(g => { const ds = chosen.filter(d => picks[d] === g); return ds.length ? `${g} on ${andList(ds.map(d => DAY_NAMES[d]))}` : ""; }).filter(Boolean);
-    router.weekNote = `${andList(said)}.`;
-    picks = {};
+    const said = lists.filter(g => picks[g].length).map(g => `${g} ${picks[g].length === 7 ? "every day" : `on ${andList(DAY_KEYS.filter(d => picks[g].includes(d)).map(d => DAY_NAMES[d]))}`}`);
+    router.weekNote = `${said.some(x => / and /.test(x)) || lists.some(g => picks[g].length === 7) ? said.join("; ") : andList(said)}.`;
+    picks = null;
     router.navigate("your-week");
   }
 
@@ -375,12 +400,18 @@ export function PlanImportView(router) {
     $$("[data-amt]").forEach(b => b.addEventListener("input", () => { itemOf(b.dataset.amt).amountText = b.value; }));
     $$("[data-dayname]").forEach(b => b.addEventListener("input", () => { plan.days[+b.dataset.dayname].name = b.value.replace(/[<>]/g, "").trim().slice(0, 40); }));
     $("#pi-add")?.addEventListener("click", addTicked);
-    // N12. One list a day: tapping a day gives it to this list (and takes it from any other).
+    // v10. A day can go to any number of lists.
     $$("[data-pick-day]").forEach(b => b.addEventListener("click", () => {
       const d = b.dataset.pickDay, g = b.dataset.pickList;
-      if (picks[d] === g) delete picks[d]; else picks[d] = g;
+      picks[g] = picks[g].includes(d) ? picks[g].filter(x => x !== d) : [...picks[g], d];
       error = ""; render();
       [...root.querySelectorAll("[data-pick-day]")].find(x => x.dataset.pickDay === d && x.dataset.pickList === g)?.focus();
+    }));
+    $$("[data-pick-every]").forEach(b => b.addEventListener("click", () => {
+      const g = b.dataset.pickEvery;
+      picks[g] = picks[g].length === 7 ? [] : [...DAY_KEYS];
+      error = ""; render();
+      [...root.querySelectorAll("[data-pick-every]")].find(x => x.dataset.pickEvery === g)?.focus();
     }));
     $("#pi-days-save")?.addEventListener("click", saveDays);
 
@@ -439,9 +470,10 @@ export function PlanImportView(router) {
       const name = (d.name || "").trim();
       if (d.onHome && days.includes(name)) setOnHome(name, d.onHome);
     }
-    added = { count: entries.length, days };
+    added = { count: entries.length, days, on: Object.fromEntries(plan.days.filter(d => d.on && days.includes((d.name || "").trim())).map(d => [d.name.trim(), d.on])) };
     text = ""; plan = null;   // H2: the pasted words go
-    go("done", `Added ${entries.length} exercises to My exercises.`);
+    // v10. The plan said when, for every list: straight to its days, chosen already.
+    go(offer().length && offer().every(g => added.on[g]) ? "days" : "done", `Added ${entries.length} exercises to My exercises.`);
   }
 
   function onUnmount() { root = null; text = ""; plan = null; }
