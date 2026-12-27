@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 27 Dec 2026 v805
+ *
+ * v805 - Graeme, 27 Dec: MANY-A-DAY (the Plan; Free unchanged). A day in Your week holds several sessions, in order (up to six): Home shows the next one and the rest under Also today; Which days? gives a day to any number of lists, has Every day, and starts from the days the plan said; a walk can be put on a day. "Wed" stays on one line. No new files.
+ *
  * 22 Dec 2026 v804
  *
  * v804 - Graeme, 22 Dec: MSG-LIVE, inside the Android app messages come from the live website, so they arrive without an app update (messages.js v6). The web app is unchanged. No new files.
@@ -4535,7 +4539,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v804";
+const CACHE_NAME = "alongside-v805";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4602,7 +4606,7 @@ const SHELL_HASHES = {
   "./css/components/finish.css": "c33e298d5fcb92ae",
   "./js/app.js": "1edab99f6ddbd9e8",
   "./js/router.js": "c31cedf779fc08cd",
-  "./js/store.js": "5850bff03d08b6b5",
+  "./js/store.js": "2a1082197ee237eb",
   "./js/session-log.js": "6134de4315842e05",
   "./js/exercise-feedback.js": "adba8549f444da2a",
   "./js/exercise-card.js": "87af7a5668137593",
@@ -4668,7 +4672,7 @@ const SHELL_HASHES = {
   "./js/data/arc-suggest.js": "093309f913cff015",
   "./js/data/tier-table.js": "173707dd8e5f71d9",
   "./js/views/know-what.js": "e84fee3e6d9d3af0",
-  "./js/views/plan-home.js": "77423b0f63340295",
+  "./js/views/plan-home.js": "99240f0941d781dd",
   "./js/views/path.js": "13c7064ac443354e",
   "./js/plan-look.js": "7674d8fbf5101aa9",
   "./js/views/plan-finish.js": "d3901b6355f55542",
@@ -4677,26 +4681,26 @@ const SHELL_HASHES = {
   "./js/data/ready-sessions.js": "9f5cf89e107264f0",
   "./js/data/path-context.js": "5d8018dcdcdb3f17",
   "./js/data/swap-search.js": "5f0f0e4d112f92ea",
-  "./js/views/build-session.js": "763317cec8c62e83",
+  "./js/views/build-session.js": "6893bdd616d07514",
   "./js/data/build-lately.js": "e06714cc9d1539a6",
   "./css/components/path.css": "26ac59ddcffe646e",
   "./css/components/start.css": "26f19409eabbe134",
   "./js/data/red-flag.js": "b41bdd844a818716",
   "./js/data/health-consent.js": "a23d005af57f179c",
   "./js/data/age-check.js": "369495a6cf2da524",
-  "./js/data/age-version.js": "6610d6da289a9a23",
+  "./js/data/age-version.js": "db85e0fa3dfd634b",
   "./js/data/restore.js": "ecf0b5cfce0970a6",
   "./js/data/export-file.js": "bbee762322d0e4e2",
   "./js/data/health-consent-covers.js": "6698a3e50672cbbe",
   "./js/data/kind-colours.js": "f247edabfec2fd3d",
   "./js/data/line-icons.js": "ac72317a529cf62b",
-  "./js/data/week-shape-model.js": "9d234a4c9bd4b345",
-  "./js/data/week-shape.js": "57cc6aa85210d710",
+  "./js/data/week-shape-model.js": "653900c3b01d60bb",
+  "./js/data/week-shape.js": "a470268d717bcfd3",
   "./js/data/warm-views.js": "73c268f74f004e8e",
-  "./js/views/your-week.js": "ddaea6a356340320",
-  "./js/data/plan-reader.js": "80b81d7cec59104f",
-  "./js/views/plan-import.js": "244333d75dbd8380",
-  "./js/views/change-today.js": "b70f2fb6db2e3d6b",
+  "./js/views/your-week.js": "fc799bc767900e48",
+  "./js/data/plan-reader.js": "ccd374745cf72bf5",
+  "./js/views/plan-import.js": "5876c0098f8028dc",
+  "./js/views/change-today.js": "bec42fa0118cb2c0",
   "./js/views/my-move.js": "f5cc6ef9349a3647",
   "./js/views/free-home.js": "c5bbe902e42f5b09",
   "./js/views/on-the-plan.js": "2d25cce8dfb0fc9e",
@@ -4709,21 +4713,21 @@ const SHELL_HASHES = {
   "./js/data/qr.js": "751dbedf04c0b444",
   "./js/views/plan-link-send.js": "ad650d9d9be66967",
   "./js/views/plan-link-back.js": "4a1f0e2c4eaa56dd",
-  "./js/data/week-changes.js": "1bd0a7a6db2c338f",
-  "./js/data/little-and-often.js": "0e22119a33e9ff0d",
+  "./js/data/week-changes.js": "2e5fae904c3d0336",
+  "./js/data/little-and-often.js": "1a1d5804a783d692",
   "./js/data/intervals.js": "4a2fd3a5c2194a02",
   "./js/data/day-sets.js": "de4e63ad7a6a23b5",
   "./js/data/sore-rule.js": "cb37298d700aa7b5",
   "./js/data/stretch-stiffness.js": "10641aac0b9f28be",
-  "./js/data/plan-share.js": "1ae5d91c8d494b80",
+  "./js/data/plan-share.js": "892b1b82917106a7",
   "./js/data/pdf-lite.js": "b924b197ae7f46fe",
   "./js/views/plan-share.js": "901020147b5edeee",
   "./js/guide.js": "5a0fdd80790faafe",
   "./js/screen-top.js": "dcedf8177d1d67e8",
-  "./js/data/guides.js": "334d3604af0bbca4",
+  "./js/data/guides.js": "3fed6036f53d7b37",
   "./js/views/help.js": "ff928fdffd2b7699",
   "./css/components/help.css": "1ea3aee117dc9aee",
-  "./css/components/your-week.css": "52a2c60de02fbad9",
+  "./css/components/your-week.css": "b650ac0851634819",
   "./js/figures.js": "621b376c8778dbb4",
   "./js/data/figures/index.js": "ea921dafe103d01d",
   "./js/data/figures/batch-01.js": "27f86e28fb0c9833",
@@ -4809,7 +4813,7 @@ const SHELL_HASHES = {
   "./js/views/morning-session.js": "3524eea608bf2a87",
   "./js/views/core-session.js": "d75994073d6f9cb5",
   "./js/views/yoga-session.js": "b7ef68945113cbda",
-  "./js/views/walk-session.js": "499989d21a18df6b",
+  "./js/views/walk-session.js": "3a27aaba26c11fa8",
   "./js/views/running-session.js": "acabce2b9856fa88",
   "./js/views/swim-session.js": "ee6cae7a48ed0c7d",
   "./js/views/cycle-session.js": "5569a607fedecebf",
