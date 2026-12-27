@@ -1,5 +1,11 @@
 /**
  * views/change-today.js
+ * 27 Dec 2026 v5
+ *
+ * v5 - MANY-A-DAY. A day may hold several sessions: the one it is mostly
+ *   for is named ("Do Gym A another day"), Rest today says it is all of
+ *   them, and a day that shares an everyday list says "Goes with Morning 15".
+ *
  * 08 Dec 2026 v4
  *
  * v4 - PHYSIO-JOURNEY (Graeme, 8 Dec). A guide marker only on the list of
@@ -76,11 +82,11 @@ export function ChangeTodayView(router) {
       <h1 class="yw-title" tabindex="-1">Change today</h1>
       <p class="yw-sub">Just for this week. Your week stays as you planned it.</p>
       <ul class="path-lao ct-list" data-guide-target="ct-list">
-        ${t?.template && !movedOnce ? choice('data-go="another"', "Do it another day", another.length ? "Pick a day later this week" : "No days left this week") : ""}
+        ${t?.template && !movedOnce ? choice('data-go="another"', t.sessions.length > 1 ? `Do ${t.template.name} another day` : "Do it another day", another.length ? "Pick a day later this week" : "No days left this week") : ""}
         ${catchUp.length ? choice('data-go="catch"', "Catch up", "Do a session you missed earlier this week") : ""}
         ${(store.get("myMove") || {}).made && homeDay() !== "hard" ? choice('data-hard', "It's a hard day", "Home shows what you chose for days like this") : ""}
         ${choice('data-set="little"', "Little and often instead", "The short ones on Home")}
-        ${t?.value === "rest" && !t.change ? "" : choice('data-set="rest"', "Rest today", "Rest counts")}
+        ${t?.value === "rest" && !t.change ? "" : choice('data-set="rest"', "Rest today", t?.sessions.length > 1 ? "All of today\u2019s. Rest counts" : "Rest counts")}
         ${choice('data-set="else"', "Something else", "The four ways in, or let the coach choose")}
       </ul>
       ${movedOnce ? `<p class="yw-note">${esc(t.template.name)} has moved once this week already, so it stays today.</p>` : ""}`;
@@ -94,7 +100,7 @@ export function ChangeTodayView(router) {
       <p class="yw-sub">${esc(t?.template?.name || "Today's session")} goes to the day you pick.</p>
       ${days.length ? `<ul class="path-lao ct-list">
         ${days.map(c => choice(`data-day="${c.day}"`, DAY_NAMES[c.day],
-          c.kind === "swap" ? `Swaps with ${c.template.name}` : "Rest day · moves here")).join("")}
+          c.kind === "swap" ? `Swaps with ${c.template.name}` : c.kind === "join" ? `Goes with ${c.template.name}` : "Rest day · moves here")).join("")}
       </ul>` : `<p class="yw-note">There are no days left this week to move it to.</p>`}`;
   }
 

@@ -1,5 +1,16 @@
 /**
  * js/data/plan-reader.js
+ * 27 Dec 2026 v4
+ *
+ * v4 - MANY-A-DAY (Graeme, 27 Dec: "I ... choose the days, then I have to
+ *   re-choose the days. That's not helpful or smart"). A plan that says when
+ *   a list is done is read: "Days: Tue, Thu", "Every day" or "Tuesday" on the
+ *   line under a list's name, "Gym A (Tuesday)", "Morning 15 - every day",
+ *   and a list called Daily something or by a weekday. Each list may carry
+ *   `on` (day keys). Only a phrase that is wholly days counts (daysIn), so
+ *   nothing is guessed. "Gym A" and "Morning 15" alone on a line are list
+ *   names, as "Session A" is. The template shows the Days line.
+ *
  * 08 Dec 2026 v3
  *
  * v3 - PHYSIO-JOURNEY (Graeme, 8 Dec: his wife adds her physio plan; "I
@@ -69,6 +80,7 @@
  */
 
 import { EXERCISES } from "./exercises/index.js";
+import { daysIn } from "./week-shape-model.js";
 
 export const LIMITS = { sets: [1, 10], reps: [1, 100], secs: [5, 3600], text: 20000, items: 80 };
 
@@ -83,11 +95,13 @@ export const TEMPLATE = `# Alongside plan: exercises only
 # One exercise per line, like this:  name | amount | note
 # The amount is sets x reps (3 x 10), or sets x seconds (2 x 30s).
 # Add "each side" where it is each side.
-# Start each day or session with a line:  Day: its name
+# Start each list or session with a line:  Day: its name
+# Under it, say when:  Days: every day   or   Days: Tue, Thu
 # Exercises only, please: no food, calories, weight targets or medicine.
 # e.g. lines are an example; replace them with the plan.
 
 e.g. Day: Session A
+e.g. Days: Monday, Thursday
 e.g. Cat-cow | 1 x 8 |
 e.g. Goblet squat | 3 x 10 | slow on the way down
 e.g. Pallof press | 3 x 10 each side |
@@ -223,7 +237,11 @@ export function repsString(a) {
 const DAY_NAMES = /^(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues?|wed|thur?s?|fri|sat|sun)\b/i;
 const DAY_HEAD = /^(day|session|workout|training\s+day)\s*[:\-–—]?\s*([a-z0-9]{1,3})\b/i;
 // v3. A time of day, alone on its line: "Morning", "Evening:", "Morning routine", "Bedtime stretches".
-const TIME_HEAD = /^(morning|mornings|evening|evenings|afternoon|night|bedtime|am|pm)(?:\s+(?:routine|exercises|stretches|session|set|list))?\s*:?\s*$/i;
+const TIME_HEAD = /^(morning|mornings|evening|evenings|afternoon|night|bedtime|am|pm)(?:\s+(?:routine|exercises|stretches|session|set|list))?(?:\s+\d{1,2}(?:\s*min(?:ute)?s?)?)?\s*:?\s*$/i;
+// v4. A list's name on its own line: "Gym A", "Home 2".
+const LIST_HEAD = /^(gym|home|routine|list|programme|program|part)\s+[a-z0-9]{1,2}\s*:?\s*$/i;
+// v4. Words that make "X (Tuesday)" a list rather than an exercise.
+const LISTY = /\b(routine|session|gym|day|workout|morning|evening|list|set|class|home|stretch(?:es)?|exercises|physio|snack|programme|program)\b/i;
 const SECTION = /^(warm[\s-]?ups?|cool[\s-]?downs?|main(?:\s+(?:set|part|work|block|session))?|finisher|circuit)\b/i;
 const sectionOf = s => /^warm/i.test(s) ? "warmup" : /^cool/i.test(s) ? "cooldown" : "main";
 const clean = (s, n = 60) => String(s || "").replace(/[<>]/g, "").replace(/\s+/g, " ").replace(/^[\s:–—\-,.;]+|[\s:–—\-,.;]+$/g, "").slice(0, n);
@@ -239,6 +257,17 @@ function strip(line) {
   t = t.replace(/\b(?:rpe|rir)\s*\d+(?:\s*-\s*\d+)?\b|@\s*\d+\b/gi, " ");
   return [t, notes];
 }
+
+/** v4. A heading and the days it is on: "Gym A (Tuesday)" is Gym A, on Tuesday. */
+function headDays(given) {
+  const raw = given.replace(/^day\s*:\s*/i, "").trim() || given;
+  const m = raw.match(/^(.*\S)\s*[([]([^)\]]+)[)\]]\s*:?\s*$/) || raw.match(/^(.*?\S)\s*(?:\s[–—-]\s|:\s|,\s)\s*(.+?)\s*:?\s*$/);
+  const on = m ? daysIn(m[2]) : null;
+  if (on) return { name: m[1].trim(), on };
+  if (/^(?:daily|every\s*day)\b/i.test(raw)) return { name: given, on: daysIn("every day") };
+  return { name: given, on: daysIn(raw.split(/\s*[–—:-]\s*/)[0]) };
+}
+const dayHead = raw => { const h = headDays(raw); return { type: "day", name: headerLabel(h.name), ...(h.on ? { on: h.on } : {}) }; };
 
 /** A heading's name: "Session A — Lower body" is "Session A"; never cut mid-word. */
 function headerLabel(raw) {
@@ -277,13 +306,16 @@ function readLine(raw) {
       const [stripped, notes] = strip(rest[0] || "");
       const a = findAmount(stripped);
       const note = [...notes, ...rest.slice(1)].filter(Boolean).join(" — ");
-      if (/^day\s*:/i.test(name)) return [{ type: "day", name: headerLabel(name) }];
+      if (/^day\s*:/i.test(name)) return [dayHead(name)];
       return [a ? item(raw, name, a, note) : bare(raw, name, note)];
     }
     line = cells[0];
   }
 
-  if (/^day\s*:/i.test(line)) return [{ type: "day", name: headerLabel(line) }];
+  if (/^day\s*:/i.test(line)) return [dayHead(line)];
+  // v4. When a list is done, on its own line. readPlan() decides whose it is.
+  const on = daysIn(line);
+  if (on) return [{ type: "days", on, said: /^days?\s*[:\-–—]/i.test(line) || on.length > 1, name: headerLabel(line), raw: raw.trim() }];
   // v2 (P-33). A day's On Home choice, as Share your plan writes it.
   const onHome = line.match(ON_HOME_LINE);
   if (onHome) return [{ type: "onhome", value: /^m/i.test(onHome[1]) ? "morning" : /^e/i.test(onHome[1]) ? "evening" : "any" }];
@@ -304,8 +336,10 @@ function readLine(raw) {
   const a = findAmount(stripped);
   if (!a) {
     // A day heading has no amount.
-    if (DAY_HEAD.test(stripped) || DAY_NAMES.test(stripped) || TIME_HEAD.test(stripped.trim())) return [{ type: "day", name: headerLabel(line) }];
-    if (/:\s*$/.test(line) && !/\d/.test(line)) return [{ type: "day", name: headerLabel(line.replace(/:\s*$/, "")) }];
+    if (DAY_HEAD.test(stripped) || DAY_NAMES.test(stripped) || TIME_HEAD.test(stripped.trim()) || LIST_HEAD.test(stripped.trim())) return [dayHead(line)];
+    // v4. "Morning stretches - every day": days say it is a list, when its name reads as one and is no exercise.
+    { const h = headDays(line); if (h.on && h.name !== line.trim() && LISTY.test(h.name) && matchName(h.name).kind !== "matched") return [dayHead(line)]; }
+    if (/:\s*$/.test(line) && !/\d/.test(line)) return [dayHead(line.replace(/:\s*$/, ""))];
     return [bare(raw, stripped, notes.join(" — "))];
   }
   const before = stripped.slice(0, a.at);
@@ -358,7 +392,7 @@ function bare(raw, text, note) {
 
 /**
  * Read a whole plan.
- * { days: [{ name, items: [...], onHome? }], notRead: [line], counts, readable }.
+ * { days: [{ name, items: [...], onHome?, on? }], notRead: [line], counts, readable }.
  * Items carry section (warmup / main / cooldown), match, amount, ok (the
  * amount is inside the limits) and take (ticked to start with: H3).
  */
@@ -376,7 +410,13 @@ export function readPlan(text) {
     for (const r of readLine(raw)) {
       if (r.type === "skip") continue;
       lines++;
-      if (r.type === "day") { day = dayNamed(r.name || `Day ${days.length + 1}`); section = "main"; continue; }
+      if (r.type === "day") { day = dayNamed(r.name || `Day ${days.length + 1}`); if (r.on) day.on = r.on; section = "main"; continue; }
+      if (r.type === "days") {
+        // v4. Under a list's name, before its exercises: that list's days. A lone weekday otherwise starts a list, as before.
+        const mine = day && !day.items.length && !daysIn(day.name) && !/\b(rest|off)\b/i.test(day.name);
+        if (mine || (r.said && day && /^days?\s*[:\-–—]/i.test(r.raw))) { day.on = r.on; continue; }
+        day = dayNamed(r.name); day.on = r.on; section = "main"; continue;
+      }
       if (r.type === "section") { section = r.section; continue; }
       if (r.type === "onhome") { if (day) day.onHome = r.value; else notRead.push(clean(raw, 120)); continue; }
       if (r.type === "not") { notRead.push(clean(r.line, 120)); continue; }

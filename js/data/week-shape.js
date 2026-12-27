@@ -1,5 +1,15 @@
 /**
  * js/data/week-shape.js
+ * 27 Dec 2026 v6
+ *
+ * v6 - MANY-A-DAY (Graeme, 27 Dec). A day may hold several sessions, in
+ *   order (week-shape-model.js v11). dayInWeek() gains `sessions`, with this
+ *   week's change applied; value and template stay the one the day is mostly
+ *   for. sessionsDone(): which of a day's sessions are finished, each by its
+ *   own record (a list's exercises, a walk, a built session, else a finished
+ *   session that day). doneThisWeek(): a day with several is done when all
+ *   are. askForToday() and startOwnList() can be told which session.
+ *
  * 23 Nov 2026 v5
  *
  * v5 - OWN-DONE-TODAY (Graeme, 23 Nov: "It says I did these today but I
@@ -66,8 +76,9 @@
 
 import { store } from "../store.js";
 import { EXERCISES } from "./exercises/index.js";
+import { savedById, lastDoneOf } from "./saved-sessions.js";
 import { soreLevelFor, soreScoresToday } from "../session-builder.js";
-import { DAY_KEYS, focusById, LEVEL_WEIGHT, intensityById, mixLine, BALANCE_IDS, EXTRAS, sanitizeWeekChanges } from "./week-shape-model.js";
+import { DAY_KEYS, focusById, LEVEL_WEIGHT, intensityById, mixLine, BALANCE_IDS, EXTRAS, sanitizeWeekChanges, sessionsOf, daysOf } from "./week-shape-model.js";
 
 const JS_DAY = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const pad = n => String(n).padStart(2, "0");
@@ -104,11 +115,55 @@ export function dayInWeek(day, d = new Date()) {
   const w = getWeek();
   if (!w) return null;
   const change = weekChangesNow(d)?.days?.[day] || null;
-  if (change && change.kind === "plan") return { day, value: change.value, template: w.templates[change.value] || null, change };
-  if (change && change.kind === "else") return { day, value: null, template: null, change };
-  if (change) return { day, value: "rest", template: null, change };   // moved, little, rest
   const value = w.days[day] || null;
-  return { day, value, template: value && value !== "rest" ? w.templates[value] || null : null, change: null };
+  // v6. The day's sessions, with the change made to the one it is mostly for; Rest today is the whole day.
+  const own = sessionsOf(w, day);
+  const swapped = !change ? own
+    : change.kind === "plan" ? (change.add ? [...own, change.value] : own.length ? own.map(id => (id === value ? change.value : id)) : [change.value])
+    : change.kind === "rest" ? []
+    : own.filter(id => id !== value);
+  const sessions = [...new Set(swapped)].filter(id => w.templates[id]).map(id => ({ id, template: w.templates[id] }));
+  if (change && change.kind === "plan") return { day, value: change.value, template: w.templates[change.value] || null, change, sessions };
+  if (change && change.kind === "else") return { day, value: null, template: null, change, sessions };
+  if (change) return { day, value: "rest", template: null, change, sessions };   // moved, little, rest
+  return { day, value, template: value && value !== "rest" ? w.templates[value] || null : null, change: null, sessions };
+}
+
+/**
+ * v6. Which of these sessions were finished on a local day: a Set of ids.
+ * Each by its own record: a list by its exercises (ticked today, or a
+ * finished My exercises session that day holding one of them), a walk by a
+ * walk, a session they built by itself. What is left (the coach's) takes the
+ * other finished sessions of the day, one each, in order.
+ */
+export function sessionsDone(sessions, iso = localDay()) {
+  const done = new Set();
+  const log = store.completedSessions(store.get("activityLog") || []).filter(e => {
+    const t = new Date(e.completedAt || e.date || e.timestamp || 0);
+    return !isNaN(t) && localDay(t) === iso && !["breathing", "mindful", "mindfulness", "practice"].includes(e.type);
+  });
+  const used = new Set();
+  const take = fn => { const i = log.findIndex((e, n) => !used.has(n) && fn(e)); if (i < 0) return false; used.add(i); return true; };
+  const all = store.get("prescribedExercises") || [];
+  for (const { id, template: t } of sessions) {
+    if (!t.own) continue;
+    const mine = all.filter(e => t.own === "all" || e.group === t.own);
+    const ids = new Set(mine.map(e => e.id));
+    if (iso === localDay()) { if (mine.length && mine.every(e => store.ownDoneToday(e))) done.add(id); }
+    else if (log.some(e => e.type === "prescribed-session" && (e.exerciseIds || []).some(x => ids.has(x)))) done.add(id);
+  }
+  for (const { id, template: t } of sessions) {
+    if (t.walk) { if (take(e => e.type === "walk")) done.add(id); }
+    else if (t.saved) {
+      const r = savedById(t.saved), at = r && lastDoneOf(r);
+      if (at && localDay(new Date(at)) === iso) { done.add(id); take(e => (e.completedAt || e.date) === at); }
+    }
+  }
+  for (const { id, template: t } of sessions) {
+    if (t.own || t.walk || t.saved) continue;
+    if (take(e => e.type !== "prescribed-session")) done.add(id);
+  }
+  return done;
 }
 
 /** What today is for: { day, value: id|"rest"|null, template, change } or null with no week. */
@@ -124,7 +179,12 @@ export function doneThisWeek(d = new Date()) {
     return isNaN(t) ? null : localDay(t);
   }).filter(Boolean));
   const out = {};
-  for (const { key, iso } of weekDates(d)) out[key] = byIso.has(iso);
+  for (const { key, iso } of weekDates(d)) {
+    out[key] = byIso.has(iso);
+    // v6. Several that day: done when all of them are.
+    const s = out[key] ? dayInWeek(key, d)?.sessions || [] : [];
+    if (s.length > 1) out[key] = sessionsDone(s, iso).size === s.length;
+  }
   return out;
 }
 
@@ -146,10 +206,10 @@ const GAP_GROUPS = [
 export function balanceGap(d = new Date()) {
   const w = getWeek();
   if (!w) return null;
-  const used = DAY_KEYS.map(k => w.days[k]).filter(v => v && v !== "rest");
+  const used = DAY_KEYS.flatMap(k => sessionsOf(w, k));
   if (used.length < 3) return null;
   const groups = new Set();
-  for (const id of used) if (!w.templates[id]?.own && !w.templates[id]?.saved) for (const m of (w.templates[id]?.mix || [])) groups.add(focusById(m.focus)?.group);
+  for (const id of used) if (!w.templates[id]?.own && !w.templates[id]?.saved && !w.templates[id]?.walk) for (const m of (w.templates[id]?.mix || [])) groups.add(focusById(m.focus)?.group);
   const start = localDay(weekStartOf(d));
   for (const g of GAP_GROUPS) {
     if (g.from.some(x => groups.has(x))) continue;
@@ -157,12 +217,12 @@ export function balanceGap(d = new Date()) {
     // Where it could go: the first day plan from today on with room in it
     // that is not only cardio; else any with room.
     const order = [...DAY_KEYS.slice(DAY_KEYS.indexOf(dayKeyOf(d))), ...DAY_KEYS.slice(0, DAY_KEYS.indexOf(dayKeyOf(d)))];
-    const ids = [...new Set(order.map(k => w.days[k]).filter(v => v && v !== "rest"))];
-    const room = ids.map(id => w.templates[id]).filter(t => t && !t.own && !t.saved && t.mix.length < 4);
+    const ids = [...new Set(order.flatMap(k => sessionsOf(w, k)))];
+    const room = ids.map(id => w.templates[id]).filter(t => t && !t.own && !t.saved && !t.walk && t.mix.length < 4);
     const target = room.find(t => !t.mix.every(m => m.focus === "cardio")) || room[0];
     if (!target) continue;
     return { key: g.key, label: g.label, focus: g.focus, template: target,
-             days: DAY_KEYS.filter(k => w.days[k] === target.id) };
+             days: daysOf(w, target.id) };
   }
   return null;
 }
@@ -202,12 +262,13 @@ export function primaryType(t) {
  * Home: ask the plan for today's day plan (short: Only 10 minutes).
  * Writes the request, read once by the plan, and the kind of session.
  */
-export function askForToday({ short = false } = {}, d = new Date()) {
+export function askForToday({ short = false, id = null } = {}, d = new Date()) {
   const today = todayInWeek(d);
-  if (!today || !today.template || today.template.own || today.template.saved) return false;
-  store.set("weekDayRequest", { day: today.day, templateId: today.template.id, on: localDay(d), short: !!short });
-  store.set("requestedSessionType", primaryType(today.template));
-  store.set("requestedLocation", today.template.place);
+  const t = id ? today?.sessions.find(s => s.id === id)?.template : today?.template;   // v6: which of today's
+  if (!t || t.own || t.saved || t.walk) return false;
+  store.set("weekDayRequest", { day: today.day, templateId: t.id, on: localDay(d), short: !!short });
+  store.set("requestedSessionType", primaryType(t));
+  store.set("requestedLocation", t.place);
   return true;
 }
 
@@ -215,9 +276,9 @@ export function askForToday({ short = false } = {}, d = new Date()) {
  * D-7. Home: start today's own list (a group of My exercises, or all of
  * them). Returns false when there is nothing in it to do today.
  */
-export function startOwnList(d = new Date()) {
+export function startOwnList(d = new Date(), id = null) {
   const today = todayInWeek(d);
-  const own = today?.template?.own;
+  const own = (id ? today?.sessions.find(s => s.id === id)?.template : today?.template)?.own;
   if (!own) return false;
   const group = own === "all" ? null : own;
   const left = (store.get("prescribedExercises") || []).filter(e => !store.ownDoneToday(e) && (!group || e.group === group));

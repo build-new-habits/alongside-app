@@ -1,5 +1,11 @@
 /**
  * js/data/guides.js
+ * 27 Dec 2026 v22
+ *
+ * v22 - MANY-A-DAY (Graeme, 27 Dec). A day holds several sessions: B1's
+ *   last step and I do one of these every day, C1's end, and C2, which now
+ *   puts the routine on the day (it told people to start it by hand).
+ *
  * 18 Dec 2026 v21
  *
  * v21 - N13. B2 gains Can they suggest what I work towards? (Your arc in the
@@ -436,7 +442,7 @@ export const GUIDES = Object.freeze([
       { screen: "plan-import", target: "plan-text", label: "Your plan", tap: false, say: "Paste your plan into the box called **Your plan**. One exercise to a line works best. Put each list or session’s name on its own line." },
       { screen: "plan-import", target: "read-plan", label: "Read my plan", say: "Tap **Read my plan**." },
       { screen: "plan-import", target: "add-ticked", label: "Add the ticked ones to My exercises", say: "Check the list: only ticked ones are added. Where it asks **Which is it?**, choose the one that looks like yours, or **None of these: keep it as I wrote it**. Tick any you want that aren’t ticked. Then tap **Add the ticked ones to My exercises**." },
-      { screen: "plan-import", target: "into-week", label: ["Choose their days", "Put them into your week"], say: "To give each one a day, tap **Choose their days**, tap a day for each, then **Put them in my week**. With one list, it says **Put them into your week** (the guide “I want my sessions on set days”)." },
+      { screen: "plan-import", target: "into-week", label: ["Choose their days", "Put them into your week"], say: "If your plan said which days, they’re chosen already: check them and tap **Put them in my week**. If not, tap **Choose their days** and tap the days for each. A day can have more than one. With one list, it says **Put them into your week** (the guide “I want my sessions on set days”)." },
     ] }] }],
     end: "Your exercises are in My exercises.",
     notQuite: [
@@ -444,7 +450,7 @@ export const GUIDES = Object.freeze([
       { q: "It got an exercise wrong", answer: "Where it asks **Which is it?**, choose the right one, or untick it." },
       { q: "Some of my exercises weren’t added", answer: "Only ticked ones are added. Paste your plan again and tick them, or choose under **Which is it?**. A list with the same name is replaced, so nothing doubles up." },
       { q: "How do I fit it into my days?", guide: "B5" },
-      { q: "I do one of these every day", answer: "A list you do every day goes **On Home**, in My exercises. A list for some days can go with those days: in **Your week**, tap the day, then choose it under **And a list from My exercises**." },
+      { q: "I do one of these every day", answer: "On **Which days?**, tap **Every day** for that list. It goes with whatever else is on the day. Later, do it in **Your week**: tap a day, add the list under **Add to this day**, then tap **Every day**." },
       { q: "I see See the Plan instead", answer: "Adding a plan is part of the Plan." },
     ],
   },
@@ -524,7 +530,7 @@ export const GUIDES = Object.freeze([
         { screen: "your-week", target: "save-day", label: "Save {day}", say: "Tap **Save {day}**, for example **Save Monday**. Do the same for your other days." },
       ] }] },
     ],
-    end: "On the day, Home shows **Today, from your week**.",
+    end: "On the day, Home shows **Today, from your week**. With more than one that day, the rest are under **Also today**.",
     notQuite: [
       { q: "There is nothing in My exercises yet", guide: "B1" },
       { q: "I want the coach to build the day instead", answer: "When you say what a day is, leave it on **A session** and choose what it’s mostly for." },
@@ -534,16 +540,35 @@ export const GUIDES = Object.freeze([
   {
     id: "C2", cat: "week", tiers: ["plan"],
     title: "I want to do my routine every day as well as my sessions",
-    outcome: "Keep your sessions in Your week, and start a daily routine from My exercises. You can also put a routine on Home: under its heading in My exercises, set **On Home**.",
-    on: ["your-week", "prescribed"],
+    outcome: "A day can hold more than one session. Add your routine to a day, put it on every day, and Home shows it with your other sessions.",
+    on: ["your-week"],
     keywords: ["daily", "routine", "morning", "evening", "every day", "as well", "little and often", "home"],
-    ways: [{ when: "always", parts: [{ steps: [
-      { screen: "today", target: "library", label: "Library", say: "Tap **Library**." },
-      { screen: "library", target: "my-exercises", label: "My exercises", say: "Tap **My exercises**." },
-      { screen: "prescribed", target: "start-group", label: "Start {list}", say: "Each part of your plan has its own button. Tap **Start {its name}**, for example **Start Morning routine**." },
-      { screen: "prescribed-session", target: "list-start", label: ["Start", "Carry on"], say: "This is your list. Tap **Start**." },
-    ] }] }],
-    end: "Your routine has started.",
+    ways: [
+      { when: "noWeek", parts: [
+        { name: "Part 1 of 2: choose your days", done: "Your days are set. Next, add your routine.", steps: [
+          { screen: "today", target: "library", label: "Library", say: "Tap **Library**." },
+          { screen: "library", target: "your-week", label: "Your week", say: "Tap **Your week**." },
+          { screen: "your-week", target: "build-with-me", label: "Build it with me", say: "Tap **Build it with me**." },
+          { screen: "your-week", target: "days", label: "{day}", then: { target: "continue", label: "Continue", say: "Tap **Continue**." },
+            say: "Tap the days you have other sessions, for example **Monday** and **Thursday**." },
+        ] },
+        { name: "Part 2 of 2: add your routine", steps: [
+        { screen: "your-week", target: "day-row", label: "{day}", say: "Tap the row for a day, for example **Mon**." },
+        { screen: "your-week", target: "day-add", label: "*", say: "Under **Add to this day**, tap your routine, for example **+ Morning routine**." },
+        { screen: "your-week", target: "day-every", label: "Every day", say: "Tap **Every day**. It goes on all seven, with whatever else is there." },
+        { screen: "your-week", target: "save-day", label: "Save {day}", say: "Tap **Save {day}**, for example **Save Monday**." },
+        ] },
+      ] },
+      { when: "hasWeek", parts: [{ name: "Add your routine", steps: [
+        { screen: "today", target: "library", label: "Library", say: "Tap **Library**." },
+        { screen: "library", target: "your-week", label: "Your week", say: "Tap **Your week**." },
+        { screen: "your-week", target: "day-row", label: "{day}", say: "Tap the row for a day, for example **Mon**." },
+        { screen: "your-week", target: "day-add", label: "*", say: "Under **Add to this day**, tap your routine, for example **+ Morning routine**." },
+        { screen: "your-week", target: "day-every", label: "Every day", say: "Tap **Every day**. It goes on all seven, with whatever else is there." },
+        { screen: "your-week", target: "save-day", label: "Save {day}", say: "Tap **Save {day}**, for example **Save Monday**." },
+      ] }] },
+    ],
+    end: "Your routine is on every day, with your other sessions.",
     notQuite: [
       { q: "My routine isn’t there", guide: "B1" },
       { q: "It’s all one long list", answer: "Your plan had no part names. Add a line with the part’s name above its exercises when you paste it in." },

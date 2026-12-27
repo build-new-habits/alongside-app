@@ -1,5 +1,14 @@
 /**
  * js/data/week-changes.js
+ * 27 Dec 2026 v3
+ *
+ * v3 - MANY-A-DAY (Graeme, 27 Dec). A day may hold several sessions; a
+ *   change moves the one the day is mostly for and leaves the rest where
+ *   they are. When the two days share what they do every day (a daily
+ *   list), swapping would lose it, so the session joins that day instead
+ *   (kind "join"; the change carries add). Catch up is offered beside an
+ *   everyday list too, and asks whether that session was done, not the day.
+ *
  * 15 Nov 2026 v2
  *
  * v2 - P-31 review (15 Nov), three rules made safe:
@@ -50,9 +59,16 @@
 
 import { store } from "../store.js";
 import { DAY_KEYS, DAY_NAMES, mondayOf } from "./week-shape-model.js";
-import { getWeek, dayKeyOf, dayInWeek, weekChangesNow, doneThisWeek } from "./week-shape.js";
+import { getWeek, dayKeyOf, dayInWeek, weekChangesNow, doneThisWeek, sessionsDone, weekDates } from "./week-shape.js";
 
 const at = day => DAY_KEYS.indexOf(day);
+
+/** v3. Whether what this day is mostly for was finished on it. */
+function mainDone(x, d) {
+  const iso = weekDates(d).find(w => w.key === x.day).iso;
+  return x.sessions.length > 1 ? sessionsDone(x.sessions, iso).has(x.value) : !!doneThisWeek(d)[x.day];
+}
+const holds = (x, id) => x.sessions.some(s => s.id === id);
 
 function current(d) { return { ...(weekChangesNow(d)?.days || {}) }; }
 
@@ -94,12 +110,13 @@ export function anotherDayChoices(d = new Date()) {
   const today = dayKeyOf(d);
   const t = dayInWeek(today, d);
   if (!t || !t.template || (t.change && t.change.kind === "plan")) return [];   // a session moves once
-  const done = doneThisWeek(d);
   return DAY_KEYS.filter(k => at(k) > at(today)).map(k => {
     const x = dayInWeek(k, d);
     if (!x || x.change) return null;                                 // a day already changed is left alone
     if (x.value === "rest" || x.value === null) return { day: k, kind: "move" };
-    if (x.template && !done[k]) return { day: k, kind: "swap", template: x.template };
+    if (x.template && holds(x, t.value)) return null;                // it is on that day already
+    if (x.template && holds(t, x.value)) return { day: k, kind: "join", template: x.template };   // v3: both do it
+    if (x.template && !mainDone(x, d)) return { day: k, kind: "swap", template: x.template };
     return null;
   }).filter(Boolean);
 }
@@ -108,11 +125,11 @@ export function anotherDayChoices(d = new Date()) {
 export function catchUpChoices(d = new Date()) {
   const today = dayKeyOf(d);
   const t = dayInWeek(today, d);
-  if (!t || t.template) return [];
-  const done = doneThisWeek(d);
+  if (!t || (t.change && t.change.kind === "plan")) return [];
   return DAY_KEYS.filter(k => at(k) < at(today)).map(k => {
     const x = dayInWeek(k, d);
-    if (!x || !x.template || x.change || done[k]) return null;
+    if (!x || !x.template || x.change || mainDone(x, d)) return null;
+    if (t.template && (!holds(x, t.value) || holds(t, x.value))) return null;   // v3: beside an everyday list, not on top of a session
     return { day: k, template: x.template };
   }).filter(Boolean);
 }
@@ -129,7 +146,7 @@ export function doAnotherDay(target, d = new Date()) {
     days[today] = { kind: "plan", value: theirs, from: target };
     days[target] = { kind: "plan", value: mine, from: today };
   } else {
-    days[target] = { kind: "plan", value: mine, from: today };
+    days[target] = { kind: "plan", value: mine, from: today, ...(choice.kind === "join" ? { add: true } : {}) };
     days[today] = { kind: "moved", value: mine, to: target };
   }
   write(days, d);
@@ -142,8 +159,9 @@ export function doCatchUp(earlier, d = new Date()) {
   if (!choice) return false;
   const today = dayKeyOf(d);
   const value = dayInWeek(earlier, d).value;
+  const beside = !!dayInWeek(today, d).template;
   const days = dropDay(current(d), today, true);
-  days[today] = { kind: "plan", value, from: earlier, caught: true };
+  days[today] = { kind: "plan", value, from: earlier, caught: true, ...(beside ? { add: true } : {}) };
   days[earlier] = { kind: "moved", value, to: today, caught: true };
   write(days, d);
   return true;

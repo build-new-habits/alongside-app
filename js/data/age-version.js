@@ -1,5 +1,10 @@
 /**
  * js/data/age-version.js
+ * 27 Dec 2026 v6
+ *
+ * v6 - MANY-A-DAY: hardDaysInWeek() counts a day as hard when any of its
+ *   sessions is (a day may hold several now).
+ *
  * 05 Dec 2026 v5
  *
  * v5 - N2 WORDING FIXES part 2: the young list's NHS 111 line, as the
@@ -114,7 +119,8 @@ export function hardDayAllowed(log = [], now = new Date()) {
 /** Hard days a Your week shape asks for. */
 export function hardDaysInWeek(shape) {
   const t = shape?.templates || {}, d = shape?.days || {};
-  return Object.values(d).filter(id => t[id]?.intensity === "hard").length;
+  // MANY-A-DAY (27 Dec): a day is hard when any of its sessions is.
+  return Object.keys(d).filter(k => [d[k], ...(shape?.sessions?.[k] || [])].some(id => t[id]?.intensity === "hard")).length;
 }
 
 // 5. In Step.

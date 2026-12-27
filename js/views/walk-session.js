@@ -1,6 +1,11 @@
 /**
  * walk-session.js - Coached Walk Session
  *
+ * 27 Dec 2026 v16
+ *
+ * v16 - MANY-A-DAY (Graeme, 27 Dec). openWalk(type): Home opens the walk
+ *   Your week names, its kind chosen; how long is asked next.
+ *
  * 21 Dec 2026 v15
  *
  * v15 - SCREEN-TOP (Graeme, 21 Dec). Says which step it is on (markStep), so
@@ -127,6 +132,7 @@
  * Credits: 40 base + 10 per completed prompt interaction
  */
 
+import { WALKS } from "../data/week-shape-model.js";
 import { markStep } from "../screen-top.js";
 import { store } from "../store.js";
 import { isPremium } from "../auth.js";
@@ -713,6 +719,12 @@ function formatMMSS(seconds) {
 }
 
 // ── Mount ─────────────────────────────────────────────────────────────────────
+
+/** MANY-A-DAY. Home opens the walk Your week names: its kind chosen, how long next. */
+export function openWalk(type) {
+  resetSession();
+  if (WALKS.some(w => w.id === type) && WALK_TYPES.some(t => t.id === type)) { selectedType = type; phase = "duration"; }
+}
 
 export function onMount() {
   markStep(phase);   // SCREEN-TOP

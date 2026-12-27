@@ -1,5 +1,16 @@
 /**
  * views/plan-home.js
+ * 27 Dec 2026 v26
+ *
+ * v26 - MANY-A-DAY (Graeme, 27 Dec: "I can't see the morning routines on the
+ *   days that I've got the gym ... I need to be able to see both on the home
+ *   screen"). A day in Your week may hold several sessions. The Today card is
+ *   the next one not done, in the person's order; Also today, under it, has
+ *   the others, each one tap, done ones ticked. Finish one and the next leads.
+ *   Little and often leaves out what is shown here. A day with one session is
+ *   as it was. On a hard day the week steps aside, as before, and the day's
+ *   own lists stay under Little and often.
+ *
  * 21 Dec 2026 v25
  *
  * v25 - START-BACK (Graeme, 21 Dec, on his phone). Start your Plan says what
@@ -218,8 +229,9 @@ import { arcWeek } from "../data/arc-readback.js";
 import { arcWeekStartsToday } from "./today.js";   // A-5: "Week n starts today" (a function; the cycle is safe)
 import { getTodaysCheckin } from "../data/checkin.js";
 import { checkinToday, soreToday, lastPlace, prefNames } from "../data/path-context.js";
-import { mixLine, detailLine } from "../data/week-shape-model.js";
-import { todayInWeek, primaryFocus, localDay, getWeek } from "../data/week-shape.js";
+import { mixLine, detailLine, walkById } from "../data/week-shape-model.js";
+import { todayInWeek, primaryFocus, localDay, getWeek, sessionsDone, askForToday, startOwnList } from "../data/week-shape.js";
+import { openWalk } from "./walk-session.js";
 import { changeLine, undoToday, canUndoToday } from "../data/week-changes.js";
 import { homeItems, homeItemLine, partOfDay } from "../data/little-and-often.js";
 import { WORDS as DS_WORDS } from "../data/day-sets.js";
@@ -332,10 +344,31 @@ function weekToday() {
 const savedDoor = r => DOOR[r?.purpose] ? r.purpose : ["stretch", "mobility"].includes(r?.sessionType) ? "stretch" : r?.sessionType === "cardio" ? "moving" : "stronger";
 const savedSub = (r, first) => [first, r.durationMins ? `About ${r.durationMins} min` : "", r.place === "gym" ? "at the gym" : r.place === "home" ? "at home" : ""].filter(Boolean).join(" \u00b7 ");
 
+/**
+ * v26. Today's sessions when there are several (or when one is left after the
+ * day's main one moved, or it is a walk): [{ id, template, done }] in order; [] on a day with
+ * one, which reads as it always has. A built session that has gone is left out.
+ */
+export function daySessions() {
+  const w = todayInWeek();
+  if (!w) return [];
+  const list = w.sessions.filter(s => !s.template.saved || savedById(s.template.saved));
+  if (list.length < 2 && !list[0]?.template.walk && (!list.length || w.template)) return [];
+  const done = sessionsDone(list);
+  return list.map(s => ({ ...s, done: done.has(s.id) }));
+}
+const nextSession = list => list.find(s => !s.done) || null;
+
 /** One of: carry, planned, week, done, rest, coach. */
 export function todayState(carry) {
   if (carry) return "carry";
   const w = weekToday();
+  const several = daySessions();
+  if (several.length) {
+    if (plannedToday()) return "planned";
+    if (w?.change?.kind === "else") return doneToday() ? "done" : "coach";
+    return nextSession(several) ? "week" : doneToday() ? "done" : "week";
+  }
   // Your own list with exercises still to do leads, even after a session today.
   if (w && w.template && w.template.own && ownLeft(w.template) > 0) return "week";
   // P-26. A session built and saved for today leads until it is done.
@@ -395,6 +428,7 @@ function todayCard(state, carry) {
     const r = plannedToday(), door = savedDoor(r);
     return row("planned", DOOR[door].kind, DOOR[door].icon, `Today: ${r.name}`, savedSub(r, "You built this"), `data-action="planned" data-saved="${esc(r.id)}"`, door);
   }
+  if (state === "week" && daySessions().length) return severalCard();
   if (state === "week") {
     const t = weekToday().template;
     if (t.saved) {
@@ -427,6 +461,71 @@ function todayCard(state, carry) {
     }
   }
   return row("coach", "teal", "chat", "Let me choose for you", sub, 'data-action="path-coach"');
+}
+
+/** v26. What one of today's sessions is, in the card's words. */
+function sessionLook(t) {
+  if (t.saved) { const r = savedById(t.saved), door = savedDoor(r); return { name: r.name, kind: DOOR[door].kind, icon: DOOR[door].icon, door, sub: savedSub(r, "As you built it") }; }
+  if (t.walk) return { name: t.name, kind: "blue", icon: "walk", door: "moving", sub: t.name === walkById(t.walk).label ? mixLine(t) : walkById(t.walk).label };
+  if (t.trend) { const d = trendDayToday(t); return { name: d.name, kind: DOOR[d.door].kind, icon: DOOR[d.door].icon, door: d.door, sub: d.sub }; }
+  const kind = primaryFocus(t)?.kind || "amber", door = KIND_DOOR[kind] || "stronger";
+  if (t.own) {
+    const n = (store.get("prescribedExercises") || []).filter(e => t.own === "all" || e.group === t.own).length, left = ownLeft(t);
+    return { name: t.name, kind, icon: "list", door, sub: left && left < n ? `${left} of ${n} exercises to go` : `${n} exercise${n === 1 ? "" : "s"}` };
+  }
+  return { name: t.name, kind, icon: DOOR[door].icon, door, sub: `${mixLine(t)} \u00b7 ${detailLine(t)}` };
+}
+const startWord = t => t.own ? "Start your list" : t.walk ? "Start your walk" : t.saved || t.trend ? "Start" : "Show me today\u2019s plan";
+
+/** v26. The next of today's sessions not done, as the Today card. */
+function severalCard() {
+  const next = nextSession(daySessions());
+  if (!next) return card("done", "teal", null, `${head("teal", "tick", "Today, from your week", "All done today")}`);
+  const l = sessionLook(next.template);
+  return card("week", l.kind, l.door, `${head(l.kind, l.icon, "Today, from your week", l.name)}
+        <p class="path-today__meta">${esc(l.sub)}</p>
+        ${go(startWord(next.template), `data-action="week-session" data-week-id="${next.id}"${next.template.own ? ' data-guide-target="start-list"' : ""}`)}`);
+}
+
+/** v26. Also today: the day's other sessions, in the person's order. */
+function alsoToday(state) {
+  const all = daySessions();
+  const lead = state === "week" ? nextSession(all) : null;
+  const rest = all.filter(s => s !== lead);
+  if (!rest.length) return "";
+  return `<h2 class="look-label" id="path-also-h">${lead ? "Also today" : "Today, from your week"}</h2>
+    <ul class="path-lao" aria-labelledby="path-also-h">
+      ${rest.map(s => {
+        const l = sessionLook(s.template);
+        const body = `<span class="kind-tile k-${l.kind}">${lineIcon(s.done ? "tick" : l.icon)}</span>
+          <span class="path-door__text"><span class="path-door__t">${esc(l.name)}</span><span class="path-door__d">${esc(s.done ? "Done today" : l.sub)}</span></span>`;
+        return s.done ? `<li><div class="path-door path-lao__done">${body}</div></li>`
+          : `<li><button type="button" class="path-door" data-action="week-session" data-week-id="${s.id}">${body}
+          <span class="path-door__chev" aria-hidden="true">${lineIcon("chevron", 20)}</span></button></li>`;
+      }).join("")}
+    </ul>`;
+}
+
+/** v26. Start one of today's sessions, each the way its kind always starts. */
+function startSession(id, router) {
+  const t = todayInWeek()?.sessions.find(s => s.id === id)?.template;
+  if (!t) return;
+  const viaPath = start => {
+    router.pathStart = start;
+    if (needsCheckin()) { store.set("pendingDoorRoute", "path"); router.navigate("checkin"); return; }
+    router.navigate("path");
+  };
+  if (t.own) { if (startOwnList(new Date(), id)) router.navigate("prescribed-session"); return; }
+  if (t.walk) { openWalk(t.walk); router.navigate("walk-session"); return; }
+  if (t.saved) { const r = savedById(t.saved); if (r) viaPath({ door: savedDoor(r), saved: r.id }); return; }
+  if (t.trend) { const d = trendDayToday(t); viaPath({ door: d.door, trendDay: d.trend, mins: d.mins }); return; }
+  // Cardio outside is a walk: the coach can't build one, so it opens as a walk (coach-proposal _plannedToday).
+  if (t.place === "outside" && t.mix.every(m => m.focus === "cardio")) { openWalk(null); router.navigate("walk-session"); return; }
+  if (!askForToday({ id })) return;
+  if (!needsCheckin()) { router.navigate("coach-proposal"); return; }
+  router.pathStart = { week: true };
+  store.set("pendingDoorRoute", "coach-proposal");
+  router.navigate("checkin");
 }
 
 /**
@@ -480,7 +579,7 @@ function changeBar(state) {
 
 /** P-31. Little and often: the lists the person put on Home, at most three. */
 function littleAndOften(hard = false) {
-  const items = homeItems();
+  const items = homeItems(new Date(), { week: hard });
   // P-37 S2. A fresh morning set before midday, a fresh evening set from 6pm; not on a hard day.
   const part = hard ? null : partOfDay();
   if (!items.length && !part) return "";
@@ -619,6 +718,7 @@ export function renderPlanHome(ctx = {}) {
       ${trialNotice()}
       ${arcLine(arc)}
       ${hardLead ? hardToday(mm) : (mm.day === "hard" ? `<p class="path-note path-mm__note">A hard day. Here's what you chose for days like this.</p>` : "") + todayCard(state, ctx.carry)}
+      ${mm.day === "hard" ? "" : alsoToday(state)}
       ${hardLead ? "" : changeBar(state)}
       ${liveAsk(mm) ? `<div class="path-mm">${liveAsk(mm)}</div>` : ""}${myMoveBar(liveAsk(mm) ? { ...mm, ask: false, review: false } : mm)}
       ${!hardLead && mm.day !== "hard" && !liveAsk(mm) && !mm.ask && !mm.review ? askLaterCard(dueAskLater()) : ""}
@@ -690,6 +790,8 @@ export function wirePlanHome(container, router) {
     if (needsCheckin()) { store.set("pendingDoorRoute", "path"); router.navigate("checkin"); return; }
     router.navigate("path");
   }));
+  // v26. One of today's several sessions.
+  container.querySelectorAll('[data-action="week-session"]').forEach(b => b.addEventListener("click", () => startSession(b.dataset.weekId, router)));
   // P-21. Today's trend day from Your week: that trend's session, behind its door.
   container.querySelector('[data-action="week-trend"]')?.addEventListener("click", () => {
     const t = todayInWeek()?.template; if (!t?.trend) return;

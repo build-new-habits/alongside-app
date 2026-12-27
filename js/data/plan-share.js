@@ -1,5 +1,10 @@
 /**
  * js/data/plan-share.js
+ * 27 Dec 2026 v3
+ *
+ * v3 - MANY-A-DAY (Graeme, 27 Dec). My week names every session of a
+ *   day; a list's days are written so the plan reads back with them.
+ *
  * 29 Nov 2026 v2
  *   MHRA-WORDING (29 Nov 2026): W1. SCOPE matches the scope statement.
  *
@@ -34,7 +39,7 @@ import { EXERCISES } from "./exercises/index.js";
 import { STRANDS, aimById, zonesForAreas } from "./aims.js";
 import { arcWeek } from "./arc-readback.js";
 import { ownGroups } from "./week-shape.js";
-import { DAY_KEYS } from "./week-shape-model.js";
+import { DAY_KEYS, sessionsOf } from "./week-shape-model.js";
 import { savedSessions, resolveSavedSession } from "./saved-sessions.js";
 import { healthAllowed } from "./health-consent.js";
 import { areaWords, soreWord } from "./conditions.js";
@@ -93,8 +98,10 @@ export function planModel(include = DEFAULTS, now = new Date()) {
   const all = (store.get("prescribedExercises") || []).filter(e => e && e.name);
   const onHome = store.get("myExercisesOnHome") || {};
   const groups = ownGroups();
+  const wk = store.get("weekShape");
+  const listDays = g => wk && wk.days ? DAY_KEYS.filter(k => sessionsOf(wk, k).some(id => wk.templates[id]?.own === g)) : [];
   const lists = [
-    ...groups.map(g => ({ name: g, onHome: onHome[g] || null, items: all.filter(e => e.group === g) })),
+    ...groups.map(g => ({ name: g, onHome: onHome[g] || null, on: inc.week ? listDays(g) : [], items: all.filter(e => e.group === g) })),
     ...(all.some(e => !e.group) ? [{ name: "Other exercises", onHome: null, items: all.filter(e => !e.group) }] : []),
   ].map(l => ({ ...l, items: l.items.map(e => ({ name: e.name, exerciseId: e.exerciseId || null, amount: amountOf(e),
     note: inc.notes && health && e.notes ? String(e.notes).slice(0, 200) : "" })) }));
@@ -111,8 +118,8 @@ export function planModel(include = DEFAULTS, now = new Date()) {
   const shape = store.get("weekShape");
   const week = shape && shape.days ? DAY_KEYS.map(k => {
     const v = shape.days[k];
-    const t = v && v !== "rest" ? shape.templates?.[v] : null;
-    return { day: k, what: v === "rest" ? "Rest" : t ? (t.name || t.own || "A session") : "Nothing planned" };
+    const all = sessionsOf(shape, k).map(id => shape.templates?.[id]).filter(Boolean);   // MANY-A-DAY: every one, in order
+    return { day: k, what: v === "rest" ? "Rest" : all.length ? all.map(t => t.name || t.own || "A session").join(", then ") : "Nothing planned" };
   }) : null;
 
   const saved = savedSessions().map(s => ({ name: s.name, items: resolveSavedSession(s).exercises.map(e => ({ name: e.name, exerciseId: e.id,
@@ -227,6 +234,7 @@ export function planText(m) {
   for (const l of [...m.lists, ...m.saved]) {
     out.push("", `Day: ${l.name}`);
     if (l.onHome) out.push(`On Home: ${ON_HOME_WORDS[l.onHome]}`);
+    if (l.on && l.on.length) out.push(`Days: ${l.on.length === 7 ? "every day" : l.on.map(k => DAY_SHORT[k]).join(", ")}`);   // MANY-A-DAY: read back by plan-reader v4
     for (const x of l.items) out.push(`${x.name} | ${plainAmount(x.amount)}${x.note ? ` | ${x.note.replace(/\|/g, "/")}` : ""}`);
   }
   if (m.done) out.push("", `Last 30 days: ${m.done.sessions} sessions on ${m.done.days} days`);
