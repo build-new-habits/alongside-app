@@ -1,5 +1,12 @@
 /**
  * workout.js - Workout Execution View
+ * 31 Dec 2026 v47
+ *
+ * v47 - GUIDE-THE-MOVE (row 13t). On the Plan with the coach's voice on, the
+ *   coach talks through an exercise that has recorded lines: the set-up, then
+ *   between sets, then when it's done (js/move-voice.js). Free, and the voice
+ *   off, are unchanged.
+ *
  * 13 Dec 2026 v46
  *
  * v46 - S3 SAFE-QUITESORE (13 Dec; independent check's conditions a and b).
@@ -567,6 +574,7 @@ import { lowMood, soreToday, swapOptionsFor } from "../data/path-context.js";
 import { swapAllowed, swapPlace, renderSwapSearch, wireSwapSearch, kitWords } from "../data/swap-search.js";
 import { withDefaultDose } from "../session-builder.js";
 import { startHoldVoice, stopHoldVoice, resetHoldVoice, renderHoldVoice, wireHoldVoice } from "../hold-voice.js";
+import { sayMoveSetup, sayMoveBetween, sayMoveDone, quietMoveVoice, resetMoveVoice, renderMoveVoice, wireMoveVoice } from "../move-voice.js";   // GUIDE-THE-MOVE
 import { soreLevel, areaWords } from "../data/conditions.js";
 import { runClock, stopClock } from "../session-clock.js";   // N0 TIMER-CLOCK
 
@@ -598,6 +606,8 @@ function _quiteSore() {
   const s = soreToday().find(x => soreLevel(x.score) === "quite-sore");
   return s ? s.id : null;
 }
+/** This exercise, in this session, for the coach's voice (GUIDE-THE-MOVE). */
+const _moveKey = () => `w|${_sessionKey(_getWorkout())}|${currentExerciseIndex}|${_getWorkout()?.exercises?.[currentExerciseIndex]?.id || ""}`;
 let _halfwayDone = null;   // the session key the halfway check was answered for
 
 export const centered = false;
@@ -906,6 +916,8 @@ export function render() {
         </div>
 
         ${_renderPlanControls(workout, exercise)}
+
+        ${renderMoveVoice(exercise, _moveKey())}
 
         ${finishedByTimer ? `
           <p class="xcard-timer-done" role="status">That is the time up on ${exercise.name}.</p>
@@ -1428,6 +1440,13 @@ export function onMount() {
 
   const exercise = workout.exercises[currentExerciseIndex];
 
+  // GUIDE-THE-MOVE. The set-up on arriving, the ending once it's done.
+  if (!leftOpen && document.getElementById("mv-card")) {
+    wireMoveVoice(exercise, _moveKey());
+    if (exerciseDone) sayMoveDone(exercise, _moveKey(), { last: currentExerciseIndex === workout.exercises.length - 1 });
+    else if (currentSet === 1 && !timerStarted) sayMoveSetup(exercise, _moveKey());
+  }
+
   const _t = resolveTiming(exercise).seconds;
   // N0 TIMER-CLOCK. Only a timer not yet started (or run out) is set to
   // full. A redraw while paused used to put it back to full, so Resume
@@ -1520,6 +1539,7 @@ export function onMount() {
       currentSet++;
       // REST-1. A suggestion, with its own clock -- see the header.
       restUntil = Date.now() + (Number(exercise.rest) || 60) * 1000;
+      sayMoveBetween(exercise, _moveKey(), currentSet - 1, sets, { restSecs: _noClock() ? 0 : Number(exercise.rest) || 60 });
     } else {
       exerciseDone = true;   // the last set IS the end of the exercise
     }
@@ -1728,6 +1748,7 @@ function updateTimerDisplay() {
 
 function completeExercise() {
   stopHoldVoice();   // P-28
+  quietMoveVoice();
   const workout = _getWorkout();
   pendingSkipOffer = null;   // P18: not answered is "leave it"
   const exercise = workout.exercises[currentExerciseIndex];
@@ -1753,6 +1774,7 @@ function completeExercise() {
 }
 
 function skipExercise() {
+  quietMoveVoice();
   const workout = _getWorkout();
   const skipped = workout.exercises[currentExerciseIndex] || null;
 
@@ -1947,6 +1969,7 @@ function cleanupWorkout() {
 /** The player's own place and clocks, back to a session's start (W5-9). */
 function _resetPlayer() {
   resetHoldVoice();   // P-28
+  resetMoveVoice();
   _resumeChecked = false;
   _stateKey = null;
   pauseTimer();

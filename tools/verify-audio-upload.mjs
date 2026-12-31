@@ -1,5 +1,10 @@
 /**
  * tools/verify-audio-upload.mjs
+ * 31 Dec 2026 v6
+ *
+ * v6 - GUIDE-THE-MOVE: 3a counts 189, with the 21 lines that talk you
+ *   through an exercise (data/move-voice.js).
+ *
  * 04 Dec 2026 v5
  *
  * v5 - N0b ONBOARD-VOICE: 3a counts 168, with getting started's 11
@@ -80,7 +85,7 @@ const ids = clipIds();
 // v3 (P-29): 109 from the voice script v2, and In Step's 23 recap clips (instep-recap-1-1 to -4-5),
 // whose own script is BNH-Files Product/alongside_voice_script_instep-recap_25nov2026_v1.md.
 const ONBOARD11 = ["onboard-age", "onboard-agree", "onboard-name", "onboard-sore", "onboard-where", "onboard-safe", "onboard-ready", "asklater-activity", "asklater-returning", "asklater-goals", "asklater-weekly"];
-ok("3a. 168 clips, every one from the app's own data (109, the 23 recaps, Part 5's 25, and getting started's 11)", ids.length === 168 && ids.filter(id => /^instep-recap-[1-4]-[1-6]$/.test(id)).length === 24 && ids.filter(id => /^instep-p5-/.test(id)).length === 18 && ONBOARD11.every(id => ids.includes(id)), String(ids.length));
+ok("3a. 189 clips, every one from the app's own data (109, the 23 recaps, Part 5's 25, getting started's 11, and the 21 that talk you through an exercise)", ids.length === 189 && ids.filter(id => /^move-/.test(id)).length === 21 && ids.filter(id => /^instep-recap-[1-4]-[1-6]$/.test(id)).length === 24 && ids.filter(id => /^instep-p5-/.test(id)).length === 18 && ONBOARD11.every(id => ids.includes(id)), String(ids.length));
 ok("3b. no two clips share a name, and every name is a file name", new Set(ids).size === ids.length && ids.every(id => /^[a-z0-9-]+$/.test(id)));
 const { GUIDE_SESSIONS } = await import(new URL("../js/data/guide-me.js", import.meta.url).href);
 const tracks = Object.values(GUIDE_SESSIONS).map(s => s.track);
