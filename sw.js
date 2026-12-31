@@ -1,6 +1,10 @@
 /**
  * sw.js - Alongside Service Worker
  *
+ * 31 Dec 2026 v806
+ *
+ * v806 - Graeme, 31 Dec: GUIDE-THE-MOVE (the Plan, with the coach's voice on; Free unchanged). The coach talks you through an exercise: the set-up, then between sets, then when it's done, in the coach's sessions and My exercises. First seven exercises. New files: js/move-voice.js, js/data/move-voice.js.
+ *
  * 27 Dec 2026 v805
  *
  * v805 - Graeme, 27 Dec: MANY-A-DAY (the Plan; Free unchanged). A day in Your week holds several sessions, in order (up to six): Home shows the next one and the rest under Also today; Which days? gives a day to any number of lists, has Every day, and starts from the days the plan said; a walk can be put on a day. "Wed" stays on one line. No new files.
@@ -4539,7 +4543,7 @@ rather than only a buried bypass door. Added both.
  * sw.js must always be the LAST file deployed in any batch.
  */
 
-const CACHE_NAME = "alongside-v805";
+const CACHE_NAME = "alongside-v806";
 
 // SW-INCREMENTAL, 05 Oct 2026. Each shell file's content hash, written by
 // tools/sw-hashes.mjs and checked by verify-sw-hashes. An update copies
@@ -4579,7 +4583,7 @@ const SHELL_HASHES = {
   "./css/components/display-preferences.css": "7d1e4e0b34f5223f",
   "./css/components/session-log.css": "92f8082dc0ee69a7",
   "./css/components/grounding-moments.css": "a2641284734e48de",
-  "./css/components/in-step.css": "7b681c264923f61b",
+  "./css/components/in-step.css": "eef97a34319fa174",
   "./css/components/single-activity-session.css": "fef626d39b2d281c",
   "./css/components/session-shared.css": "a71069801a65054c",
   "./css/components/upgrade-door.css": "1a2deeaceb45f4f1",
@@ -4595,7 +4599,7 @@ const SHELL_HASHES = {
   "./css/components/equipment-modal.css": "923c72d2dadb57c3",
   "./css/components/morning-session.css": "88a53b15036d446d",
   "./css/components/settings-library.css": "6e8065c1fb782ba8",
-  "./css/components/workout.css": "536639f024d29043",
+  "./css/components/workout.css": "8bd7afd168370b76",
   "./css/layouts/app-shell.css": "a7b24b10fea16cc7",
   "./css/layouts/goal-setup.css": "32ded4f3cacc0b13",
   "./css/layouts/onboarding.css": "9dd282cf6249ceae",
@@ -4633,9 +4637,9 @@ const SHELL_HASHES = {
   "./js/views/checkin.js": "f59e6d3b27f36b50",
   "./js/views/checkin-mini.js": "c647f4da71feddde",
   "./js/views/coach-proposal.js": "982367f8669a5a16",
-  "./js/views/workout.js": "d9be175dc2e0404b",
+  "./js/views/workout.js": "249311a3942469c1",
   "./js/views/progress.js": "69d3b3351f3dbe16",
-  "./js/views/settings.js": "5c1804d9a0a63dd2",
+  "./js/views/settings.js": "35700d8bf1d60966",
   "./js/views/restore-flow.js": "dc81c2e455fa472d",
   "./js/views/weekly-plan.js": "dcee06e297b402c0",
   "./js/views/reflect.js": "88231c3ae9ad6d63",
@@ -4724,7 +4728,7 @@ const SHELL_HASHES = {
   "./js/views/plan-share.js": "901020147b5edeee",
   "./js/guide.js": "5a0fdd80790faafe",
   "./js/screen-top.js": "dcedf8177d1d67e8",
-  "./js/data/guides.js": "3fed6036f53d7b37",
+  "./js/data/guides.js": "d18588233d3906ba",
   "./js/views/help.js": "ff928fdffd2b7699",
   "./css/components/help.css": "1ea3aee117dc9aee",
   "./css/components/your-week.css": "b650ac0851634819",
@@ -4802,12 +4806,14 @@ const SHELL_HASHES = {
   "./js/views/account-step.js": "51f1656828f6b32d",
   "./js/coach-audio.js": "d201650f60b33617",
   "./js/hold-voice.js": "4801164cbddca872",
+  "./js/move-voice.js": "d6271bf574f8aff2",
+  "./js/data/move-voice.js": "d0b5a5edb52cc018",
   "./js/views/guide-me.js": "eed24714732918fc",
   "./js/data/guide-me.js": "ed77e97b8a8a35ea",
   "./js/views/journal-entry.js": "dd38e795ee54e7d7",
   "./js/views/gym-programme.js": "a341ff09f79ce649",
   "./js/views/prescribed.js": "58fdb3f2751f35d6",
-  "./js/views/prescribed-session.js": "36e72121dd92ab3b",
+  "./js/views/prescribed-session.js": "6c2dfacb921e0ba5",
   "./js/views/quiet-session.js": "ea2d0b0255bb2376",
   "./js/views/breathing-session.js": "7e26e3e6d3249d62",
   "./js/views/morning-session.js": "3524eea608bf2a87",
@@ -5185,6 +5191,8 @@ const SHELL_URLS = [
   "./js/views/account-step.js",
   "./js/coach-audio.js",
   "./js/hold-voice.js",
+  "./js/move-voice.js",
+  "./js/data/move-voice.js",
   "./js/views/guide-me.js",
   "./js/data/guide-me.js",
   "./js/views/journal-entry.js",
