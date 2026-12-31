@@ -1,5 +1,10 @@
 /**
  * js/data/guides.js
+ * 31 Dec 2026 v23
+ *
+ * v23 - GUIDE-THE-MOVE. The coach's voice guide says that on the Plan it also
+ *   talks you through some exercises.
+ *
  * 27 Dec 2026 v22
  *
  * v22 - MANY-A-DAY (Graeme, 27 Dec). A day holds several sessions: B1's
@@ -667,7 +672,7 @@ export const GUIDES = Object.freeze([
   {
     id: "H2", cat: "account", tiers: ["free", "plan"],
     title: "I’d like the coach to speak",
-    outcome: "The coach’s voice plays recorded lines in In Step and while you hold. It’s off unless you turn it on. Off, everything is words on the screen.",
+    outcome: "The coach’s voice plays recorded lines in In Step and while you hold. On the Plan, it also talks you through some exercises. It’s off unless you turn it on. Off, everything is words on the screen.",
     on: ["settings"],
     keywords: ["voice", "speak", "talk", "audio", "sound", "hear", "listen", "coach", "read aloud", "out loud"],
     ways: [

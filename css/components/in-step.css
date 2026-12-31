@@ -1,4 +1,9 @@
 /* components/in-step.css - In Step's own look
+   31 Dec 2026 v7
+
+   v7 - GUIDE-THE-MOVE. .mv-card: the coach's words while talking you
+        through an exercise (js/move-voice.js).
+
    04 Dec 2026 v6
 
    v6 - N0b ONBOARD-VOICE. .sv-slot / .sv-pause: Pause the voice on
@@ -167,7 +172,9 @@
 .gm-plan__t { flex: none; min-width: 3.6em; color: var(--kind-orchid); font-weight: var(--font-semibold); font-variant-numeric: tabular-nums; }
 .gm-clock { text-align: center; font-size: var(--text-3xl, 2rem); font-weight: var(--font-bold, 700); font-variant-numeric: tabular-nums; margin: var(--space-2) 0 var(--space-4); }
 .path-three { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-lg); }
-.hv-card { margin: var(--space-3) 0; text-align: left; }
+.hv-card, .mv-card { margin: var(--space-3) 0; text-align: left; }
+.mv-card p { margin: 0; line-height: 1.6; }
+.mv-card .btn { margin-bottom: var(--space-3); min-height: 48px; }
 #hv-slot:empty { display: none; }
 
 /* E: the purpose, said lightly */

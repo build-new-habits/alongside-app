@@ -1,5 +1,10 @@
 /**
  * settings.js
+ * 31 Dec 2026 v95
+ *
+ * v95 - GUIDE-THE-MOVE. Coach's voice says that on the Plan it also talks you
+ *   through some exercises.
+ *
  * 21 Dec 2026 v94
  *
  * v94 - MSG-DOT moved (Graeme, 21 Dec: "Hard to see on the messages icon on
@@ -1104,7 +1109,7 @@ export function SettingsView(router) {
       <li class="settings-row settings-row--switch">
         <label class="settings-row__text" for="disp-coach-voice">
           <span class="settings-row__label">Coach\u2019s voice</span>
-          <span class="settings-row__sub" id="disp-coach-voice-desc">Plays the coach\u2019s recorded lines in In Step and while you hold. Off, everything is words on the screen.</span>
+          <span class="settings-row__sub" id="disp-coach-voice-desc">Plays the coach\u2019s recorded lines in In Step and while you hold. On the Plan, it also talks you through some exercises. Off, everything is words on the screen.</span>
         </label>
         <button class="settings-toggle ${on ? 'settings-toggle--on' : ''}" id="disp-coach-voice" role="switch"
                 aria-checked="${on ? 'true' : 'false'}" aria-describedby="disp-coach-voice-desc"

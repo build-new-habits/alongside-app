@@ -147,6 +147,27 @@
   "guide-walk": "7749c0df13f4d24b",
   "guide-weather": "df33b47364ea0ccf",
   "guide-run": "3f9ec744ae2afc7b",
-  "guide-ride": "05084f1fccd6f79a"
+  "guide-ride": "05084f1fccd6f79a",
+  "move-bike-setup": "d1deeb7aa4c4db85",
+  "move-bridge-setup": "f11bb444e996ce78",
+  "move-bridge-after1": "a9041d3c5b4ef6eb",
+  "move-bridge-after2": "fe757ca56e1dc050",
+  "move-squat-setup": "4ab8c85decda3e6e",
+  "move-squat-after1": "ff2f236fc5b409d6",
+  "move-squat-after2": "d8a45d80fe4471d7",
+  "move-step-setup": "55cea0522fe46883",
+  "move-step-after1": "a1571a94776abc6b",
+  "move-monster-setup": "12ec38c02a2a2f15",
+  "move-monster-after1": "bf5d258bc5d06088",
+  "move-plank-setup": "641b4da38d7c194b",
+  "move-plank-after1": "5d3f816ca1c5b114",
+  "move-hip-setup": "c68075b16aa197c2",
+  "move-any-note": "23ad2f72a1f9db72",
+  "move-any-ready": "295e2f6bee1c3848",
+  "move-any-onemore": "b929845e3c051996",
+  "move-any-feel": "5657594ce885d916",
+  "move-any-done-a": "d3d3fe9ab36d2918",
+  "move-any-done-b": "6a95ca6234412ed9",
+  "move-any-finished": "8826331c1064479e"
  }
 }

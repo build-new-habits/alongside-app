@@ -1,6 +1,15 @@
 /**
  * prescribed-session.js - My exercises, played
  *
+ * 31 Dec 2026 v24
+ *
+ * v24 - GUIDE-THE-MOVE (row 13t; Graeme, 31 Dec). On the Plan with the
+ *   coach's voice on, the coach talks through an exercise that has recorded
+ *   lines (js/move-voice.js), and says to go by your own note first. Those
+ *   exercises, when counted, get a set counter (Set 1 done), which is what
+ *   the between-sets words hang on. Any other exercise, Free, and the voice
+ *   off, are unchanged.
+ *
  * 17 Dec 2026 v23
  *
  * v23 - N10 INTERVALS (N9 Q4; Graeme, 17 Dec). A timed exercise with
@@ -251,6 +260,7 @@ import { playTimerChime, primeTimerSound } from "../display-prefs.js";
 import { EXERCISES } from "../data/exercises/index.js";
 import { renderFigure } from "../figures.js";
 import { soreConditionFor } from "../data/sore-rule.js";
+import { moveVoiceOn, sayMoveSetup, sayMoveBetween, moveEnding, sayMoveAfter, sayMoveLines, quietMoveVoice, resetMoveVoice, renderMoveVoice, wireMoveVoice } from "../move-voice.js";   // GUIDE-THE-MOVE
 import { runClock, stopClock } from "../session-clock.js";   // N0 TIMER-CLOCK
 import { intervalsFor, intervalAt, intervalsLine, INTERVAL_WORDS } from "../data/intervals.js";   // N10
 
@@ -289,6 +299,11 @@ let timerDone = false;
 // N10. The exercise's intervals (or null), its whole time, and the part last shown.
 let _iv = null, _ivTotal = 0, _ivLast = -1;
 let sheetOpen = false;
+// GUIDE-THE-MOVE. Sets done of the exercise on screen, and what the coach says of the one just finished.
+let setsDone = 0, _ending = [];
+const _moveKey = ex => `p|${ex?.id || ""}`;
+const _setsOf = ex => Math.max(1, Number(ex?.sets) || 1);
+const _countsSets = ex => _setsOf(ex) > 1 && resolveTiming(ex, ex.reps).seconds === null && moveVoiceOn(ex);
 // The app's own safety line, word for word (Today's plan says it the same).
 const HURT_LINE = "If something hurts \u2014 sharp, or building as you go \u2014 stop that one. Aching afterwards is normal.";
 
@@ -454,6 +469,8 @@ function renderExercise(whole, active) {
       <div class="ps-target ps-count" role="group" aria-label="How many">
         <span class="ps-count__n">${_esc(ex.reps)}</span>
         <span class="ps-count__l">${Number(ex.sets) > 1 ? `${_esc(ex.sets)} sets` : "Count them at your own pace"}</span>
+        ${_countsSets(ex) ? `<p class="ps-sets" role="status">${setsDone >= _setsOf(ex) ? "All sets done." : setsDone ? `Set ${setsDone} done. Rest as long as you like.` : `Set 1 of ${_setsOf(ex)}`}</p>
+        ${setsDone < _setsOf(ex) ? `<button type="button" class="btn btn-primary btn-large" id="ps-set-btn">Set ${setsDone + 1} done</button>` : ""}` : ""}
       </div>` : "";
 
   const card = fullEx ? renderExerciseCard(fullEx, {
@@ -494,6 +511,8 @@ function renderExercise(whole, active) {
 
       ${target}
 
+      ${renderMoveVoice(ex, _moveKey(ex))}
+
       ${card}
 
       ${ex.notes ? `
@@ -506,7 +525,7 @@ function renderExercise(whole, active) {
 
       <div class="workout-actions ps-actions--two">
         <button class="btn btn-secondary btn-large" id="ps-skip-btn">Skip</button>
-        <button class="btn btn-primary btn-large" id="ps-complete-btn">${nextLabel}</button>
+        <button class="btn ${_countsSets(ex) && setsDone < _setsOf(ex) ? "btn-secondary" : "btn-primary"} btn-large" id="ps-complete-btn">${nextLabel}</button>
       </div>
       ${sheetOpen ? renderSheet(whole, ex) : ""}
     </div>`;
@@ -532,6 +551,7 @@ function renderEnd(whole) {
   return `
     <div class="view workout-view is-plan ps-view">
       <h1 tabindex="-1">${did.length ? "That\u2019s the list" : "Nothing done this time"}</h1>
+      ${_ending.length ? `<div class="card mv-card"><p>${_esc(_ending.map(l => l.text).join(" "))}</p></div>` : ""}
       ${did.length ? `<p class="ps-sub">Anything to note? Optional.</p>
       <ul class="ps-notes">${did.map((ex, i) => `
         <li><details class="ps-note-item">
@@ -610,6 +630,7 @@ export function onMount() {
     return;
   }
   if (phase === "end") {
+    if (_ending.length) sayMoveLines("p-end", _ending);
     const did = (store.get("prescribedSessionProgress") || []).map(p => whole.find(e => e.id === p.exerciseId)).filter(Boolean);
     did.forEach((ex, i) => { attachLogEvents(ex, `ps-log-${ex.id}`); attachFeedbackEvents(ex); });
     document.getElementById("ps-finish-btn")?.addEventListener("click", () => completeSession());
@@ -642,6 +663,21 @@ export function onMount() {
     onExit:   () => { savePartialSession(); router.back(); },
   });
 
+  // GUIDE-THE-MOVE. What was just finished, then this one's set-up.
+  if (document.getElementById("mv-card")) {
+    wireMoveVoice(ex, _moveKey(ex));
+    if (!timerStarted && !setsDone) sayMoveSetup(ex, _moveKey(ex), { note: !!String(ex.notes || "").trim(), before: _ending });
+  }
+  if (timerDone) sayMoveAfter(ex, _moveKey(ex));
+  _ending = [];
+  document.getElementById("ps-set-btn")?.addEventListener("click", () => {
+    setsDone++;
+    if (setsDone < _setsOf(ex)) sayMoveBetween(ex, _moveKey(ex), setsDone, _setsOf(ex), { restSecs: Number(ex.rest) || 60 });
+    else quietMoveVoice();
+    go();
+    document.getElementById(setsDone < _setsOf(ex) ? "ps-set-btn" : "ps-complete-btn")?.focus();
+  });
+
   const holdSecs = resolveTiming(ex, ex.reps).seconds;
   if (holdSecs && !timerDone) { timeRemaining = timeRemaining || holdSecs; updateTimerDisplay(); }
   _iv = holdSecs ? intervalsFor(ex) : null; _ivTotal = holdSecs || 0;
@@ -656,6 +692,7 @@ export function onMount() {
   });
 
   document.getElementById("ps-timer-btn")?.addEventListener("click", () => {
+    quietMoveVoice();
     primeTimerSound();          // a phone allows sound only after a tap
     if (!timerStarted) { timerStarted = true; startTimer(); }
     else if (timerInterval) pauseTimer();
@@ -697,6 +734,7 @@ if (typeof document !== "undefined") {
     if (e.detail?.view === "prescribed-session" || phase === "list") return;
     pauseTimer();
     phase = "list"; currentIndex = 0; timeRemaining = 0; timerStarted = false; timerDone = false; sheetOpen = false;
+    setsDone = 0; _ending = [];
   });
 }
 
@@ -736,6 +774,7 @@ function updateTimerDisplay() {
 
 function resetTimer() {
   pauseTimer();
+  quietMoveVoice(); setsDone = 0;
   timeRemaining = 0;
   timerStarted  = false;
   timerDone     = false;
@@ -746,6 +785,7 @@ function resetTimer() {
 
 function completeExercise(active) {
   const ex      = active[currentIndex];
+  _ending = moveEnding(ex, _moveKey(ex), { last: active.length <= 1, ask: false });   // GUIDE-THE-MOVE
 
   // Mark this exercise as completed in the store
   const all = store.get("prescribedExercises") || [];
@@ -777,6 +817,7 @@ function completeExercise(active) {
 
 // Skip leaves the exercise in the active list, so the index moves on.
 function advanceSession(active) {
+  _ending = [];
   resetTimer();
   scrollToTop();   // SCROLL-1: a new card starts at the top
   if (currentIndex >= active.length - 1) phase = "end";
@@ -835,6 +876,7 @@ function completeSession() {
 
 function cleanupSession() {
   pauseTimer();
+  resetMoveVoice(); setsDone = 0; _ending = [];
   sessionStartTime = null;   // PT-3: reset for the next session
   currentIndex  = 0;
   timeRemaining = 0;
